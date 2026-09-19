@@ -356,7 +356,9 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
 
       if (existing != null) {
         // Mevcut stoğa ekle
-        ref.read(stockNotifierProvider.notifier).addQuantity(existing.id, y.amount);
+        ref
+            .read(stockNotifierProvider.notifier)
+            .addQuantity(existing.id, y.amount, reason: 'Hasat');
       } else {
         // Yeni stok kalemi oluştur
         final newItem = createStockItem(
@@ -369,7 +371,9 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
           currentQuantity: y.amount,
           minimumQuantity: 0,
         );
-        ref.read(stockNotifierProvider.notifier).add(newItem);
+        ref
+            .read(stockNotifierProvider.notifier)
+            .add(newItem, openingReason: 'Hasat');
       }
     }
   }
