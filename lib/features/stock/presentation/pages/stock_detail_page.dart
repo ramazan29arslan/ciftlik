@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -48,6 +49,12 @@ class _StockDetailPageState extends ConsumerState<StockDetailPage>
       appBar: AppBar(
         title: Text(item.name),
         actions: [
+          IconButton(
+            tooltip: 'Pazara koy',
+            icon: const Icon(Icons.sell_rounded),
+            onPressed: () => context.push(
+                '/market/add?sourceType=stock&sourceId=${item.id}'),
+          ),
           IconButton(icon: const Icon(Icons.edit_rounded), onPressed: () => _showEditItemSheet(context, item)),
         ],
       ),

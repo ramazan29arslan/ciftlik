@@ -8,5 +8,13 @@ service firebase.storage {
         && (farmId == request.auth.uid
             || request.auth.uid != null);
     }
+
+    // Pazar ilani fotograflari — herkes gorur, sahibi yazar.
+    // Yol kullanicinin uid'sini icerdigi icin yazma hakki kesin
+    // olarak ilan sahibine kilitlenebiliyor.
+    match /listings/{userId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
   }
 }

@@ -29,6 +29,10 @@ import '../../features/farms/presentation/pages/farm_setup_page.dart';
 import '../../features/farms/presentation/pages/farm_members_page.dart';
 import '../../features/farms/presentation/pages/super_admin_page.dart';
 import '../../features/transfers/presentation/pages/sale_transfers_page.dart';
+import '../../features/market/presentation/pages/market_list_page.dart';
+import '../../features/market/presentation/pages/market_detail_page.dart';
+import '../../features/market/presentation/pages/market_form_page.dart';
+import '../../features/market/presentation/pages/my_listings_page.dart';
 import '../../features/fields/presentation/pages/fields_list_page.dart';
 import '../../features/fields/presentation/pages/field_detail_page.dart';
 import '../../features/fields/presentation/pages/field_form_page.dart';
@@ -119,6 +123,35 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.saleTransfers,
         builder: (context, state) => const SaleTransfersPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.market,
+        builder: (context, state) => const MarketListPage(),
+        routes: [
+          GoRoute(
+            path: 'detail/:id',
+            builder: (context, state) => MarketDetailPage(
+              listingId: state.pathParameters['id']!,
+            ),
+          ),
+          GoRoute(
+            path: 'add',
+            builder: (context, state) => MarketFormPage(
+              presetSourceType: state.uri.queryParameters['sourceType'],
+              presetSourceId: state.uri.queryParameters['sourceId'],
+            ),
+          ),
+          GoRoute(
+            path: 'edit/:id',
+            builder: (context, state) => MarketFormPage(
+              listingId: state.pathParameters['id'],
+            ),
+          ),
+          GoRoute(
+            path: 'mine',
+            builder: (context, state) => const MyListingsPage(),
+          ),
+        ],
       ),
       ShellRoute(
         builder: (context, state, child) => MainScaffold(child: child),
@@ -289,4 +322,7 @@ class AppRoutes {
   static const String farmMembers = '/farm-members';
   static const String superAdmin = '/super-admin';
   static const String saleTransfers = '/sale-transfers';
+  static const String market = '/market';
+  static const String marketAdd = '/market/add';
+  static const String myListings = '/market/mine';
 }

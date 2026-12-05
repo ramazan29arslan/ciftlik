@@ -79,6 +79,12 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
             backgroundColor: AppColors.primary,
             actions: [
               IconButton(
+                tooltip: 'Pazara koy',
+                icon: const Icon(Icons.sell_rounded, color: Colors.white),
+                onPressed: () => context.push(
+                    '/market/add?sourceType=animal&sourceId=${a.id}'),
+              ),
+              IconButton(
                 icon: const Icon(Icons.edit_rounded, color: Colors.white),
                 onPressed: () => context.go('/animals/edit/${a.id}'),
               ),

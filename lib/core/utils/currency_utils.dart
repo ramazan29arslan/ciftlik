@@ -13,9 +13,17 @@ class CurrencyUtils {
 
   static final NumberFormat _numberFormat = NumberFormat('#,##0.##', 'tr_TR');
 
+  static final NumberFormat _priceFormat = NumberFormat('#,##0', 'tr_TR');
+
   static String format(double? amount) {
     if (amount == null) return '₺0,00';
     return _currencyFormat.format(amount);
+  }
+
+  /// Ilan fiyati: kurus gosterilmez. "1.250.000 ₺"
+  static String formatPrice(double? amount) {
+    if (amount == null) return 'Fiyat belirtilmemiş';
+    return '${_priceFormat.format(amount)} ₺';
   }
 
   static String formatCompact(double? amount) {

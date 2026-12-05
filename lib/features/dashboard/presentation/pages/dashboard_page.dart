@@ -419,6 +419,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                           child: _ModuleCard(icon: Icons.home_work_rounded, title: 'Yapılar & Enerji', subtitle: 'Ahır, depo, enerji tüketimi', color: AppColors.buildingColor, onTap: _editMode ? null : () => context.go(AppRoutes.buildings))),
                         _ModuleItem(id: 'module_stok', editMode: _editMode, visible: visible, layout: layout,
                           child: _ModuleCard(icon: Icons.inventory_2_rounded, title: 'Stok Yönetimi', subtitle: 'Yem, ilaç, ekipman takibi', color: AppColors.stockColor, onTap: _editMode ? null : () => context.go(AppRoutes.stock))),
+                        _ModuleItem(id: 'module_pazar', editMode: _editMode, visible: visible, layout: layout,
+                          child: _ModuleCard(icon: Icons.storefront_rounded, title: 'Pazar', subtitle: 'Hayvan, araç, tarla ve ürün ilanları', color: AppColors.accent, onTap: _editMode ? null : () => context.push(AppRoutes.market))),
                         _ModuleItem(id: 'module_raporlar', editMode: _editMode, visible: visible, layout: layout,
                           child: _ModuleCard(icon: Icons.bar_chart_rounded, title: 'Raporlar', subtitle: 'Gider, enerji, sağlık raporları', color: AppColors.info, onTap: _editMode ? null : () => context.go(AppRoutes.reports))),
 
@@ -1407,6 +1409,9 @@ class _ProfileMenuButton extends ConsumerWidget {
           case 'saleTransfers':
             context.push(AppRoutes.saleTransfers);
             break;
+          case 'myListings':
+            context.push(AppRoutes.myListings);
+            break;
           case 'superAdmin':
             context.push(AppRoutes.superAdmin);
             break;
@@ -1473,6 +1478,14 @@ class _ProfileMenuButton extends ConsumerWidget {
             Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.secondary),
             SizedBox(width: 10),
             Text('Transfer Talepleri'),
+          ]),
+        ),
+        const PopupMenuItem(
+          value: 'myListings',
+          child: Row(children: [
+            Icon(Icons.storefront_rounded, size: 18, color: AppColors.accent),
+            SizedBox(width: 10),
+            Text('İlanlarım'),
           ]),
         ),
         if (isSuperAdmin)

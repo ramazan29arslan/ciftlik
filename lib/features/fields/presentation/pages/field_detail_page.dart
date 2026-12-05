@@ -72,6 +72,12 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
             backgroundColor: AppColors.primary,
             actions: [
               IconButton(
+                tooltip: 'Pazara koy',
+                icon: const Icon(Icons.sell_rounded, color: Colors.white),
+                onPressed: () => context.push(
+                    '/market/add?sourceType=field&sourceId=${widget.fieldId}'),
+              ),
+              IconButton(
                 icon: const Icon(Icons.edit_rounded, color: Colors.white),
                 onPressed: () => context.go('/fields/edit/${widget.fieldId}'),
               ),

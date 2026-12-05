@@ -80,6 +80,12 @@ class _VehicleDetailViewState extends ConsumerState<_VehicleDetailView>
             backgroundColor: AppColors.vehicleColor,
             actions: [
               IconButton(
+                tooltip: 'Pazara koy',
+                icon: const Icon(Icons.sell_rounded, color: Colors.white),
+                onPressed: () => context.push(
+                    '/market/add?sourceType=vehicle&sourceId=${v.id}'),
+              ),
+              IconButton(
                 icon: const Icon(Icons.edit_rounded, color: Colors.white),
                 onPressed: () => context.go('/vehicles/edit/${v.id}'),
               ),

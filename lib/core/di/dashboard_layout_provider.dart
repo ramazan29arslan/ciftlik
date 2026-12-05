@@ -13,6 +13,7 @@ const List<String> kAllDashboardItems = [
   'module_arac',
   'module_yapi',
   'module_stok',
+  'module_pazar',
   'module_raporlar',
 ];
 
@@ -26,6 +27,7 @@ const Map<String, String> kDashboardItemLabels = {
   'module_arac': 'Araç & Makineler',
   'module_yapi': 'Yapılar & Enerji',
   'module_stok': 'Stok Yönetimi',
+  'module_pazar': 'Pazar',
   'module_raporlar': 'Raporlar',
 };
 
