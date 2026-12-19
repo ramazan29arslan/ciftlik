@@ -4,7 +4,26 @@ service cloud.firestore {
 
     // ── Kullanıcı profilleri ───────────────────────────────
     match /userProfiles/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // isSuperAdmin'i istemci yazamaz.
+      //
+      // Bu alan yonetim yetkisi veriyor ve kullanici kendi profiline
+      // yazabiliyor; serbest birakilirsa herkes kendini super admin
+      // yapabilir. Sadece sunucu (Admin SDK) degistirir, o da guvenlik
+      // kurallarini atladigi icin bu kisittan etkilenmez.
+      //
+      // merge'li yazimlarda request.resource.data yazim sonrasi belgenin
+      // tamami demek, bu yuzden alana dokunmayan guncellemeler ayni
+      // degeri tasir ve kuraldan gecer.
+      allow create: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.get('isSuperAdmin', false) == false;
+
+      allow update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.get('isSuperAdmin', false)
+           == resource.data.get('isSuperAdmin', false);
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     // ── Çok-çiftlik istekleri ──────────────────────────────
