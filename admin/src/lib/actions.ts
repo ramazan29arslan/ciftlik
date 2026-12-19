@@ -721,3 +721,62 @@ export async function destekCevapla(
   revalidatePath('/destek');
   return { tamam: true, mesaj: 'Cevap kaydedildi.' + mailNotu };
 }
+
+/* ── Sikayetler ─────────────────────────────────────────── */
+
+export type SikayetKarari = 'resolved' | 'dismissed';
+
+/**
+ * Bir hedefe gelen butun bekleyen sikayetleri birlikte sonuclandirir.
+ *
+ * Tek tek kapatmak, ayni ilana gelen on sikayette on kere ayni karari
+ * yazmak demek olurdu.
+ */
+export async function sikayetSonuclandir(
+  targetType: string,
+  targetId: string,
+  karar: SikayetKarari,
+  aciklama: string,
+): Promise<Sonuc> {
+  const oturum = await requireSuper();
+  const g = gerekceKontrol(aciklama);
+  if (g) return hata(g);
+
+  const snap = await adminDb
+    .collection('reports')
+    .where('targetType', '==', targetType)
+    .where('targetId', '==', targetId)
+    .where('status', '==', 'pending')
+    .get();
+
+  if (snap.empty) return hata('Bu hedefte bekleyen şikayet yok.');
+
+  const toplu = adminDb.batch();
+  snap.docs.forEach((d) =>
+    toplu.update(d.ref, {
+      status: karar,
+      resolution: aciklama.trim(),
+      resolvedAt: FieldValue.serverTimestamp(),
+      resolvedBy: oturum.uid,
+      resolvedByEmail: oturum.email,
+    }),
+  );
+  await toplu.commit();
+
+  await recordAudit(oturum, {
+    action: 'report.resolve',
+    targetType: 'report',
+    targetId: `${targetType}:${targetId}`,
+    reason: aciklama.trim(),
+    details: { karar, sikayetSayisi: snap.size },
+  });
+
+  revalidatePath('/sikayetler');
+  return {
+    tamam: true,
+    mesaj:
+      karar === 'resolved'
+        ? `${snap.size} şikayet haklı bulundu ve kapatıldı.`
+        : `${snap.size} şikayet reddedildi.`,
+  };
+}

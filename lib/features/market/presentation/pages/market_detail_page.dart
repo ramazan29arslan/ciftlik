@@ -13,6 +13,8 @@ import '../../data/models/listing_model.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/market_provider.dart';
 import '../../../../core/utils/farm_icons.dart';
+import '../../domain/entities/report.dart';
+import '../widgets/report_sheet.dart';
 
 class MarketDetailPage extends ConsumerStatefulWidget {
   const MarketDetailPage({super.key, required this.listingId});
@@ -89,6 +91,20 @@ class _MarketDetailPageState extends ConsumerState<MarketDetailPage> {
                   ),
                 ),
               ],
+            ),
+          // Kendi ilanini sikayet etmek anlamsiz; baskasininkinde
+          // sikayet secenegi gorunuyor.
+          if (!isMine)
+            IconButton(
+              tooltip: 'Şikayet et',
+              icon: const Icon(Icons.flag_outlined),
+              onPressed: () => ReportSheet.goster(
+                context,
+                targetType: ReportTargetType.listing,
+                targetId: listing.id,
+                targetOwnerId: listing.sellerUserId,
+                baslik: listing.title,
+              ),
             ),
         ],
       ),

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Egri from '@/components/Egri';
 import { Baslik, Istatistik, sayi } from '@/components/ui';
 import { requireSession } from '@/lib/auth';
 import { panelOzeti } from '@/lib/data';
@@ -36,6 +37,8 @@ export default async function Panel() {
           </div>
         </section>
 
+        <Egri veri={o.kayitEgrisi} />
+
         <section>
           <h2 className="mb-3 text-sm font-semibold text-slate-700">Çiftlikler</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -64,10 +67,17 @@ export default async function Panel() {
           </div>
         </section>
 
-        {(o.bekleyenDestek > 0 || o.cokCiftlikIstegi > 0) && (
+        {(o.bekleyenSikayet > 0 || o.bekleyenDestek > 0 || o.cokCiftlikIstegi > 0) && (
           <section>
             <h2 className="mb-3 text-sm font-semibold text-slate-700">Bekleyen işler</h2>
             <div className="kart divide-y divide-slate-100">
+              {o.bekleyenSikayet > 0 && (
+                <BekleyenSatir
+                  sayiDeger={o.bekleyenSikayet}
+                  metin="inceleme bekleyen şikayet"
+                  href="/sikayetler"
+                />
+              )}
               {o.bekleyenDestek > 0 && (
                 <BekleyenSatir
                   sayiDeger={o.bekleyenDestek}

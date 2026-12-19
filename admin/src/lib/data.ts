@@ -286,19 +286,42 @@ export interface PanelOzet {
   ilan: number;
   aktifIlan: number;
   bekleyenDestek: number;
+  bekleyenSikayet: number;
   cokCiftlikIstegi: number;
+  /** Son 14 gunun gunluk yeni kayit sayisi, eskiden yeniye. */
+  kayitEgrisi: { gun: string; sayi: number }[];
 }
 
 export async function panelOzeti(): Promise<PanelOzet> {
   const yediGunOnce = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  const [kullanicilar, ciftlikSnap, ilanSnap, destekSnap, istekSnap] = await Promise.all([
-    tumAuthKullanicilari(),
-    adminDb.collection('farms').get(),
-    adminDb.collection('listings').get(),
-    adminDb.collection('feedback').where('status', '==', 'pending').count().get(),
-    adminDb.collection('multiFarmRequests').where('status', '==', 'pending').count().get(),
-  ]);
+  const [kullanicilar, ciftlikSnap, ilanSnap, destekSnap, sikayetSnap, istekSnap] =
+    await Promise.all([
+      tumAuthKullanicilari(),
+      adminDb.collection('farms').get(),
+      adminDb.collection('listings').get(),
+      adminDb.collection('feedback').where('status', '==', 'pending').count().get(),
+      adminDb.collection('reports').where('status', '==', 'pending').count().get(),
+      adminDb.collection('multiFarmRequests').where('status', '==', 'pending').count().get(),
+    ]);
+
+  // Son 14 gunun kayit egrisi. Auth'un creationTime'i yeterli, ayri bir
+  // ozet belgesi tutmaya gerek yok.
+  const kayitEgrisi: { gun: string; sayi: number }[] = [];
+  for (let i = 13; i >= 0; i--) {
+    const g = new Date();
+    g.setHours(0, 0, 0, 0);
+    g.setDate(g.getDate() - i);
+    const ertesi = new Date(g.getTime() + 24 * 60 * 60 * 1000);
+    kayitEgrisi.push({
+      gun: g.toISOString().slice(0, 10),
+      sayi: kullanicilar.filter((u) => {
+        if (!u.metadata.creationTime) return false;
+        const t = new Date(u.metadata.creationTime).getTime();
+        return t >= g.getTime() && t < ertesi.getTime();
+      }).length,
+    });
+  }
 
   // Hayvan ve arac toplamlari ciftlik basina birer sayim sorgusu.
   // Bu olcekte ucuz; yuzlerce ciftlige cikarsa gunluk bir ozet
@@ -331,7 +354,9 @@ export async function panelOzeti(): Promise<PanelOzet> {
     ilan: ilanSnap.size,
     aktifIlan: ilanlar.filter((l) => (l.status ?? 'active') === 'active').length,
     bekleyenDestek: destekSnap.data().count,
+    bekleyenSikayet: sikayetSnap.data().count,
     cokCiftlikIstegi: istekSnap.data().count,
+    kayitEgrisi,
   };
 }
 
@@ -540,4 +565,99 @@ export async function duyurulariGetir(): Promise<DuyuruKaydi[]> {
       };
     })
     .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+}
+
+export interface SikayetKaydi {
+  id: string;
+  targetType: string;
+  targetId: string;
+  targetOwnerId: string | null;
+  reason: string;
+  reasonLabel: string;
+  detail: string | null;
+  reporterId: string;
+  reporterEmail: string | null;
+  reporterName: string | null;
+  status: string;
+  resolution: string | null;
+  resolvedByEmail: string | null;
+  resolvedAt: string | null;
+  createdAt: string | null;
+}
+
+/** Ayni hedefe gelen sikayetler bir arada: tekrar eden sikayet sinyaldir. */
+export interface SikayetGrubu {
+  targetType: string;
+  targetId: string;
+  targetOwnerId: string | null;
+  baslik: string | null;
+  sikayetler: SikayetKaydi[];
+  bekleyen: number;
+}
+
+export async function sikayetleriGetir(): Promise<SikayetGrubu[]> {
+  const snap = await adminDb.collection('reports').get();
+
+  const kayitlar = snap.docs.map((d): SikayetKaydi => {
+    const r = d.data();
+    return {
+      id: d.id,
+      targetType: (r.targetType as string | undefined) ?? 'listing',
+      targetId: (r.targetId as string | undefined) ?? '',
+      targetOwnerId: (r.targetOwnerId as string | undefined) ?? null,
+      reason: (r.reason as string | undefined) ?? 'other',
+      reasonLabel: (r.reasonLabel as string | undefined) ?? '',
+      detail: (r.detail as string | undefined) ?? null,
+      reporterId: (r.reporterId as string | undefined) ?? '',
+      reporterEmail: (r.reporterEmail as string | undefined) ?? null,
+      reporterName: (r.reporterName as string | undefined) ?? null,
+      status: (r.status as string | undefined) ?? 'pending',
+      resolution: (r.resolution as string | undefined) ?? null,
+      resolvedByEmail: (r.resolvedByEmail as string | undefined) ?? null,
+      resolvedAt: iso(r.resolvedAt),
+      createdAt: iso(r.createdAt),
+    };
+  });
+
+  // Sikayet edilen ilanlarin basliklarini tek seferde al.
+  const ilanIdleri = [
+    ...new Set(kayitlar.filter((k) => k.targetType === 'listing').map((k) => k.targetId)),
+  ].filter(Boolean);
+
+  const basliklar = new Map<string, string>();
+  await Promise.all(
+    ilanIdleri.map(async (id) => {
+      const doc = await adminDb.collection('listings').doc(id).get();
+      const t = doc.data()?.title as string | undefined;
+      basliklar.set(id, t ?? '(silinmiş ilan)');
+    }),
+  );
+
+  const gruplar = new Map<string, SikayetGrubu>();
+  for (const k of kayitlar) {
+    const anahtar = `${k.targetType}:${k.targetId}`;
+    if (!gruplar.has(anahtar)) {
+      gruplar.set(anahtar, {
+        targetType: k.targetType,
+        targetId: k.targetId,
+        targetOwnerId: k.targetOwnerId,
+        baslik: k.targetType === 'listing' ? (basliklar.get(k.targetId) ?? null) : null,
+        sikayetler: [],
+        bekleyen: 0,
+      });
+    }
+    const g = gruplar.get(anahtar)!;
+    g.sikayetler.push(k);
+    if (k.status === 'pending') g.bekleyen += 1;
+  }
+
+  return [...gruplar.values()]
+    .map((g) => ({
+      ...g,
+      sikayetler: g.sikayetler.sort((a, b) =>
+        (b.createdAt ?? '').localeCompare(a.createdAt ?? ''),
+      ),
+    }))
+    // Once bekleyeni cok olanlar: tekrar eden sikayet oncelikli.
+    .sort((a, b) => b.bekleyen - a.bekleyen || b.sikayetler.length - a.sikayetler.length);
 }

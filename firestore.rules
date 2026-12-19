@@ -11,10 +11,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Sikayetler ─────────────────────────────────────────
+    // Yalnizca olusturma. Kullanici kendi sikayetini bile geri
+    // okuyamiyor: sikayet edenin kimligi sikayet edilene sizmamali ve
+    // kimse kendisi hakkinda kac sikayet oldugunu ogrenememeli.
+    // Okuma ve sonuclandirma yonetim panelinde (Admin SDK).
+    match /reports/{reportId} {
+      allow create: if request.auth != null
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read, update, delete: if false;
+    }
+
     // ── Yonetim paneli kayitlari ───────────────────────────
     // Islem gunlugu ve silme kuyrugu istemciye tamamen kapali.
     match /adminAuditLogs/{logId} { allow read, write: if false; }
     match /deletedUsers/{userId} { allow read, write: if false; }
+    match /mailLogs/{logId} { allow read, write: if false; }
 
     // Kisitli, askida ya da yasakli mi? Yaptirim kaydi yoksa temiz sayilir,
     // boylece normal kullanicilar icin hicbir sey degismiyor.
