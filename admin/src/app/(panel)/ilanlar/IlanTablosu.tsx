@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { AramaKutusu } from '@/components/Arama';
+import IslemDugmesi from '@/components/Islem';
+import { ilanGeriAl, ilanKaldir, ilanSil } from '@/lib/actions';
 import { Bos, Rozet, para, sayi, tarih } from '@/components/ui';
 import type { IlanRow } from '@/lib/data';
 
@@ -59,6 +61,7 @@ export default function IlanTablosu({
                   <th>Görüntülenme</th>
                   <th>Tarih</th>
                   <th>Durum</th>
+                  <th>İşlem</th>
                 </tr>
               </thead>
               <tbody>
@@ -91,6 +94,34 @@ export default function IlanTablosu({
                       <td className="whitespace-nowrap text-slate-600">{tarih(i.createdAt)}</td>
                       <td>
                         <Rozet renk={d.renk}>{d.ad}</Rozet>
+                      </td>
+                      <td>
+                        <div className="flex gap-2">
+                          {i.status === 'removed' ? (
+                            <IslemDugmesi
+                              etiket="Geri al"
+                              baslik="İlanı yayına döndür"
+                              aciklama={`"${i.title}" yeniden yayına girecek.`}
+                              cesit="birincil"
+                              eylem={(g) => ilanGeriAl(i.id, g)}
+                            />
+                          ) : (
+                            <IslemDugmesi
+                              etiket="Kaldır"
+                              baslik="İlanı yayından kaldır"
+                              aciklama={`"${i.title}" yayından kalkacak. Silinmiyor, geri alınabilir. Gerekçe satıcıya gösterilebilir.`}
+                              eylem={(g) => ilanKaldir(i.id, g)}
+                            />
+                          )}
+                          <IslemDugmesi
+                            etiket="Sil"
+                            baslik="İlanı kalıcı olarak sil"
+                            aciklama={`"${i.title}" ve fotoğrafları kalıcı olarak silinecek. Geri dönüşü yok.`}
+                            cesit="tehlike"
+                            onayKelimesi="SİL"
+                            eylem={(g) => ilanSil(i.id, g)}
+                          />
+                        </div>
                       </td>
                     </tr>
                   );

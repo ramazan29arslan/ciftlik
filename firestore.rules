@@ -2,6 +2,28 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ── Yaptırımlar ────────────────────────────────────────
+    // Kullanici kendi durumunu okuyabilsin ki uygulama "ilan veremezsiniz"
+    // diyebilsin. Yazma tamamen kapali: yalnizca Admin SDK (yonetim paneli)
+    // degistirir, o da kurallari atlar.
+    match /userSanctions/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // ── Yonetim paneli kayitlari ───────────────────────────
+    // Islem gunlugu ve silme kuyrugu istemciye tamamen kapali.
+    match /adminAuditLogs/{logId} { allow read, write: if false; }
+    match /deletedUsers/{userId} { allow read, write: if false; }
+
+    // Kisitli, askida ya da yasakli mi? Yaptirim kaydi yoksa temiz sayilir,
+    // boylece normal kullanicilar icin hicbir sey degismiyor.
+    function kisitli() {
+      return exists(/databases/$(database)/documents/userSanctions/$(request.auth.uid))
+        && get(/databases/$(database)/documents/userSanctions/$(request.auth.uid))
+             .data.status in ['restricted', 'suspended', 'banned'];
+    }
+
     // ── Kullanıcı profilleri ───────────────────────────────
     match /userProfiles/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
@@ -99,8 +121,11 @@ service cloud.firestore {
     match /listings/{listingId} {
       allow read: if request.auth != null;
 
+      // Kisitlanmis kullanici yeni ilan acamaz. Mevcut ilanlarini
+      // duzenleyebilir ve silebilir — yaptirim gecmise donuk degil.
       allow create: if request.auth != null
-        && request.resource.data.sellerUserId == request.auth.uid;
+        && request.resource.data.sellerUserId == request.auth.uid
+        && !kisitli();
 
       // Ilan sahibi her alani degistirebilir; baskasi yalnizca
       // goruntulenme sayacini artirabilir.

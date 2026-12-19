@@ -1,6 +1,7 @@
 import { cert, getApp, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getStorage, type Storage } from 'firebase-admin/storage';
 
 /**
  * Admin SDK guvenlik kurallarini atlar: panel butun kullanicilari ve
@@ -73,3 +74,12 @@ function tembel<T extends object>(uret: () => T): T {
 
 export const adminAuth: Auth = tembel(() => getAuth(app()));
 export const adminDb: Firestore = tembel(() => getFirestore(app()));
+export const adminStorage: Storage = tembel(() => getStorage(app()));
+
+/** Varsayilan depo kovasi. Fotograflar burada: farms/… ve listings/… */
+export function kova() {
+  const ad =
+    process.env.FIREBASE_STORAGE_BUCKET ??
+    `${process.env.FIREBASE_PROJECT_ID ?? 'ciftlik-yonetim-1'}.firebasestorage.app`;
+  return adminStorage.bucket(ad);
+}

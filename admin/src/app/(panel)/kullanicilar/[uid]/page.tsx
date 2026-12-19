@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import { Baslik, GeriLink, Rozet, Satir, sayi, tarih } from '@/components/ui';
 import { requireSession } from '@/lib/auth';
 import { kullaniciGetir } from '@/lib/data';
+import { SANCTION_LABEL, SANCTION_RENK } from '@/lib/sanctions';
 import { FARM_ROLE_LABEL } from '@/lib/types';
+import Islemler from './Islemler';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +25,12 @@ export default async function KullaniciDetay({
         baslik={k.displayName ?? k.email ?? 'Kullanıcı'}
         alt={k.email ?? undefined}
         sag={
-          k.disabled ? <Rozet renk="kirmizi">Engelli</Rozet> : <Rozet renk="yesil">Aktif</Rozet>
+          <div className="flex items-center gap-2">
+            <Rozet renk={SANCTION_RENK[k.yaptirim.status]}>
+              {SANCTION_LABEL[k.yaptirim.status]}
+            </Rozet>
+            {k.disabled && <Rozet renk="kirmizi">Girişi kapalı</Rozet>}
+          </div>
         }
       />
 
@@ -86,6 +93,58 @@ export default async function KullaniciDetay({
             </Satir>
           </section>
         </div>
+
+        <section className="kart p-6">
+          <h2 className="text-sm font-semibold text-slate-700">İşlemler</h2>
+
+          {k.silinmeKaydi && (
+            <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-4">
+              <p className="text-sm font-medium text-red-800">Bu hesap silinmek üzere.</p>
+              <p className="mt-1 text-sm text-red-700">
+                {tarih(k.silinmeKaydi.requestedAt, true)} tarihinde{' '}
+                {k.silinmeKaydi.requestedByEmail ?? 'bir yönetici'} tarafından işaretlendi.
+              </p>
+              {k.silinmeKaydi.reason && (
+                <p className="mt-1 text-sm text-red-700">Gerekçe: {k.silinmeKaydi.reason}</p>
+              )}
+              <p className="mt-2 text-sm font-medium text-red-800">
+                {k.silinmeKaydi.purgeAfter
+                  ? `${tarih(k.silinmeKaydi.purgeAfter)} tarihine kadar geri alınabilir.`
+                  : 'Geri alınabilir.'}
+              </p>
+            </div>
+          )}
+
+          {k.yaptirim.status !== 'none' && !k.silinmeKaydi && (
+            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm font-medium text-amber-900">
+                Mevcut yaptırım: {SANCTION_LABEL[k.yaptirim.status]}
+                {k.yaptirim.until && ` — ${tarih(k.yaptirim.until)} tarihine kadar`}
+              </p>
+              {k.yaptirim.reason && (
+                <p className="mt-1 text-sm text-amber-800">Gerekçe: {k.yaptirim.reason}</p>
+              )}
+              <p className="mt-1 text-xs text-amber-700">
+                {tarih(k.yaptirim.updatedAt, true)} ·{' '}
+                {k.yaptirim.updatedByEmail ?? 'bilinmiyor'}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-4">
+            <Islemler
+              uid={k.uid}
+              ad={k.displayName ?? k.email ?? 'Bu hesap'}
+              durum={k.yaptirim.status}
+              silinmekUzere={k.silinmeKaydi !== null}
+              geriAlinabilir={
+                k.silinmeKaydi?.purgeAfter
+                  ? new Date(k.silinmeKaydi.purgeAfter).getTime() > Date.now()
+                  : true
+              }
+            />
+          </div>
+        </section>
 
         <section>
           <h2 className="mb-3 text-sm font-semibold text-slate-700">

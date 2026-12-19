@@ -2,6 +2,13 @@ import 'server-only';
 import type { UserRecord } from 'firebase-admin/auth';
 import { adminAuth, adminDb } from './firebase-admin';
 import {
+  DELETED_COLLECTION,
+  SANCTIONS_COLLECTION,
+  type Sanction,
+  type SanctionStatus,
+  type SilmeKaydi,
+} from './sanctions';
+import {
   FARM_COLLECTIONS,
   type FarmCollection,
   type FarmRole,
@@ -74,6 +81,8 @@ export interface UserDetail extends UserRow {
   /** Kullanicinin uye oldugu her ciftlik, oradaki roluyle. */
   uyelikler: { farmId: string; farmName: string; role: FarmRole; owner: boolean }[];
   ilanSayisi: number;
+  yaptirim: Sanction;
+  silinmeKaydi: SilmeKaydi | null;
 }
 
 export async function kullaniciGetir(uid: string): Promise<UserDetail | null> {
@@ -105,11 +114,14 @@ export async function kullaniciGetir(uid: string): Promise<UserDetail | null> {
     }),
   );
 
-  const ilanlar = await adminDb
-    .collection('listings')
-    .where('sellerUserId', '==', uid)
-    .count()
-    .get();
+  const [ilanlar, yaptirimDoc, silmeDoc] = await Promise.all([
+    adminDb.collection('listings').where('sellerUserId', '==', uid).count().get(),
+    adminDb.collection(SANCTIONS_COLLECTION).doc(uid).get(),
+    adminDb.collection(DELETED_COLLECTION).doc(uid).get(),
+  ]);
+
+  const y = yaptirimDoc.data();
+  const sd = silmeDoc.data();
 
   return {
     uid,
@@ -130,6 +142,24 @@ export async function kullaniciGetir(uid: string): Promise<UserDetail | null> {
     activeFarmId: (p.activeFarmId as string | undefined) ?? null,
     uyelikler,
     ilanSayisi: ilanlar.data().count,
+    yaptirim: {
+      status: (y?.status as SanctionStatus | undefined) ?? 'none',
+      reason: (y?.reason as string | undefined) ?? null,
+      until: iso(y?.until),
+      updatedAt: iso(y?.updatedAt),
+      updatedByEmail: (y?.updatedByEmail as string | undefined) ?? null,
+    },
+    silinmeKaydi: sd
+      ? {
+          uid,
+          email: (sd.email as string | undefined) ?? null,
+          displayName: (sd.displayName as string | undefined) ?? null,
+          reason: (sd.reason as string | undefined) ?? null,
+          requestedAt: iso(sd.requestedAt),
+          requestedByEmail: (sd.requestedByEmail as string | undefined) ?? null,
+          purgeAfter: iso(sd.purgeAfter),
+        }
+      : null,
   };
 }
 
@@ -374,4 +404,36 @@ export async function gunlugeBak(limit = 300): Promise<GunlukRow[]> {
       details: (g.details as Record<string, unknown> | undefined) ?? null,
     };
   });
+}
+
+
+/** Silinmek uzere isaretlenmis hesaplar. */
+export async function silinenleriGetir(): Promise<SilmeKaydi[]> {
+  const snap = await adminDb.collection(DELETED_COLLECTION).get();
+  return snap.docs
+    .map((d): SilmeKaydi => {
+      const s = d.data();
+      return {
+        uid: d.id,
+        email: (s.email as string | undefined) ?? null,
+        displayName: (s.displayName as string | undefined) ?? null,
+        reason: (s.reason as string | undefined) ?? null,
+        requestedAt: iso(s.requestedAt),
+        requestedByEmail: (s.requestedByEmail as string | undefined) ?? null,
+        purgeAfter: iso(s.purgeAfter),
+      };
+    })
+    .sort((a, b) => (a.purgeAfter ?? '').localeCompare(b.purgeAfter ?? ''));
+}
+
+/** Suresi dolmus askilar — panelde hatirlatma icin. */
+export async function suresiDolmusAskilar(): Promise<{ uid: string; until: string | null }[]> {
+  const snap = await adminDb
+    .collection(SANCTIONS_COLLECTION)
+    .where('status', '==', 'suspended')
+    .get();
+  const simdi = Date.now();
+  return snap.docs
+    .map((d) => ({ uid: d.id, until: iso(d.data().until) }))
+    .filter((s) => s.until !== null && new Date(s.until).getTime() <= simdi);
 }
