@@ -3,8 +3,9 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { recordAudit, type AuditAction } from './audit';
-import { requireSuper } from './auth';
+import { requireSession, requireSuper } from './auth';
 import { adminAuth, adminDb, kova } from './firebase-admin';
+import { mailSablonu, metinHtml, topluMailGonder, type Alici } from './mail';
 import {
   DELETED_COLLECTION,
   SANCTIONS_COLLECTION,
@@ -459,4 +460,264 @@ export async function ilanSil(ilanId: string, gerekce: string): Promise<Sonuc> {
 
   revalidatePath('/ilanlar');
   return { tamam: true, mesaj: 'İlan kalıcı olarak silindi.' };
+}
+
+/* ── Toplu mail ─────────────────────────────────────────── */
+
+export type MailHedefi = 'hepsi' | 'ciftlikSahipleri' | 'ilanVerenler';
+
+export const MAIL_HEDEF_ADI: Record<MailHedefi, string> = {
+  hepsi: 'Tüm kullanıcılar',
+  ciftlikSahipleri: 'Çiftlik sahipleri',
+  ilanVerenler: 'İlan vermiş olanlar',
+};
+
+/**
+ * Hedefe gore alici listesi.
+ *
+ * Disarida birakilanlar: e-postasi olmayan, hesabi kapali ve listeden
+ * cikmis kullanicilar. Cikmis olani gondermek hem yanlis hem de ticari
+ * iletide hukuken sorunlu.
+ */
+async function alicilariTopla(hedef: MailHedefi): Promise<Alici[]> {
+  const [authKullanicilar, profilSnap] = await Promise.all([
+    adminAuth.listUsers(1000).then((r) => r.users),
+    adminDb.collection('userProfiles').get(),
+  ]);
+
+  const profiller = new Map(profilSnap.docs.map((d) => [d.id, d.data()]));
+
+  let izinli: Set<string> | null = null;
+  if (hedef === 'ciftlikSahipleri') {
+    const ciftlikler = await adminDb.collection('farms').get();
+    izinli = new Set(ciftlikler.docs.map((d) => d.data().ownerId as string).filter(Boolean));
+  } else if (hedef === 'ilanVerenler') {
+    const ilanlar = await adminDb.collection('listings').get();
+    izinli = new Set(ilanlar.docs.map((d) => d.data().sellerUserId as string).filter(Boolean));
+  }
+
+  return authKullanicilar
+    .filter((u) => {
+      if (!u.email || u.disabled) return false;
+      if (izinli && !izinli.has(u.uid)) return false;
+      if (profiller.get(u.uid)?.mailOptOut === true) return false;
+      return true;
+    })
+    .map((u) => ({
+      uid: u.uid,
+      email: u.email!,
+      name: u.displayName ?? (profiller.get(u.uid)?.displayName as string | undefined) ?? '',
+    }));
+}
+
+/** Gondermeden once kac kisiye gidecegini gosterebilmek icin. */
+export async function aliciSayisi(hedef: MailHedefi): Promise<number> {
+  await requireSuper();
+  return (await alicilariTopla(hedef)).length;
+}
+
+export async function topluMailAt(
+  konu: string,
+  metin: string,
+  hedef: MailHedefi,
+): Promise<Sonuc> {
+  const oturum = await requireSuper();
+
+  if (konu.trim().length < 3) return hata('Konu en az 3 karakter olmalı.');
+  if (konu.length > 200) return hata('Konu en fazla 200 karakter olabilir.');
+  if (metin.trim().length < 20) return hata('Mesaj en az 20 karakter olmalı.');
+  if (metin.length > 10000) return hata('Mesaj en fazla 10.000 karakter olabilir.');
+
+  const alicilar = await alicilariTopla(hedef);
+  if (alicilar.length === 0) return hata('Bu hedefte gönderilecek kimse yok.');
+
+  const govde = metinHtml(metin);
+
+  let sonuc;
+  try {
+    // Cikis baglantisi sablonda {{params.cikis}} olarak duruyor;
+    // Brevo her surumde o aliciya ozel imzali URL ile degistiriyor.
+    sonuc = await topluMailGonder(konu.trim(), mailSablonu(konu.trim(), govde, true), alicilar);
+  } catch (e) {
+    return hata(e instanceof Error ? e.message : 'Gönderim başarısız.');
+  }
+
+  // Icerigi sakla: hangi maili kime gonderdigimizi sonradan gorebilmeliyiz.
+  const kayit = await adminDb.collection('mailLogs').add({
+    konu: konu.trim(),
+    metin,
+    html: govde,
+    hedef,
+    hedefAdi: MAIL_HEDEF_ADI[hedef],
+    aliciSayisi: alicilar.length,
+    gonderilen: sonuc.gonderilen,
+    basarisizSayisi: sonuc.basarisiz.length,
+    basarisiz: sonuc.basarisiz.slice(0, 50),
+    alicilar: alicilar.slice(0, 500).map((a) => ({ uid: a.uid, email: a.email })),
+    gonderenUid: oturum.uid,
+    gonderenEmail: oturum.email,
+    gonderildi: FieldValue.serverTimestamp(),
+  });
+
+  await recordAudit(oturum, {
+    action: 'mail.send',
+    targetType: 'broadcast',
+    targetId: kayit.id,
+    reason: konu.trim(),
+    details: {
+      hedef,
+      aliciSayisi: alicilar.length,
+      gonderilen: sonuc.gonderilen,
+      basarisiz: sonuc.basarisiz.length,
+    },
+  });
+
+  revalidatePath('/mail');
+
+  return sonuc.basarisiz.length > 0
+    ? {
+        tamam: true,
+        mesaj: `${sonuc.gonderilen} kişiye gönderildi, ${sonuc.basarisiz.length} gönderim başarısız.`,
+      }
+    : { tamam: true, mesaj: `${sonuc.gonderilen} kişiye gönderildi.` };
+}
+
+/* ── Duyurular ──────────────────────────────────────────── */
+
+export type DuyuruTipi = 'announcement' | 'update' | 'fix';
+
+export const DUYURU_TIPI_ADI: Record<DuyuruTipi, string> = {
+  announcement: 'Duyuru',
+  update: 'Yenilik',
+  fix: 'Düzeltme',
+};
+
+/**
+ * Uygulama ici duyuru. app_announcements koleksiyonu kurallarda
+ * istemciye kapali yaziliyordu (allow write: if false) — zaten sunucu
+ * bekliyordu.
+ */
+export async function duyuruYayinla(
+  baslik: string,
+  govde: string,
+  tip: DuyuruTipi,
+  surum?: string,
+): Promise<Sonuc> {
+  const oturum = await requireSuper();
+
+  if (baslik.trim().length < 3) return hata('Başlık en az 3 karakter olmalı.');
+  if (govde.trim().length < 10) return hata('İçerik en az 10 karakter olmalı.');
+
+  const kayit = await adminDb.collection('app_announcements').add({
+    title: baslik.trim(),
+    body: govde.trim(),
+    type: tip,
+    version: surum?.trim() || null,
+    createdAt: FieldValue.serverTimestamp(),
+    createdBy: oturum.email,
+  });
+
+  await recordAudit(oturum, {
+    action: 'announcement.publish',
+    targetType: 'broadcast',
+    targetId: kayit.id,
+    reason: baslik.trim(),
+    details: { tip, surum: surum?.trim() || null },
+  });
+
+  revalidatePath('/duyurular');
+  return { tamam: true, mesaj: 'Duyuru yayınlandı. Kullanıcılar uygulamada görecek.' };
+}
+
+export async function duyuruSil(id: string, gerekce: string): Promise<Sonuc> {
+  const oturum = await requireSuper();
+  const g = gerekceKontrol(gerekce);
+  if (g) return hata(g);
+
+  const doc = await adminDb.collection('app_announcements').doc(id).get();
+  if (!doc.exists) return hata('Duyuru bulunamadı.');
+
+  await doc.ref.delete();
+
+  await recordAudit(oturum, {
+    action: 'announcement.publish',
+    targetType: 'broadcast',
+    targetId: id,
+    reason: gerekce.trim(),
+    details: { silindi: true, baslik: doc.data()?.title ?? null },
+  });
+
+  revalidatePath('/duyurular');
+  return { tamam: true, mesaj: 'Duyuru kaldırıldı.' };
+}
+
+/* ── Destek kuyrugu ─────────────────────────────────────── */
+
+/**
+ * Destek mesajina cevap. Hem Firestore'a yaziliyor (kullanici
+ * uygulamada gorsun) hem de mail gonderiliyor — kullanici uygulamayi
+ * acmayabilir.
+ *
+ * Destek personeli de cevap yazabilir; yaptirim uygulayamaz.
+ */
+export async function destekCevapla(
+  id: string,
+  cevap: string,
+  mailAt: boolean,
+): Promise<Sonuc> {
+  const oturum = await requireSession();
+
+  if (cevap.trim().length < 10) return hata('Cevap en az 10 karakter olmalı.');
+  if (cevap.length > 5000) return hata('Cevap en fazla 5.000 karakter olabilir.');
+
+  const ref = adminDb.collection('feedback').doc(id);
+  const doc = await ref.get();
+  if (!doc.exists) return hata('Mesaj bulunamadı.');
+
+  const d = doc.data()!;
+
+  await ref.update({
+    status: 'replied',
+    adminReply: cevap.trim(),
+    repliedAt: FieldValue.serverTimestamp(),
+    repliedByEmail: oturum.email,
+  });
+
+  let mailNotu = '';
+  if (mailAt && d.userEmail) {
+    try {
+      const sonuc = await topluMailGonder(
+        'Mesajınıza cevap verdik',
+        mailSablonu(
+          'Mesajınıza cevap verdik',
+          `${metinHtml(cevap.trim())}
+           <hr style="border:0;border-top:1px solid #eee;margin:18px 0;">
+           <p style="margin:0;color:#888;font-size:13px;">Sizin mesajınız:</p>
+           ${metinHtml((d.message as string | undefined) ?? '')}`,
+          false,
+        ),
+        [
+          {
+            uid: (d.userId as string | undefined) ?? id,
+            email: d.userEmail as string,
+            name: (d.userName as string | undefined) ?? '',
+          },
+        ],
+      );
+      mailNotu = sonuc.gonderilen > 0 ? ' Mail gönderildi.' : ' Mail gönderilemedi.';
+    } catch {
+      mailNotu = ' Mail gönderilemedi.';
+    }
+  }
+
+  await recordAudit(oturum, {
+    action: 'feedback.reply',
+    targetType: 'feedback',
+    targetId: id,
+    reason: cevap.trim().slice(0, 200),
+    details: { mailAtildi: mailAt, kullanici: d.userEmail ?? null },
+  });
+
+  revalidatePath('/destek');
+  return { tamam: true, mesaj: 'Cevap kaydedildi.' + mailNotu };
 }

@@ -9,6 +9,9 @@ const BOLUMLER: { yol: string; ad: string; ikon: React.ReactNode }[] = [
   { yol: '/kullanicilar', ad: 'Kullanıcılar', ikon: <Kisi /> },
   { yol: '/ciftlikler', ad: 'Çiftlikler', ikon: <Ev /> },
   { yol: '/ilanlar', ad: 'İlanlar', ikon: <Etiket /> },
+  { yol: '/destek', ad: 'Destek', ikon: <Balon /> },
+  { yol: '/mail', ad: 'Toplu mail', ikon: <Zarf /> },
+  { yol: '/duyurular', ad: 'Duyurular', ikon: <Megafon /> },
   { yol: '/silinenler', ad: 'Silme kuyruğu', ikon: <Cop /> },
   { yol: '/gunluk', ad: 'İşlem günlüğü', ikon: <Liste /> },
 ];
@@ -111,6 +114,29 @@ function Etiket() {
     <svg className={ic} viewBox="0 0 24 24" {...ortak}>
       <path d="M3 12.5V4h8.5L21 13.5 13.5 21 3 12.5Z" />
       <circle cx="7.5" cy="8" r="1.2" />
+    </svg>
+  );
+}
+function Balon() {
+  return (
+    <svg className={ic} viewBox="0 0 24 24" {...ortak}>
+      <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.3A8 8 0 1 1 20 12Z" />
+    </svg>
+  );
+}
+function Zarf() {
+  return (
+    <svg className={ic} viewBox="0 0 24 24" {...ortak}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </svg>
+  );
+}
+function Megafon() {
+  return (
+    <svg className={ic} viewBox="0 0 24 24" {...ortak}>
+      <path d="M4 10v4h3l7 4V6l-7 4H4Z" />
+      <path d="M18 9.5a3.5 3.5 0 0 1 0 5" />
     </svg>
   );
 }

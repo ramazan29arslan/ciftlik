@@ -437,3 +437,107 @@ export async function suresiDolmusAskilar(): Promise<{ uid: string; until: strin
     .map((d) => ({ uid: d.id, until: iso(d.data().until) }))
     .filter((s) => s.until !== null && new Date(s.until).getTime() <= simdi);
 }
+
+export interface MailKaydi {
+  id: string;
+  konu: string;
+  metin: string;
+  hedefAdi: string;
+  aliciSayisi: number;
+  gonderilen: number;
+  basarisizSayisi: number;
+  gonderenEmail: string | null;
+  gonderildi: string | null;
+}
+
+export async function mailKayitlariGetir(): Promise<MailKaydi[]> {
+  const snap = await adminDb
+    .collection('mailLogs')
+    .orderBy('gonderildi', 'desc')
+    .limit(100)
+    .get();
+
+  return snap.docs.map((d): MailKaydi => {
+    const m = d.data();
+    return {
+      id: d.id,
+      konu: (m.konu as string | undefined) ?? '',
+      metin: (m.metin as string | undefined) ?? '',
+      hedefAdi: (m.hedefAdi as string | undefined) ?? '',
+      aliciSayisi: (m.aliciSayisi as number | undefined) ?? 0,
+      gonderilen: (m.gonderilen as number | undefined) ?? 0,
+      basarisizSayisi: (m.basarisizSayisi as number | undefined) ?? 0,
+      gonderenEmail: (m.gonderenEmail as string | undefined) ?? null,
+      gonderildi: iso(m.gonderildi),
+    };
+  });
+}
+
+export interface DestekKaydi {
+  id: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  type: string;
+  message: string;
+  status: string;
+  adminReply: string | null;
+  repliedAt: string | null;
+  repliedByEmail: string | null;
+  createdAt: string | null;
+}
+
+export async function destekGetir(): Promise<DestekKaydi[]> {
+  const snap = await adminDb.collection('feedback').get();
+  return snap.docs
+    .map((d): DestekKaydi => {
+      const f = d.data();
+      return {
+        id: d.id,
+        userId: (f.userId as string | undefined) ?? '',
+        userEmail: (f.userEmail as string | undefined) ?? '',
+        userName: (f.userName as string | undefined) ?? '',
+        type: (f.type as string | undefined) ?? 'question',
+        message: (f.message as string | undefined) ?? '',
+        status: (f.status as string | undefined) ?? 'pending',
+        adminReply: (f.adminReply as string | undefined) ?? null,
+        repliedAt: iso(f.repliedAt),
+        repliedByEmail: (f.repliedByEmail as string | undefined) ?? null,
+        createdAt: iso(f.createdAt),
+      };
+    })
+    // Cevaplanmamislar once, icinde en eskisi once: bekleyen kimse
+    // unutulmasin.
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
+      return (a.createdAt ?? '').localeCompare(b.createdAt ?? '');
+    });
+}
+
+export interface DuyuruKaydi {
+  id: string;
+  title: string;
+  body: string;
+  type: string;
+  version: string | null;
+  createdAt: string | null;
+  createdBy: string | null;
+}
+
+export async function duyurulariGetir(): Promise<DuyuruKaydi[]> {
+  const snap = await adminDb.collection('app_announcements').get();
+  return snap.docs
+    .map((d): DuyuruKaydi => {
+      const a = d.data();
+      return {
+        id: d.id,
+        title: (a.title as string | undefined) ?? '',
+        body: (a.body as string | undefined) ?? '',
+        type: (a.type as string | undefined) ?? 'announcement',
+        version: (a.version as string | undefined) ?? null,
+        createdAt: iso(a.createdAt),
+        createdBy: (a.createdBy as string | undefined) ?? null,
+      };
+    })
+    .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+}
