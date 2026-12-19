@@ -44,8 +44,11 @@ if [ -z "$PATCH_NUMBER" ]; then
   exit 1
 fi
 
-# Notlar: son yamadan bu yana yazilan commit basliklari.
-LAST_TAG="$(git tag --list 'patch-*' --sort=-creatordate | head -1)"
+# Notlar: son yamadan (veya son surum derlemesinden) bu yana yazilan
+# commit basliklari. release-* etiketi de sayiliyor: bir surum derlemesi
+# o ana kadarki her seyi zaten icerdigi icin, onlar yama notlarinda
+# tekrar gorunmemeli.
+LAST_TAG="$(git tag --list 'patch-*' 'release-*' --sort=-creatordate | head -1)"
 if [ -n "$LAST_TAG" ]; then
   RANGE="$LAST_TAG..HEAD"
   echo "==> Notlar toplaniyor ($RANGE)"
