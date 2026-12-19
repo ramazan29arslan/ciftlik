@@ -1,8 +1,13 @@
 # İkon Üretim Listesi
 
-Her sayfa **4x4 = 16 ikon**, çıktı **1024x1024 piksel** olsun; o zaman her ikon
-**256x256** olur. Şu anki 16x10'luk sayfada ikon başına sadece 84x76 piksel
-düşüyor, bu uygulamada bulanık görünür.
+Her sayfa **4x4 = 16 ikon**, çıktı **2048x2048 piksel** olsun; o zaman her ikon
+**512x512** olur. Üretici bu boyutu desteklemiyorsa 1024x1024 de olur (ikon
+basina 256x256), ama 512 tercih edilir — kucultmek kaliteyi artirir, buyutmek
+bozar.
+
+Su anki 16x10'luk sayfada ikon basina sadece 84x76 piksel dusuyor; uygulamada
+en buyuk ikon 72 punto gosteriliyor ve 3x ekranda 216 piksel istiyor, yani
+mevcut set orada bulanik cikar.
 
 **Görsele yazı yazdırmayın.** İsim hatalarının kaynağı o. Sıra aşağıdaki gibi
 soldan sağa, satır satır olsun; dosyaları ben isimlendireceğim.
