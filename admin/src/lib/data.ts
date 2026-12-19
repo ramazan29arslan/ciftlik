@@ -1,0 +1,377 @@
+import 'server-only';
+import type { UserRecord } from 'firebase-admin/auth';
+import { adminAuth, adminDb } from './firebase-admin';
+import {
+  FARM_COLLECTIONS,
+  type FarmCollection,
+  type FarmRole,
+  type FarmRow,
+  type UserRow,
+} from './types';
+
+/** Firestore Timestamp -> ISO. Sunucu/istemci sinirindan gecebilsin diye. */
+function iso(v: unknown): string | null {
+  if (!v) return null;
+  if (typeof v === 'object' && v !== null && 'toDate' in v) {
+    return (v as { toDate(): Date }).toDate().toISOString();
+  }
+  if (typeof v === 'string') return v;
+  return null;
+}
+
+/**
+ * Auth kullanicilari sayfali geliyor (bir seferde en fazla 1000).
+ * Bu uygulamanin olceginde hepsini cekmek sorun degil; kullanici sayisi
+ * binleri bulursa burasi sunucu tarafi aramaya cevrilmeli.
+ */
+const AZAMI_KULLANICI = 3000;
+
+async function tumAuthKullanicilari(): Promise<UserRecord[]> {
+  const hepsi: UserRecord[] = [];
+  let sayfa: string | undefined;
+  do {
+    const sonuc = await adminAuth.listUsers(1000, sayfa);
+    hepsi.push(...sonuc.users);
+    sayfa = sonuc.pageToken;
+  } while (sayfa && hepsi.length < AZAMI_KULLANICI);
+  return hepsi;
+}
+
+export async function kullanicilariGetir(): Promise<UserRow[]> {
+  const [authKullanicilar, profilSnap] = await Promise.all([
+    tumAuthKullanicilari(),
+    adminDb.collection('userProfiles').get(),
+  ]);
+
+  const profiller = new Map(profilSnap.docs.map((d) => [d.id, d.data()]));
+
+  return authKullanicilar
+    .map((u): UserRow => {
+      const p = profiller.get(u.uid) ?? {};
+      return {
+        uid: u.uid,
+        email: u.email ?? null,
+        displayName: u.displayName ?? (p.displayName as string | undefined) ?? null,
+        createdAt: u.metadata.creationTime
+          ? new Date(u.metadata.creationTime).toISOString()
+          : null,
+        lastSignInAt: u.metadata.lastSignInTime
+          ? new Date(u.metadata.lastSignInTime).toISOString()
+          : null,
+        disabled: u.disabled,
+        farmIds: Array.isArray(p.farmIds) ? (p.farmIds as string[]) : [],
+        isSuperAdmin: p.isSuperAdmin === true,
+      };
+    })
+    .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+}
+
+export interface UserDetail extends UserRow {
+  phoneNumber: string | null;
+  providers: string[];
+  adminRole: string | null;
+  activeFarmId: string | null;
+  /** Kullanicinin uye oldugu her ciftlik, oradaki roluyle. */
+  uyelikler: { farmId: string; farmName: string; role: FarmRole; owner: boolean }[];
+  ilanSayisi: number;
+}
+
+export async function kullaniciGetir(uid: string): Promise<UserDetail | null> {
+  let auth: UserRecord;
+  try {
+    auth = await adminAuth.getUser(uid);
+  } catch {
+    return null;
+  }
+
+  const profilDoc = await adminDb.collection('userProfiles').doc(uid).get();
+  const p = profilDoc.data() ?? {};
+  const farmIds: string[] = Array.isArray(p.farmIds) ? p.farmIds : [];
+
+  // Uyelikler: profildeki her ciftligin adi ve oradaki rol.
+  const uyelikler = await Promise.all(
+    farmIds.map(async (farmId) => {
+      const [farmDoc, memberDoc] = await Promise.all([
+        adminDb.collection('farms').doc(farmId).get(),
+        adminDb.collection('farms').doc(farmId).collection('members').doc(uid).get(),
+      ]);
+      const farm = farmDoc.data();
+      return {
+        farmId,
+        farmName: (farm?.name as string | undefined) ?? '(silinmiş çiftlik)',
+        role: ((memberDoc.data()?.role as FarmRole | undefined) ?? 'member') as FarmRole,
+        owner: farm?.ownerId === uid,
+      };
+    }),
+  );
+
+  const ilanlar = await adminDb
+    .collection('listings')
+    .where('sellerUserId', '==', uid)
+    .count()
+    .get();
+
+  return {
+    uid,
+    email: auth.email ?? null,
+    displayName: auth.displayName ?? (p.displayName as string | undefined) ?? null,
+    createdAt: auth.metadata.creationTime
+      ? new Date(auth.metadata.creationTime).toISOString()
+      : null,
+    lastSignInAt: auth.metadata.lastSignInTime
+      ? new Date(auth.metadata.lastSignInTime).toISOString()
+      : null,
+    disabled: auth.disabled,
+    farmIds,
+    isSuperAdmin: p.isSuperAdmin === true,
+    phoneNumber: auth.phoneNumber ?? null,
+    providers: auth.providerData.map((d) => d.providerId),
+    adminRole: (auth.customClaims?.adminRole as string | undefined) ?? null,
+    activeFarmId: (p.activeFarmId as string | undefined) ?? null,
+    uyelikler,
+    ilanSayisi: ilanlar.data().count,
+  };
+}
+
+export async function ciftlikleriGetir(): Promise<FarmRow[]> {
+  const snap = await adminDb.collection('farms').orderBy('createdAt', 'desc').get();
+
+  // Sahiplerin adlarini tek seferde cekelim, ciftlik basina sorgu atmayalim.
+  const sahipIdleri = [...new Set(snap.docs.map((d) => d.data().ownerId as string))].filter(
+    Boolean,
+  );
+  const sahipler = new Map<string, { name: string | null; email: string | null }>();
+  await Promise.all(
+    sahipIdleri.map(async (id) => {
+      const doc = await adminDb.collection('userProfiles').doc(id).get();
+      const d = doc.data();
+      sahipler.set(id, {
+        name: (d?.displayName as string | undefined) ?? null,
+        email: (d?.email as string | undefined) ?? null,
+      });
+    }),
+  );
+
+  return Promise.all(
+    snap.docs.map(async (doc): Promise<FarmRow> => {
+      const d = doc.data();
+      const uyeSayisi = await doc.ref.collection('members').count().get();
+      const sahip = sahipler.get(d.ownerId as string);
+      return {
+        id: doc.id,
+        name: (d.name as string | undefined) ?? '(isimsiz)',
+        ownerId: (d.ownerId as string | undefined) ?? '',
+        ownerName: sahip?.name ?? null,
+        ownerEmail: sahip?.email ?? null,
+        createdAt: iso(d.createdAt),
+        memberCount: uyeSayisi.data().count,
+      };
+    }),
+  );
+}
+
+export interface FarmDetail extends FarmRow {
+  uyeler: {
+    uid: string;
+    displayName: string;
+    email: string;
+    role: FarmRole;
+    joinedAt: string | null;
+  }[];
+  sayilar: Record<FarmCollection, number>;
+}
+
+export async function ciftlikGetir(farmId: string): Promise<FarmDetail | null> {
+  const doc = await adminDb.collection('farms').doc(farmId).get();
+  if (!doc.exists) return null;
+  const d = doc.data()!;
+
+  const [uyeSnap, sahipDoc, ...sayimlar] = await Promise.all([
+    doc.ref.collection('members').get(),
+    adminDb.collection('userProfiles').doc(d.ownerId as string).get(),
+    ...FARM_COLLECTIONS.map((c) => doc.ref.collection(c).count().get()),
+  ]);
+
+  const sayilar = Object.fromEntries(
+    FARM_COLLECTIONS.map((c, i) => [c, sayimlar[i].data().count]),
+  ) as Record<FarmCollection, number>;
+
+  return {
+    id: farmId,
+    name: (d.name as string | undefined) ?? '(isimsiz)',
+    ownerId: (d.ownerId as string | undefined) ?? '',
+    ownerName: (sahipDoc.data()?.displayName as string | undefined) ?? null,
+    ownerEmail: (sahipDoc.data()?.email as string | undefined) ?? null,
+    createdAt: iso(d.createdAt),
+    memberCount: uyeSnap.size,
+    uyeler: uyeSnap.docs.map((m) => {
+      const md = m.data();
+      return {
+        uid: m.id,
+        displayName: (md.displayName as string | undefined) ?? '',
+        email: (md.email as string | undefined) ?? '',
+        role: ((md.role as FarmRole | undefined) ?? 'member') as FarmRole,
+        joinedAt: iso(md.joinedAt),
+      };
+    }),
+    sayilar,
+  };
+}
+
+/** Bir ciftligin tek bir alt koleksiyonundaki kayitlar. */
+export async function ciftlikKayitlari(
+  farmId: string,
+  koleksiyon: FarmCollection,
+  limit = 200,
+): Promise<Record<string, unknown>[]> {
+  const snap = await adminDb
+    .collection('farms')
+    .doc(farmId)
+    .collection(koleksiyon)
+    .limit(limit)
+    .get();
+
+  return snap.docs.map((d) => {
+    const ham = d.data();
+    // Timestamp'leri ISO'ya cevir, aksi halde istemciye gecirilemez.
+    const temiz: Record<string, unknown> = { id: d.id };
+    for (const [k, v] of Object.entries(ham)) {
+      temiz[k] =
+        v && typeof v === 'object' && 'toDate' in v
+          ? (v as { toDate(): Date }).toDate().toISOString()
+          : v;
+    }
+    return temiz;
+  });
+}
+
+export interface PanelOzet {
+  kullanici: number;
+  yeniKullanici7: number;
+  engelli: number;
+  ciftlik: number;
+  yeniCiftlik7: number;
+  hayvan: number;
+  arac: number;
+  ilan: number;
+  aktifIlan: number;
+  bekleyenDestek: number;
+  cokCiftlikIstegi: number;
+}
+
+export async function panelOzeti(): Promise<PanelOzet> {
+  const yediGunOnce = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  const [kullanicilar, ciftlikSnap, ilanSnap, destekSnap, istekSnap] = await Promise.all([
+    tumAuthKullanicilari(),
+    adminDb.collection('farms').get(),
+    adminDb.collection('listings').get(),
+    adminDb.collection('feedback').where('status', '==', 'pending').count().get(),
+    adminDb.collection('multiFarmRequests').where('status', '==', 'pending').count().get(),
+  ]);
+
+  // Hayvan ve arac toplamlari ciftlik basina birer sayim sorgusu.
+  // Bu olcekte ucuz; yuzlerce ciftlige cikarsa gunluk bir ozet
+  // belgesine tasinmali.
+  const sayimlar = await Promise.all(
+    ciftlikSnap.docs.map(async (d) => {
+      const [h, a] = await Promise.all([
+        d.ref.collection('animals').count().get(),
+        d.ref.collection('vehicles').count().get(),
+      ]);
+      return { hayvan: h.data().count, arac: a.data().count };
+    }),
+  );
+
+  const ilanlar = ilanSnap.docs.map((d) => d.data());
+
+  return {
+    kullanici: kullanicilar.length,
+    yeniKullanici7: kullanicilar.filter(
+      (u) => u.metadata.creationTime && new Date(u.metadata.creationTime) >= yediGunOnce,
+    ).length,
+    engelli: kullanicilar.filter((u) => u.disabled).length,
+    ciftlik: ciftlikSnap.size,
+    yeniCiftlik7: ciftlikSnap.docs.filter((d) => {
+      const t = iso(d.data().createdAt);
+      return t ? new Date(t) >= yediGunOnce : false;
+    }).length,
+    hayvan: sayimlar.reduce((t, s) => t + s.hayvan, 0),
+    arac: sayimlar.reduce((t, s) => t + s.arac, 0),
+    ilan: ilanSnap.size,
+    aktifIlan: ilanlar.filter((l) => (l.status ?? 'active') === 'active').length,
+    bekleyenDestek: destekSnap.data().count,
+    cokCiftlikIstegi: istekSnap.data().count,
+  };
+}
+
+export interface IlanRow {
+  id: string;
+  title: string;
+  category: string | null;
+  status: string;
+  price: number | null;
+  city: string | null;
+  sellerUserId: string;
+  sellerName: string | null;
+  viewCount: number;
+  photoCount: number;
+  createdAt: string | null;
+}
+
+export async function ilanlariGetir(): Promise<IlanRow[]> {
+  const snap = await adminDb.collection('listings').get();
+  return snap.docs
+    .map((d): IlanRow => {
+      const l = d.data();
+      return {
+        id: d.id,
+        title: (l.title as string | undefined) ?? '(başlıksız)',
+        category: (l.category as string | undefined) ?? null,
+        status: (l.status as string | undefined) ?? 'active',
+        price: typeof l.price === 'number' ? l.price : null,
+        city: (l.city as string | undefined) ?? null,
+        sellerUserId: (l.sellerUserId as string | undefined) ?? '',
+        sellerName: (l.sellerName as string | undefined) ?? null,
+        viewCount: typeof l.viewCount === 'number' ? l.viewCount : 0,
+        photoCount: Array.isArray(l.photoUrls) ? l.photoUrls.length : 0,
+        createdAt: iso(l.createdAt),
+      };
+    })
+    .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+}
+
+export interface GunlukRow {
+  id: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  reason: string | null;
+  adminEmail: string | null;
+  adminRole: string | null;
+  at: string | null;
+  details: Record<string, unknown> | null;
+}
+
+export async function gunlugeBak(limit = 300): Promise<GunlukRow[]> {
+  const snap = await adminDb
+    .collection('adminAuditLogs')
+    .orderBy('at', 'desc')
+    .limit(limit)
+    .get();
+
+  return snap.docs.map((d): GunlukRow => {
+    const g = d.data();
+    return {
+      id: d.id,
+      action: (g.action as string | undefined) ?? '',
+      targetType: (g.targetType as string | undefined) ?? '',
+      targetId: (g.targetId as string | undefined) ?? '',
+      reason: (g.reason as string | undefined) ?? null,
+      adminEmail: (g.adminEmail as string | undefined) ?? null,
+      adminRole: (g.adminRole as string | undefined) ?? null,
+      at: iso(g.at),
+      details: (g.details as Record<string, unknown> | undefined) ?? null,
+    };
+  });
+}

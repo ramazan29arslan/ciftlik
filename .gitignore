@@ -52,3 +52,11 @@ env.json
 
 # Firebase servis hesabi anahtari (yama notlarini yazmak icin)
 serviceAccount.json
+
+# Yonetim paneli (Next.js)
+admin/node_modules/
+admin/.next/
+admin/.env
+admin/.env*.local
+admin/next-env.d.ts
+admin/*.tsbuildinfo

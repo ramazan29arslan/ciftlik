@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-slate-50 text-slate-900; }
+}
+
+@layer components {
+  .kart { @apply rounded-xl border border-slate-200 bg-white shadow-kart; }
+
+  .dugme {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2
+           text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .dugme-birincil { @apply dugme bg-marka-600 text-white hover:bg-marka-700; }
+  .dugme-ikincil  { @apply dugme border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
+  .dugme-tehlike  { @apply dugme bg-red-600 text-white hover:bg-red-700; }
+
+  .girdi {
+    @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm
+           outline-none transition placeholder:text-slate-400
+           focus:border-marka-500 focus:ring-2 focus:ring-marka-500/20;
+  }
+
+  .rozet { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium; }
+
+  /* Tablolar: baslik sabit, satirlar hafif vurgulu */
+  .tablo { @apply w-full text-left text-sm; }
+  .tablo thead th {
+    @apply border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold
+           uppercase tracking-wide text-slate-500;
+  }
+  .tablo tbody td { @apply border-b border-slate-100 px-4 py-3; }
+  .tablo tbody tr:hover { @apply bg-slate-50/70; }
+}

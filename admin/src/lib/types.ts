@@ -1,0 +1,81 @@
+/** Panel yetkisi. Firebase custom claim olarak tasiniyor. */
+export type AdminRole = 'super' | 'support';
+
+export const ADMIN_ROLE_LABEL: Record<AdminRole, string> = {
+  super: 'Süper Yönetici',
+  support: 'Destek',
+};
+
+/** Destek personeli okur ve cevap yazar; silme ve yaptirim super'e ait. */
+export function canMutate(role: AdminRole): boolean {
+  return role === 'super';
+}
+
+export interface AdminSession {
+  uid: string;
+  email: string | null;
+  name: string | null;
+  role: AdminRole;
+}
+
+/** Ciftlik icindeki rol — uygulamadaki FarmRole ile ayni. */
+export type FarmRole = 'owner' | 'admin' | 'member' | 'viewer';
+
+export const FARM_ROLE_LABEL: Record<FarmRole, string> = {
+  owner: 'Sahip',
+  admin: 'Yönetici',
+  member: 'Üye',
+  viewer: 'Görüntüleyici',
+};
+
+export interface UserRow {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  disabled: boolean;
+  farmIds: string[];
+  isSuperAdmin: boolean;
+}
+
+export interface FarmRow {
+  id: string;
+  name: string;
+  ownerId: string;
+  ownerName: string | null;
+  ownerEmail: string | null;
+  createdAt: string | null;
+  memberCount: number;
+}
+
+/** farms/{id} altindaki sayilabilir koleksiyonlar. */
+export const FARM_COLLECTIONS = [
+  'animals',
+  'vehicles',
+  'buildings',
+  'fields',
+  'stockItems',
+  'documents',
+  'milkRecords',
+  'vaccinations',
+  'fuelRecords',
+  'maintenanceRecords',
+  'stockMovements',
+] as const;
+
+export type FarmCollection = (typeof FARM_COLLECTIONS)[number];
+
+export const FARM_COLLECTION_LABEL: Record<FarmCollection, string> = {
+  animals: 'Hayvan',
+  vehicles: 'Araç',
+  buildings: 'Yapı',
+  fields: 'Tarla',
+  stockItems: 'Stok',
+  documents: 'Belge',
+  milkRecords: 'Süt kaydı',
+  vaccinations: 'Aşı',
+  fuelRecords: 'Yakıt',
+  maintenanceRecords: 'Bakım',
+  stockMovements: 'Stok hareketi',
+};

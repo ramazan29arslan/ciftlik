@@ -1,0 +1,105 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { AramaKutusu } from '@/components/Arama';
+import { Bos, Rozet, para, sayi, tarih } from '@/components/ui';
+import type { IlanRow } from '@/lib/data';
+
+const DURUM_ROZET: Record<string, { renk: 'yesil' | 'gri' | 'kirmizi' | 'sari'; ad: string }> = {
+  active: { renk: 'yesil', ad: 'Yayında' },
+  sold: { renk: 'gri', ad: 'Satıldı' },
+  passive: { renk: 'gri', ad: 'Pasif' },
+  removed: { renk: 'kirmizi', ad: 'Kaldırıldı' },
+};
+
+export default function IlanTablosu({
+  ilanlar,
+  satici,
+}: {
+  ilanlar: IlanRow[];
+  satici?: string;
+}) {
+  const [sorgu, setSorgu] = useState('');
+
+  const gosterilen = useMemo(() => {
+    const q = sorgu.trim().toLocaleLowerCase('tr');
+    return ilanlar.filter((i) => {
+      if (satici && i.sellerUserId !== satici) return false;
+      if (!q) return true;
+      return (
+        i.title.toLocaleLowerCase('tr').includes(q) ||
+        (i.sellerName ?? '').toLocaleLowerCase('tr').includes(q) ||
+        (i.city ?? '').toLocaleLowerCase('tr').includes(q)
+      );
+    });
+  }, [ilanlar, sorgu, satici]);
+
+  return (
+    <div className="space-y-4">
+      <AramaKutusu yerTutucu="Başlık, satıcı veya şehir…" onDegisti={setSorgu} />
+
+      <p className="text-sm text-slate-500">
+        {sayi(gosterilen.length)} ilan
+        {satici && ' (tek satıcı süzüldü)'}
+      </p>
+
+      {gosterilen.length === 0 ? (
+        <Bos mesaj="Bu ölçütlere uyan ilan yok." />
+      ) : (
+        <div className="kart overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="tablo">
+              <thead>
+                <tr>
+                  <th>İlan</th>
+                  <th>Satıcı</th>
+                  <th>Fiyat</th>
+                  <th>Şehir</th>
+                  <th>Görüntülenme</th>
+                  <th>Tarih</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gosterilen.map((i) => {
+                  const d = DURUM_ROZET[i.status] ?? { renk: 'gri' as const, ad: i.status };
+                  return (
+                    <tr key={i.id}>
+                      <td>
+                        <span className="font-medium">{i.title}</span>
+                        <span className="block text-xs text-slate-500">
+                          {i.category ?? '—'}
+                          {i.photoCount > 0 && ` · ${i.photoCount} fotoğraf`}
+                        </span>
+                      </td>
+                      <td>
+                        {i.sellerUserId ? (
+                          <Link
+                            href={`/kullanicilar/${i.sellerUserId}`}
+                            className="hover:text-marka-700"
+                          >
+                            {i.sellerName ?? '(isimsiz)'}
+                          </Link>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap tabular-nums">{para(i.price)}</td>
+                      <td className="text-slate-600">{i.city ?? '—'}</td>
+                      <td className="tabular-nums text-slate-600">{sayi(i.viewCount)}</td>
+                      <td className="whitespace-nowrap text-slate-600">{tarih(i.createdAt)}</td>
+                      <td>
+                        <Rozet renk={d.renk}>{d.ad}</Rozet>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
