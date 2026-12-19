@@ -44,6 +44,8 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
   bool _isLoading = false;
   bool get _isEditing => widget.vehicleId != null;
 
+  bool get _isEkipman => _selectedType == 'Traktör Ekipmanı';
+
   List<String> get _brands => VehicleBrands.getBrands(_selectedType);
   List<String> get _models =>
       (_selectedBrand != null) ? VehicleBrands.getModels(_selectedType, _selectedBrand!) : [];
@@ -88,7 +90,7 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedBrand == null) {
+    if (!_isEkipman && _selectedBrand == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marka seçin'), backgroundColor: AppColors.error));
       return;
     }
@@ -99,8 +101,8 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
         id: _isEditing ? widget.vehicleId! : const String.fromEnvironment(''),
         farmId: userId,
         type: _selectedType,
-        brand: _selectedBrand!,
-        model: _selectedModel ?? _selectedBrand!,
+        brand: _selectedBrand ?? 'Diğer',
+        model: _selectedModel ?? _selectedBrand ?? 'Diğer',
         year: _selectedYear,
         plate: _plateCtrl.text.trim().isEmpty ? null : _plateCtrl.text.trim(),
         chassisNo: _chassisCtrl.text.trim().isEmpty ? null : _chassisCtrl.text.trim(),
@@ -234,31 +236,60 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
               ),
               const SizedBox(height: 20),
 
-              _SectionLabel('Marka & Model'),
+              _SectionLabel(_isEkipman ? 'Ekipman' : 'Marka & Model'),
               const SizedBox(height: 10),
 
-              // Marka dropdown
-              DropdownButtonFormField<String>(
-                value: _selectedBrand,
-                decoration: const InputDecoration(labelText: 'Marka *', prefixIcon: Icon(Icons.branding_watermark_rounded)),
-                items: _brands.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
-                onChanged: (v) => setState(() { _selectedBrand = v; _selectedModel = null; }),
-                validator: (v) => v == null ? 'Marka seçin' : null,
-              ),
-              const SizedBox(height: 12),
-
-              // Model dropdown
-              DropdownButtonFormField<String>(
-                value: _selectedModel,
-                decoration: const InputDecoration(labelText: 'Model *', prefixIcon: Icon(Icons.directions_car_rounded)),
-                items: _models.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-                onChanged: _selectedBrand == null ? null : (v) => setState(() {
-                  _selectedModel = v;
-                  _selectedYear = null;
-                }),
-                validator: (v) => v == null ? 'Model seçin' : null,
-              ),
-              const SizedBox(height: 12),
+              // Ekipmanda once ne oldugu soruluyor (romork mu goble mi),
+              // marka ikinci planda ve zorunlu degil. Diger araclarda
+              // sira tersine: once marka, sonra o markanin modelleri.
+              if (_isEkipman) ...[
+                DropdownButtonFormField<String>(
+                  value: _selectedModel,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Ekipman Türü *',
+                    prefixIcon: Icon(Icons.handyman_rounded),
+                  ),
+                  items: kTractorEquipmentKinds
+                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                      .toList(),
+                  onChanged: (v) => setState(() => _selectedModel = v),
+                  validator: (v) => v == null ? 'Ekipman türünü seçin' : null,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _selectedBrand,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Marka',
+                    helperText: 'Bilinmiyorsa boş bırakın',
+                    prefixIcon: Icon(Icons.branding_watermark_rounded),
+                  ),
+                  items: _brands.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
+                  onChanged: (v) => setState(() => _selectedBrand = v),
+                ),
+                const SizedBox(height: 12),
+              ] else ...[
+                DropdownButtonFormField<String>(
+                  value: _selectedBrand,
+                  decoration: const InputDecoration(labelText: 'Marka *', prefixIcon: Icon(Icons.branding_watermark_rounded)),
+                  items: _brands.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
+                  onChanged: (v) => setState(() { _selectedBrand = v; _selectedModel = null; }),
+                  validator: (v) => v == null ? 'Marka seçin' : null,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _selectedModel,
+                  decoration: const InputDecoration(labelText: 'Model *', prefixIcon: Icon(Icons.directions_car_rounded)),
+                  items: _models.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
+                  onChanged: _selectedBrand == null ? null : (v) => setState(() {
+                    _selectedModel = v;
+                    _selectedYear = null;
+                  }),
+                  validator: (v) => v == null ? 'Model seçin' : null,
+                ),
+                const SizedBox(height: 12),
+              ],
 
               // Yıl — model seçilince o modelin üretim yılları gösterilir
               DropdownButtonFormField<int>(

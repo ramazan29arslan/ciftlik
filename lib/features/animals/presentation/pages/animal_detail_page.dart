@@ -75,7 +75,7 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
       body: NestedScrollView(
         headerSliverBuilder: (context, _) => [
           SliverAppBar(
-            expandedHeight: 200,
+            expandedHeight: 260,
             pinned: true,
             backgroundColor: AppColors.primary,
             actions: [
@@ -103,7 +103,7 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                                 asset: FarmIcons.animal(a.type,
                                     cinsiyet: a.gender, dogum: a.birthDate),
                                 yedek: AnimalIconHelper.getIcon(a.type),
-                                size: 104,
+                                size: 190,
                                 yedekRenk: Colors.white,
                               ),
                             ),
@@ -115,7 +115,7 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                               asset: FarmIcons.animal(a.type,
                                   cinsiyet: a.gender, dogum: a.birthDate),
                               yedek: AnimalIconHelper.getIcon(a.type),
-                              size: 104,
+                              size: 190,
                               yedekRenk: Colors.white,
                             ),
                           ),

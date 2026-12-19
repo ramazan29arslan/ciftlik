@@ -11,6 +11,7 @@ import '../../../../shared/widgets/activity_log_widget.dart';
 import '../providers/buildings_provider.dart';
 import '../../../../core/models/document_model.dart';
 import '../../../documents/presentation/widgets/entity_documents_section.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 class BuildingDetailPage extends ConsumerStatefulWidget {
   final String buildingId;
@@ -56,7 +57,7 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
       body: NestedScrollView(
         headerSliverBuilder: (context, _) => [
           SliverAppBar(
-            expandedHeight: 160,
+            expandedHeight: 250,
             pinned: true,
             backgroundColor: AppColors.buildingColor,
             actions: [
@@ -66,33 +67,44 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF795548), Color(0xFF8D6E63)],
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF795548), Color(0xFF8D6E63)],
+                      ),
+                    ),
                   ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 56, height: 56,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(Icons.home_rounded, color: Colors.white, size: 28),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
+                  // Yapinin kendi gorseli: basligi kaplamasin diye yukari kaydirildi
+                  Align(
+                    alignment: const Alignment(0, -0.32),
+                    child: FarmIconImage(
+                      asset: FarmIcons.building(building?.type ?? ''),
+                      yedek: Icons.home_work_rounded,
+                      size: 180,
+                      yedekRenk: Colors.white38,
+                    ),
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black.withOpacity(0.55)],
+                        stops: const [0.55, 1.0],
+                      ),
+                    ),
+                  ),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 60, 20, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
                               Text(
                                 building?.name ?? 'Yapı',
                                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
@@ -103,13 +115,11 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
                                     : (building?.type ?? ''),
                                 style: const TextStyle(fontSize: 13, color: Colors.white70),
                               ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

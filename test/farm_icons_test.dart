@@ -152,6 +152,39 @@ void main() {
     expect(_slug(FarmIcons.stock('Bilinmeyen')), 'diger_stok');
     expect(_slug(FarmIcons.crop('Bilinmeyen')), 'diger_urun');
   });
+
+  group('Ekipman araclara tasindi', () {
+    test('stok kategorilerinde artik Ekipman yok', () {
+      expect(AppConstants.stockCategories, isNot(contains('Ekipman')));
+    });
+
+    test('eski Ekipman kayitlari hala ikon buluyor', () {
+      // Kategori listeden kalkti ama Firestore'da eski kayitlar durabilir;
+      // gosterim bozulmamali.
+      expect(FarmIcons.stock('Ekipman'), isNotNull);
+    });
+
+    test('ekipman araclarda bir tip olarak duruyor', () {
+      expect(VehicleBrands.getTypes(), contains('Traktör Ekipmanı'));
+      expect(AppConstants.vehicleTypes, contains('Traktör Ekipmanı'));
+    });
+
+    test('ekipman turlerinin hepsi secilebilir ve her birinin ikonu var', () {
+      expect(kTractorEquipmentKinds.length, greaterThan(20));
+      for (final tur in kTractorEquipmentKinds) {
+        expect(FarmIcons.vehicle('Traktör Ekipmanı', model: tur), isNotNull,
+            reason: '$tur icin ikon yok');
+      }
+    });
+
+    test('ekipman turleri birbirinden ayirt ediliyor', () {
+      String? i(String t) => FarmIcons.vehicle('Traktör Ekipmanı', model: t);
+      expect(i('Römork'), isNot(i('Pulluk')));
+      expect(i('Diskaro (Goble)'), isNot(i('Römork')));
+      expect(i('Mibzer (Ekim Makinesi)'), isNot(i('Balya Makinesi')));
+    });
+  });
+
 }
 
 /// Testin dosya varligini kontrol edebilmesi icin kodun urettigi butun yollar.

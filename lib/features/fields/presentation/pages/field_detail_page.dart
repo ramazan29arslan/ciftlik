@@ -68,7 +68,7 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
       body: NestedScrollView(
         headerSliverBuilder: (context, _) => [
           SliverAppBar(
-            expandedHeight: 160,
+            expandedHeight: 250,
             pinned: true,
             backgroundColor: AppColors.primary,
             actions: [
@@ -84,46 +84,54 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+                      ),
+                    ),
                   ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 56, height: 56,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(Icons.crop_landscape_rounded,
-                              color: Colors.white, size: 28),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
+                  // Tarla gorseli: basligi kaplamasin diye yukari kaydirildi
+                  Align(
+                    alignment: const Alignment(0, -0.32),
+                    child: FarmIconImage(
+                      asset: FarmIcons.path('tarla'),
+                      yedek: Icons.crop_landscape_rounded,
+                      size: 180,
+                      yedekRenk: Colors.white38,
+                    ),
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black.withOpacity(0.55)],
+                        stops: const [0.55, 1.0],
+                      ),
+                    ),
+                  ),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 60, 20, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
                               Text(field?.name ?? 'Tarla',
                                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
                               if (field?.location != null && field!.location!.isNotEmpty)
                                 Text(field.location!,
                                     style: const TextStyle(fontSize: 13, color: Colors.white70)),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

@@ -16,6 +16,7 @@ import '../providers/vehicles_provider.dart';
 import '../../../../core/utils/vehicle_icon_helper.dart';
 import '../../../../core/models/document_model.dart';
 import '../../../documents/presentation/widgets/entity_documents_section.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 class VehicleDetailPage extends ConsumerWidget {
   final String vehicleId;
@@ -75,7 +76,7 @@ class _VehicleDetailViewState extends ConsumerState<_VehicleDetailView>
       body: NestedScrollView(
         headerSliverBuilder: (context, _) => [
           SliverAppBar(
-            expandedHeight: 180,
+            expandedHeight: 260,
             pinned: true,
             backgroundColor: AppColors.vehicleColor,
             actions: [
@@ -91,23 +92,45 @@ class _VehicleDetailViewState extends ConsumerState<_VehicleDetailView>
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF1565C0), Color(0xFF1976D2)],
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF1565C0), Color(0xFF1976D2)],
+                      ),
+                    ),
                   ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 56, 20, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Icon(VehicleIconHelper.getTypeIcon(v.type as String), color: Colors.white38, size: 40),
-                        const SizedBox(height: 8),
+                  // Aracin kendi gorseli: basligi kaplamasin diye yukari kaydirildi
+                  Align(
+                    alignment: const Alignment(0, -0.30),
+                    child: FarmIconImage(
+                      asset: FarmIcons.vehicle(v.type as String, model: v.model as String?),
+                      yedek: VehicleIconHelper.getTypeIcon(v.type as String),
+                      size: 190,
+                      yedekRenk: Colors.white38,
+                    ),
+                  ),
+                  // Yazinin okunmasi icin alta koyu gecis
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black.withOpacity(0.55)],
+                        stops: const [0.55, 1.0],
+                      ),
+                    ),
+                  ),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 56, 20, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
                         Text(v.displayName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
                         const SizedBox(height: 4),
                         Row(
@@ -128,10 +151,11 @@ class _VehicleDetailViewState extends ConsumerState<_VehicleDetailView>
                             ],
                           ],
                         ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

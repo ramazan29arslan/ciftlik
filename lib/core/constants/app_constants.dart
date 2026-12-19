@@ -56,8 +56,13 @@ class AppConstants {
   ];
 
   // Stock Categories
+  //
+  // 'Ekipman' bilerek yok: romork, goble, mibzer gibi traktor ekipmanlari
+  // artik Araclar bolumunde 'Traktor Ekipmani' tipiyle kaydediliyor.
+  // Eski kayitlarda bu kategori kalmis olabilir; gosterimde sorun cikarmaz,
+  // sadece yeni kayitta secenek olarak sunulmuyor.
   static const List<String> stockCategories = [
-    'Yem', 'Saman', 'İlaç', 'Ekipman', 'Yedek Parça',
+    'Yem', 'Saman', 'İlaç', 'Yedek Parça',
     'Gübre', 'Tohum', 'Yakıt', 'Diğer'
   ];
 
