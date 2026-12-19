@@ -1,5 +1,38 @@
 const kFuelTypes = ['Dizel', 'Benzin', 'LPG', 'Elektrik', 'Hibrit', 'Diğer'];
 
+/// Traktöre takılan ekipmanların cinsleri.
+///
+/// Bu liste `_data['Traktör Ekipmanı']` içinde her marka için aynen
+/// kullanılıyor: hangi markanın hangi ekipmanı ürettiğini uydurmak yerine
+/// kullanıcı markayı ve cinsi ayrı ayrı seçiyor. Marka bilinmiyorsa
+/// (köy imalatı, ikinci el) 'Diğer' markası da aynı cinsleri veriyor.
+const kTractorEquipmentKinds = <String>[
+  'Römork',
+  'Damperli Römork',
+  'Su Tankeri',
+  'Yem Karma Römorku',
+  'Pulluk',
+  'Dipkazan',
+  'Kültivatör',
+  'Diskaro (Goble)',
+  'Tırmık',
+  'Merdane',
+  'Toprak Frezesi',
+  'Mibzer (Ekim Makinesi)',
+  'Gübre Dağıtma Makinesi',
+  'İlaçlama Makinesi (Pülverizatör)',
+  'Çayır Biçme Makinesi',
+  'Balya Makinesi',
+  'Silaj Makinesi',
+  'Sap Parçalama Makinesi',
+  'Çapa Makinesi',
+  'Patates Sökme Makinesi',
+  'Pancar Sökme Makinesi',
+  'Taş Toplama Makinesi',
+  'Ön Yükleyici (Kepçe)',
+  'Diğer',
+];
+
 class VehicleBrands {
   VehicleBrands._();
 
@@ -94,6 +127,23 @@ class VehicleBrands {
       'Wilo': ['MVI 202','MVI 404','MVI 806','Helix V 1005','Helix V 2005'],
       'Ebara': ['3DP 32-160','3DP 50-200','3DP 65-200','CDXM 70/07','CDXM 120/07'],
       'Pentax': ['CM 50-200A','CM 65-200A','CM 80-200A','U 7L','U 9L','U 14L'],
+    },
+    'Traktör Ekipmanı': {
+      'Hisarlar': kTractorEquipmentKinds,
+      'Alpler': kTractorEquipmentKinds,
+      'Özduman': kTractorEquipmentKinds,
+      'Taşkın': kTractorEquipmentKinds,
+      'Çelikel': kTractorEquipmentKinds,
+      'Agromaster': kTractorEquipmentKinds,
+      'Kuhn': kTractorEquipmentKinds,
+      'Lemken': kTractorEquipmentKinds,
+      'Maschio Gaspardo': kTractorEquipmentKinds,
+      'Amazone': kTractorEquipmentKinds,
+      'Pöttinger': kTractorEquipmentKinds,
+      'Kverneland': kTractorEquipmentKinds,
+      'Krone': kTractorEquipmentKinds,
+      'Claas': kTractorEquipmentKinds,
+      'Diğer': kTractorEquipmentKinds,
     },
     'Diğer': {
       'Diğer': ['Diğer'],

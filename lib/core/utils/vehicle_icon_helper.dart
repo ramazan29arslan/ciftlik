@@ -12,12 +12,18 @@ class VehicleIconHelper {
       case 'İş Makinesi':
       case 'İş Makinası': return Icons.construction_rounded;
       case 'Sulama Pompası': return Icons.water_rounded;
+      case 'Traktör Ekipmanı': return Icons.handyman_rounded;
       default: return Icons.directions_car_rounded;
     }
   }
 
   /// Model adına göre daha spesifik araç ikonu (binek araçlar için)
   static IconData getModelIcon(String vehicleType, String? model) {
+    // Traktör ekipmanlarında cins 'model' alanında duruyor (Römork, Tırmık...),
+    // marka alaninda degil: ikonu oradan seciyoruz.
+    if (vehicleType == 'Traktör Ekipmanı') {
+      return _equipmentIcon(model);
+    }
     if (vehicleType != 'Araç' || model == null) {
       return getTypeIcon(vehicleType);
     }
@@ -38,6 +44,23 @@ class VehicleIconHelper {
     return Icons.directions_car_rounded;
   }
 
+  /// Ekipman cinsine gore ikon. Cins adi serbest metin de olabildigi icin
+  /// tam esitlik yerine anahtar kelime araniyor.
+  static IconData _equipmentIcon(String? kind) {
+    if (kind == null) return Icons.handyman_rounded;
+    final k = kind.toLowerCase();
+    if (_containsAny(k, ['römork', 'romork', 'tanker'])) return Icons.rv_hookup_rounded;
+    if (_containsAny(k, ['pulluk', 'dipkazan', 'kültivatör', 'kultivator', 'freze'])) return Icons.agriculture_rounded;
+    if (_containsAny(k, ['diskaro', 'goble', 'tırmık', 'tirmik', 'merdane'])) return Icons.horizontal_split_rounded;
+    if (_containsAny(k, ['mibzer', 'ekim'])) return Icons.grain_rounded;
+    if (_containsAny(k, ['gübre', 'gubre'])) return Icons.scatter_plot_rounded;
+    if (_containsAny(k, ['ilaçlama', 'ilaclama', 'pülverizatör', 'pulverizator'])) return Icons.sanitizer_rounded;
+    if (_containsAny(k, ['balya'])) return Icons.view_module_rounded;
+    if (_containsAny(k, ['biçme', 'bicme', 'silaj', 'sap parçalama', 'sap parcalama'])) return Icons.grass_rounded;
+    if (_containsAny(k, ['yükleyici', 'yukleyici', 'kepçe', 'kepce'])) return Icons.construction_rounded;
+    return Icons.handyman_rounded;
+  }
+
   static bool _containsAny(String text, List<String> keywords) {
     for (final k in keywords) {
       if (text.contains(k)) return true;
@@ -56,6 +79,7 @@ class VehicleIconHelper {
       case 'İş Makinesi':
       case 'İş Makinası': return const Color(0xFFFF5722);
       case 'Sulama Pompası': return const Color(0xFF00BCD4);
+      case 'Traktör Ekipmanı': return const Color(0xFF795548);
       default: return const Color(0xFF607D8B);
     }
   }

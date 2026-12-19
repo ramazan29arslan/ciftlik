@@ -45,6 +45,7 @@ class AppConstants {
   // Vehicle Types
   static const List<String> vehicleTypes = [
     'Traktör', 'Biçerdöver', 'Kamyon', 'Kamyonet',
+    'Traktör Ekipmanı',
     'Jeneratör', 'İş Makinesi', 'Sulama Pompası', 'Diğer'
   ];
 
