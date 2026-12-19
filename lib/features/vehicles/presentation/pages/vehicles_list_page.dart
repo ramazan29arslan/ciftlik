@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_search_bar.dart';
 import '../../domain/entities/vehicle.dart';
 import '../providers/vehicles_provider.dart';
 import '../../../../core/utils/vehicle_icon_helper.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 const _demoFarmId = 'demo';
 
@@ -111,7 +112,15 @@ class _VehicleCard extends StatelessWidget {
           Container(
             width: 52, height: 52,
             decoration: BoxDecoration(color: AppColors.vehicleColor.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-            child: Icon(_typeIcon, color: AppColors.vehicleColor, size: 26),
+            child: Center(
+              child: FarmIconImage(
+                asset: FarmIcons.vehicle(vehicle.type as String,
+                    model: vehicle.model as String?),
+                yedek: _typeIcon,
+                size: 42,
+                yedekRenk: AppColors.vehicleColor,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

@@ -6,6 +6,7 @@ import '../../../../core/utils/currency_utils.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../data/models/listing_model.dart';
 import '../../domain/entities/listing.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 class ListingCard extends StatelessWidget {
   const ListingCard({
@@ -175,7 +176,12 @@ class _Thumb extends StatelessWidget {
             ? Container(
                 color: color.withOpacity(0.10),
                 child: Center(
-                  child: Icon(listing.category.icon, size: 30, color: color),
+                  child: FarmIconImage(
+                    asset: listing.iconAsset,
+                    yedek: listing.category.icon,
+                    size: 64,
+                    yedekRenk: color,
+                  ),
                 ),
               )
             : Stack(
@@ -189,10 +195,11 @@ class _Thumb extends StatelessWidget {
                     errorWidget: (_, __, ___) => Container(
                       color: color.withOpacity(0.10),
                       child: Center(
-                        child: Icon(
-                          listing.category.icon,
-                          size: 30,
-                          color: color,
+                        child: FarmIconImage(
+                          asset: listing.iconAsset,
+                          yedek: listing.category.icon,
+                          size: 64,
+                          yedekRenk: color,
                         ),
                       ),
                     ),

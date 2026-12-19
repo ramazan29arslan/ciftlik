@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../providers/buildings_provider.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 class BuildingsListPage extends ConsumerWidget {
   const BuildingsListPage({super.key});
@@ -111,7 +112,14 @@ class _BuildingCard extends StatelessWidget {
               color: AppColors.buildingColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(_icon, color: AppColors.buildingColor, size: 26),
+            child: Center(
+              child: FarmIconImage(
+                asset: FarmIcons.building(building.type),
+                yedek: _icon,
+                size: 42,
+                yedekRenk: AppColors.buildingColor,
+              ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

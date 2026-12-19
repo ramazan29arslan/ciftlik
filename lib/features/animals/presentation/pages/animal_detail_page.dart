@@ -15,6 +15,7 @@ import '../providers/animals_provider.dart';
 import '../../../../core/utils/animal_icon_helper.dart';
 import '../../../../core/models/document_model.dart';
 import '../../../documents/presentation/widgets/entity_documents_section.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 class AnimalDetailPage extends ConsumerWidget {
   final String animalId;
@@ -98,18 +99,24 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                           errorBuilder: (_, __, ___) => Container(
                             decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryLight])),
                             child: Center(
-                              child: Text(
-                                AnimalIconHelper.getEmoji(a.type),
-                                style: const TextStyle(fontSize: 72),
+                              child: FarmIconImage(
+                                asset: FarmIcons.animal(a.type,
+                                    cinsiyet: a.gender, dogum: a.birthDate),
+                                yedek: AnimalIconHelper.getIcon(a.type),
+                                size: 104,
+                                yedekRenk: Colors.white,
                               ),
                             ),
                           ))
                       : Container(
                           decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryLight])),
                           child: Center(
-                            child: Text(
-                              AnimalIconHelper.getEmoji(a.type),
-                              style: const TextStyle(fontSize: 72),
+                            child: FarmIconImage(
+                              asset: FarmIcons.animal(a.type,
+                                  cinsiyet: a.gender, dogum: a.birthDate),
+                              yedek: AnimalIconHelper.getIcon(a.type),
+                              size: 104,
+                              yedekRenk: Colors.white,
                             ),
                           ),
                         ),

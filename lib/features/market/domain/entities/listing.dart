@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 /// Ilanin hangi envanter turune ait oldugu.
 enum ListingCategory { animal, vehicle, field, product, other }
@@ -246,3 +247,31 @@ String _ageText(int months) {
 
 String _num(double v) =>
     v == v.truncateToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+
+/// Ilan icin gercek ikon gorseli.
+///
+/// Fotograf yoksa kart ve detay sayfasi bunu gosteriyor; boylece
+/// fotografsiz ilan da ne sattigini belli ediyor.
+extension ListingIconX on Listing {
+  String? get iconAsset {
+    switch (category) {
+      case ListingCategory.animal:
+        if (animalType == null) return FarmIcons.path('diger_hayvan');
+        return FarmIcons.animalBy(
+          animalType!,
+          erkek: gender == null ? null : gender == ListingGender.male,
+          ayYas: ageMonths,
+        );
+      case ListingCategory.vehicle:
+        if (vehicleType == null) return FarmIcons.path('diger_arac');
+        return FarmIcons.vehicle(vehicleType!, model: model);
+      case ListingCategory.field:
+        return FarmIcons.path('tarla');
+      case ListingCategory.product:
+        return FarmIcons.cropExact(productName) ??
+            FarmIcons.crop(null, kategori: productCategory);
+      case ListingCategory.other:
+        return FarmIcons.path('diger_urun');
+    }
+  }
+}

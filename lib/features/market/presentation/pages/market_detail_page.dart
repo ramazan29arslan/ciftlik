@@ -12,6 +12,7 @@ import '../../../../core/utils/date_utils.dart';
 import '../../data/models/listing_model.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/market_provider.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 class MarketDetailPage extends ConsumerStatefulWidget {
   const MarketDetailPage({super.key, required this.listingId});
@@ -241,7 +242,12 @@ class _MarketDetailPageState extends ConsumerState<MarketDetailPage> {
         height: 180,
         color: l.category.color.withOpacity(0.10),
         child: Center(
-          child: Icon(l.category.icon, size: 56, color: l.category.color),
+          child: FarmIconImage(
+            asset: l.iconAsset,
+            yedek: l.category.icon,
+            size: 120,
+            yedekRenk: l.category.color,
+          ),
         ),
       );
     }

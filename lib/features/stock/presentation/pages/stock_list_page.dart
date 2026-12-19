@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/app_search_bar.dart';
 import '../providers/stock_provider.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 const _demoFarmId = 'demo';
 
@@ -287,7 +288,14 @@ class _StockCard extends StatelessWidget {
               color: isOut ? AppColors.errorLight : isLow ? AppColors.warningLight : AppColors.primarySurface,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.inventory_2_rounded, color: isOut ? AppColors.error : isLow ? AppColors.warning : AppColors.primaryMedium, size: 24),
+            child: Center(
+              child: FarmIconImage(
+                asset: FarmIcons.stockItem(item.name as String?, item.category as String?),
+                yedek: Icons.inventory_2_rounded,
+                size: 38,
+                yedekRenk: isOut ? AppColors.error : isLow ? AppColors.warning : AppColors.primaryMedium,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

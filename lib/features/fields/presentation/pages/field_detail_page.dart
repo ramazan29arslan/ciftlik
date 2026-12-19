@@ -11,6 +11,7 @@ import '../../../documents/presentation/widgets/entity_documents_section.dart';
 import '../../../stock/presentation/providers/stock_provider.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 import '../providers/fields_provider.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 // ── Birim tanımları ───────────────────────────────────────
 const Map<String, List<String>> kProductUnits = {
@@ -1014,7 +1015,14 @@ class _YearlyYieldTab extends StatelessWidget {
                             color: _productColor(entry.key).withOpacity(0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(_productIcon(entry.key), color: _productColor(entry.key), size: 18),
+                          child: Center(
+                            child: FarmIconImage(
+                              asset: FarmIcons.cropExact(entry.key),
+                              yedek: _productIcon(entry.key),
+                              size: 24,
+                              yedekRenk: _productColor(entry.key),
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(child: Text(entry.key, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),

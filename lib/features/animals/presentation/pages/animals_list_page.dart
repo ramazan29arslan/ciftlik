@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_search_bar.dart';
 import '../../domain/entities/animal.dart';
 import '../providers/animals_provider.dart';
 import '../../../../core/utils/animal_icon_helper.dart';
+import '../../../../core/utils/farm_icons.dart';
 
 extension on AnimalGender {
   String get label => this == AnimalGender.male ? 'Erkek' : 'Dişi';
@@ -212,9 +213,15 @@ class _AnimalCard extends StatelessWidget {
               child: animal.photoUrl != null
                   ? _AnimalPhoto(photoUrl: animal.photoUrl!)
                   : Center(
-                      child: Text(
-                        AnimalIconHelper.getEmoji(animal.type as String),
-                        style: const TextStyle(fontSize: 26),
+                      child: FarmIconImage(
+                        asset: FarmIcons.animal(
+                          animal.type as String,
+                          cinsiyet: animal.gender,
+                          dogum: animal.birthDate,
+                        ),
+                        yedek: AnimalIconHelper.getIcon(animal.type as String),
+                        size: 42,
+                        yedekRenk: AnimalIconHelper.getColor(animal.type as String),
                       ),
                     ),
             ),
