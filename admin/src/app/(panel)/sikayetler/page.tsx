@@ -20,7 +20,7 @@ export default async function SikayetlerSayfasi() {
             : 'Bekleyen şikayet yok'
         }
       />
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         <Liste gruplar={gruplar} islemYapabilir={oturum.role === 'super'} />
       </div>
     </>

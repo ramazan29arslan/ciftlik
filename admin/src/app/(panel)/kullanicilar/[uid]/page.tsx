@@ -34,14 +34,14 @@ export default async function KullaniciDetay({
         }
       />
 
-      <div className="space-y-6 p-8">
+      <div className="space-y-6 p-4 sm:p-6 lg:p-8">
         <GeriLink href="/kullanicilar">Kullanıcılar</GeriLink>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="kart p-6">
-            <h2 className="mb-4 text-sm font-semibold text-slate-700">Hesap</h2>
+            <h2 className="mb-4 text-sm font-semibold text-slate-200">Hesap</h2>
             <Satir etiket="Kullanıcı kimliği">
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{k.uid}</code>
+              <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">{k.uid}</code>
             </Satir>
             <Satir etiket="E-posta">{k.email ?? '—'}</Satir>
             <Satir etiket="Telefon">{k.phoneNumber ?? '—'}</Satir>
@@ -65,12 +65,12 @@ export default async function KullaniciDetay({
           </section>
 
           <section className="kart p-6">
-            <h2 className="mb-4 text-sm font-semibold text-slate-700">Pazar</h2>
+            <h2 className="mb-4 text-sm font-semibold text-slate-200">Pazar</h2>
             <Satir etiket="İlan sayısı">
               {k.ilanSayisi > 0 ? (
                 <Link
                   href={`/ilanlar?satici=${k.uid}`}
-                  className="text-marka-600 hover:underline"
+                  className="text-marka-300 hover:underline"
                 >
                   {sayi(k.ilanSayisi)} ilan
                 </Link>
@@ -82,7 +82,7 @@ export default async function KullaniciDetay({
               {k.activeFarmId ? (
                 <Link
                   href={`/ciftlikler/${k.activeFarmId}`}
-                  className="text-marka-600 hover:underline"
+                  className="text-marka-300 hover:underline"
                 >
                   {k.uyelikler.find((u) => u.farmId === k.activeFarmId)?.farmName ??
                     k.activeFarmId}
@@ -95,19 +95,19 @@ export default async function KullaniciDetay({
         </div>
 
         <section className="kart p-6">
-          <h2 className="text-sm font-semibold text-slate-700">İşlemler</h2>
+          <h2 className="text-sm font-semibold text-slate-200">İşlemler</h2>
 
           {k.silinmeKaydi && (
-            <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-4">
-              <p className="text-sm font-medium text-red-800">Bu hesap silinmek üzere.</p>
-              <p className="mt-1 text-sm text-red-700">
+            <div className="mt-3 rounded-lg border border-red-400/30 bg-red-400/15 p-4">
+              <p className="text-sm font-medium text-red-200">Bu hesap silinmek üzere.</p>
+              <p className="mt-1 text-sm text-red-200">
                 {tarih(k.silinmeKaydi.requestedAt, true)} tarihinde{' '}
                 {k.silinmeKaydi.requestedByEmail ?? 'bir yönetici'} tarafından işaretlendi.
               </p>
               {k.silinmeKaydi.reason && (
-                <p className="mt-1 text-sm text-red-700">Gerekçe: {k.silinmeKaydi.reason}</p>
+                <p className="mt-1 text-sm text-red-200">Gerekçe: {k.silinmeKaydi.reason}</p>
               )}
-              <p className="mt-2 text-sm font-medium text-red-800">
+              <p className="mt-2 text-sm font-medium text-red-200">
                 {k.silinmeKaydi.purgeAfter
                   ? `${tarih(k.silinmeKaydi.purgeAfter)} tarihine kadar geri alınabilir.`
                   : 'Geri alınabilir.'}
@@ -116,15 +116,15 @@ export default async function KullaniciDetay({
           )}
 
           {k.yaptirim.status !== 'none' && !k.silinmeKaydi && (
-            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <div className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/15 p-4">
               <p className="text-sm font-medium text-amber-900">
                 Mevcut yaptırım: {SANCTION_LABEL[k.yaptirim.status]}
                 {k.yaptirim.until && ` — ${tarih(k.yaptirim.until)} tarihine kadar`}
               </p>
               {k.yaptirim.reason && (
-                <p className="mt-1 text-sm text-amber-800">Gerekçe: {k.yaptirim.reason}</p>
+                <p className="mt-1 text-sm text-amber-200">Gerekçe: {k.yaptirim.reason}</p>
               )}
-              <p className="mt-1 text-xs text-amber-700">
+              <p className="mt-1 text-xs text-amber-200">
                 {tarih(k.yaptirim.updatedAt, true)} ·{' '}
                 {k.yaptirim.updatedByEmail ?? 'bilinmiyor'}
               </p>
@@ -147,11 +147,11 @@ export default async function KullaniciDetay({
         </section>
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-slate-700">
+          <h2 className="mb-3 text-sm font-semibold text-slate-200">
             Çiftlikler ({k.uyelikler.length})
           </h2>
           {k.uyelikler.length === 0 ? (
-            <div className="kart px-6 py-10 text-center text-sm text-slate-500">
+            <div className="kart px-6 py-10 text-center text-sm text-slate-400">
               Bu kullanıcı hiçbir çiftliğe bağlı değil.
             </div>
           ) : (
@@ -170,7 +170,7 @@ export default async function KullaniciDetay({
                       <td>
                         <Link
                           href={`/ciftlikler/${u.farmId}`}
-                          className="font-medium hover:text-marka-700"
+                          className="font-medium hover:text-marka-300"
                         >
                           {u.farmName}
                         </Link>

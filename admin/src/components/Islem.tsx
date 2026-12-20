@@ -75,22 +75,22 @@ export default function IslemDugmesi({
 
       {acik && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="islem-baslik"
         >
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-yukari">
-            <h3 id="islem-baslik" className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-slate-900/90 p-6 shadow-cam-yukari backdrop-blur-2xl">
+            <h3 id="islem-baslik" className="text-base font-semibold text-slate-100">
               {baslik}
             </h3>
-            <p className="mt-1.5 text-sm text-slate-600">{aciklama}</p>
+            <p className="mt-1.5 text-sm text-slate-300">{aciklama}</p>
 
             <div className="mt-4 space-y-3">
               <div>
                 <label
                   htmlFor="gerekce"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-200"
                 >
                   Gerekçe <span className="font-normal text-slate-400">(en az 10 karakter)</span>
                 </label>
@@ -106,7 +106,7 @@ export default function IslemDugmesi({
 
               {gunSor && (
                 <div>
-                  <label htmlFor="gun" className="mb-1.5 block text-sm font-medium text-slate-700">
+                  <label htmlFor="gun" className="mb-1.5 block text-sm font-medium text-slate-200">
                     Süre (gün)
                   </label>
                   <input
@@ -118,7 +118,7 @@ export default function IslemDugmesi({
                     value={gun}
                     onChange={(e) => setGun(Number(e.target.value))}
                   />
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-400">
                     Süre dolunca askı kendiliğinden kalkmaz; silinenler sayfasından
                     kaldırmanız gerekir.
                   </p>
@@ -127,8 +127,8 @@ export default function IslemDugmesi({
 
               {onayKelimesi && (
                 <div>
-                  <label htmlFor="onay" className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Onaylamak için <code className="text-red-600">{onayKelimesi}</code> yazın
+                  <label htmlFor="onay" className="mb-1.5 block text-sm font-medium text-slate-200">
+                    Onaylamak için <code className="text-red-300">{onayKelimesi}</code> yazın
                   </label>
                   <input
                     id="onay"
@@ -144,7 +144,7 @@ export default function IslemDugmesi({
                 <p
                   role="status"
                   className={`rounded-lg px-3 py-2 text-sm ${
-                    sonuc.tamam ? 'bg-marka-50 text-marka-700' : 'bg-red-50 text-red-700'
+                    sonuc.tamam ? 'bg-marka-400/15 text-marka-300' : 'bg-red-400/15 text-red-200'
                   }`}
                 >
                   {sonuc.mesaj}

@@ -3,12 +3,31 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { AramaKutusu } from '@/components/Arama';
+import { PlatformSimge } from '@/components/Platform';
+import { SuzgecDugmeleri, baslangicSuzgeci, useSuzgecParametresi } from '@/components/Suzgec';
 import { Bos, Rozet, sayi, tarih } from '@/components/ui';
 import { ADMIN_ROLE_LABEL, type UserRow } from '@/lib/types';
 
+const SECENEKLER = [
+  ['hepsi', 'Hepsi'],
+  ['yeni', 'Son 7 gün'],
+  ['engelli', 'Engelli'],
+  ['ciftliksiz', 'Çiftliksiz'],
+] as const;
+
+type Suzgec = (typeof SECENEKLER)[number][0];
+
 export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserRow[] }) {
   const [sorgu, setSorgu] = useState('');
-  const [suzgec, setSuzgec] = useState<'hepsi' | 'engelli' | 'ciftliksiz'>('hepsi');
+  const [suzgec, setSuzgec] = useState<Suzgec>(
+    baslangicSuzgeci(
+      useSuzgecParametresi(),
+      SECENEKLER.map((s) => s[0]),
+      'hepsi',
+    ),
+  );
+
+  const yediGunOnce = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
   const gosterilen = useMemo(() => {
     const q = sorgu.trim().toLocaleLowerCase('tr');
@@ -16,6 +35,8 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
       if (suzgec === 'engelli' && !k.disabled) return false;
       // Yonetici hesaplari zaten ciftliksiz; listeyi kirletmesinler.
       if (suzgec === 'ciftliksiz' && (k.farmIds.length > 0 || k.adminRole)) return false;
+      if (suzgec === 'yeni' && !(k.createdAt && new Date(k.createdAt).getTime() >= yediGunOnce))
+        return false;
       if (!q) return true;
       return (
         (k.email ?? '').toLocaleLowerCase('tr').includes(q) ||
@@ -23,7 +44,9 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
         k.uid.toLowerCase().includes(q)
       );
     });
-  }, [kullanicilar, sorgu, suzgec]);
+  }, [kullanicilar, sorgu, suzgec, yediGunOnce]);
+
+  const platformsuz = kullanicilar.filter((k) => !k.platform && !k.adminRole).length;
 
   return (
     <div className="space-y-4">
@@ -31,30 +54,10 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
         <div className="min-w-64 flex-1">
           <AramaKutusu yerTutucu="E-posta, isim veya kullanıcı kimliği…" onDegisti={setSorgu} />
         </div>
-        <div className="flex gap-1 rounded-lg border border-slate-300 bg-white p-1">
-          {(
-            [
-              ['hepsi', 'Hepsi'],
-              ['engelli', 'Engelli'],
-              ['ciftliksiz', 'Çiftliksiz'],
-            ] as const
-          ).map(([deger, etiket]) => (
-            <button
-              key={deger}
-              onClick={() => setSuzgec(deger)}
-              className={`rounded px-3 py-1.5 text-sm font-medium transition ${
-                suzgec === deger
-                  ? 'bg-marka-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {etiket}
-            </button>
-          ))}
-        </div>
+        <SuzgecDugmeleri secenekler={SECENEKLER} secili={suzgec} degisti={setSuzgec} />
       </div>
 
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-400">
         {sayi(gosterilen.length)} kullanıcı
         {gosterilen.length !== kullanicilar.length && ` (toplam ${sayi(kullanicilar.length)})`}
       </p>
@@ -68,6 +71,7 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
               <thead>
                 <tr>
                   <th>Kullanıcı</th>
+                  <th>Platform</th>
                   <th>Çiftlik</th>
                   <th>Kayıt</th>
                   <th>Son giriş</th>
@@ -80,9 +84,11 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
                     <td>
                       <Link
                         href={`/kullanicilar/${k.uid}`}
-                        className="block hover:text-marka-700"
+                        className="block transition hover:text-marka-300"
                       >
-                        <span className="font-medium">{k.displayName ?? '(isimsiz)'}</span>
+                        <span className="font-medium text-slate-100">
+                          {k.displayName ?? '(isimsiz)'}
+                        </span>
                         {k.adminRole && (
                           <span className="ml-2 align-middle">
                             <Rozet renk="mavi">{ADMIN_ROLE_LABEL[k.adminRole]}</Rozet>
@@ -91,13 +97,14 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
                         <span className="block text-xs text-slate-500">{k.email ?? '—'}</span>
                       </Link>
                     </td>
-                    <td className="text-slate-600 tabular-nums">
+                    <td>
+                      <PlatformSimge platform={k.platform} surum={k.platformSurum} />
+                    </td>
+                    <td className="tabular-nums text-slate-300">
                       {k.farmIds.length > 0 ? sayi(k.farmIds.length) : '—'}
                     </td>
-                    <td className="whitespace-nowrap text-slate-600">{tarih(k.createdAt)}</td>
-                    <td className="whitespace-nowrap text-slate-600">
-                      {tarih(k.lastSignInAt)}
-                    </td>
+                    <td className="whitespace-nowrap text-slate-400">{tarih(k.createdAt)}</td>
+                    <td className="whitespace-nowrap text-slate-400">{tarih(k.lastSignInAt)}</td>
                     <td>
                       {k.disabled ? (
                         <Rozet renk="kirmizi">Engelli</Rozet>
@@ -111,6 +118,13 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
             </table>
           </div>
         </div>
+      )}
+
+      {platformsuz > 0 && (
+        <p className="text-xs text-slate-500">
+          {sayi(platformsuz)} kullanıcının platformu henüz bilinmiyor. Bu bilgiyi uygulama girişte
+          bildiriyor; eski kayıtlar kullanıcı uygulamaya bir sonraki girişinde dolacak.
+        </p>
       )}
     </div>
   );

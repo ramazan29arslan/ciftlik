@@ -50,7 +50,7 @@ export default function Yazac() {
   return (
     <div className="kart space-y-4 p-6">
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-slate-700">Kimlere</label>
+        <label className="mb-1.5 block text-sm font-medium text-slate-200">Kimlere</label>
         <div className="flex flex-wrap gap-2">
           {HEDEFLER.map((h) => (
             <button
@@ -58,15 +58,15 @@ export default function Yazac() {
               onClick={() => setHedef(h)}
               className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
                 hedef === h
-                  ? 'border-marka-600 bg-marka-50 text-marka-700'
-                  : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'border-marka-600 bg-marka-400/15 text-marka-300'
+                  : 'border-white/15 bg-white/[0.06] text-slate-300 hover:bg-white/[0.04]'
               }`}
             >
               {MAIL_HEDEF_ADI[h]}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-slate-400">
           {sayi === null ? 'Alıcı sayısı hesaplanıyor…' : `${sayi} kişiye gidecek.`}{' '}
           <span className="text-slate-400">
             Hesabı kapalı olanlar ve listeden çıkmış olanlar hariç.
@@ -75,7 +75,7 @@ export default function Yazac() {
       </div>
 
       <div>
-        <label htmlFor="konu" className="mb-1.5 block text-sm font-medium text-slate-700">
+        <label htmlFor="konu" className="mb-1.5 block text-sm font-medium text-slate-200">
           Konu
         </label>
         <input
@@ -88,7 +88,7 @@ export default function Yazac() {
       </div>
 
       <div>
-        <label htmlFor="metin" className="mb-1.5 block text-sm font-medium text-slate-700">
+        <label htmlFor="metin" className="mb-1.5 block text-sm font-medium text-slate-200">
           Mesaj
         </label>
         <textarea
@@ -100,7 +100,7 @@ export default function Yazac() {
           onChange={(e) => setMetin(e.target.value)}
           maxLength={10000}
         />
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-400">
           Metin düz yazı olarak gönderilir; HTML yazarsanız olduğu gibi görünür, çalışmaz.
           Alt bilgiye listeden çıkma bağlantısı otomatik eklenir.
         </p>
@@ -110,7 +110,7 @@ export default function Yazac() {
         <p
           role="status"
           className={`rounded-lg px-3 py-2 text-sm ${
-            sonuc.tamam ? 'bg-marka-50 text-marka-700' : 'bg-red-50 text-red-700'
+            sonuc.tamam ? 'bg-marka-400/15 text-marka-300' : 'bg-red-400/15 text-red-200'
           }`}
         >
           {sonuc.mesaj}
@@ -129,9 +129,9 @@ export default function Yazac() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-yukari">
-            <h3 className="text-base font-semibold text-slate-900">Gönderimi onaylayın</h3>
-            <p className="mt-2 text-sm text-slate-600">
+          <div className="w-full max-w-md rounded-xl bg-white/[0.06] p-6 shadow-yukari">
+            <h3 className="text-base font-semibold text-slate-100">Gönderimi onaylayın</h3>
+            <p className="mt-2 text-sm text-slate-300">
               <strong>{sayi ?? '?'}</strong> kişiye &quot;{konu}&quot; konulu e-posta
               gönderilecek. Gönderilen mail geri alınamaz.
             </p>

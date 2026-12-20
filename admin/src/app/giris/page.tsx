@@ -44,19 +44,27 @@ export default function GirisSayfasi() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-marka-700 to-marka-900 px-4">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="aurora absolute -left-24 -top-24 h-[30rem] w-[30rem] rounded-full bg-marka-500/30 blur-[120px]" />
+        <div
+          className="aurora absolute -bottom-24 -right-24 h-[26rem] w-[26rem] rounded-full bg-cyan-500/20 blur-[120px]"
+          style={{ animationDelay: '-10s' }}
+        />
+      </div>
+
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-3xl shadow-cam backdrop-blur-xl">
             🚜
           </div>
-          <h1 className="text-xl font-semibold text-white">Çiftlik Yönetim</h1>
-          <p className="mt-1 text-sm text-marka-200">Yönetim Paneli</p>
+          <h1 className="text-xl font-semibold tracking-tight text-white">Çiftlik Yönetim</h1>
+          <p className="mt-1 text-sm text-slate-400">Yönetim Paneli</p>
         </div>
 
-        <form onSubmit={gonder} className="kart space-y-4 p-6">
+        <form onSubmit={gonder} className="kart space-y-4 p-6 sm:p-7">
           <div>
-            <label htmlFor="eposta" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="eposta" className="mb-1.5 block text-sm font-medium text-slate-300">
               E-posta
             </label>
             <input
@@ -71,7 +79,7 @@ export default function GirisSayfasi() {
           </div>
 
           <div>
-            <label htmlFor="parola" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="parola" className="mb-1.5 block text-sm font-medium text-slate-300">
               Parola
             </label>
             <input
@@ -86,7 +94,7 @@ export default function GirisSayfasi() {
           </div>
 
           {hata && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+            <p className="rounded-xl border border-red-400/30 bg-red-400/15 px-3 py-2 text-sm text-red-200" role="alert">
               {hata}
             </p>
           )}
@@ -96,7 +104,7 @@ export default function GirisSayfasi() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-marka-300">
+        <p className="mt-6 text-center text-xs text-slate-500">
           Bu panelin tüm işlemleri kaydedilir.
         </p>
       </div>

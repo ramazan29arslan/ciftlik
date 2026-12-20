@@ -66,9 +66,9 @@ function Kart({ kayit }: { kayit: DestekKaydi }) {
               <Rozet renk="yesil">Cevaplandı</Rozet>
             )}
           </div>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-slate-400">
             {kayit.userId ? (
-              <Link href={`/kullanicilar/${kayit.userId}`} className="hover:text-marka-700">
+              <Link href={`/kullanicilar/${kayit.userId}`} className="hover:text-marka-300">
                 {kayit.userName || kayit.userEmail || '(isimsiz)'}
               </Link>
             ) : (
@@ -79,13 +79,13 @@ function Kart({ kayit }: { kayit: DestekKaydi }) {
         </div>
       </div>
 
-      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-100">
         {kayit.message}
       </p>
 
       {kayit.adminReply && (
-        <div className="mt-4 rounded-lg bg-marka-50 p-4">
-          <p className="text-xs font-medium text-marka-700">
+        <div className="mt-4 rounded-lg bg-marka-400/15 p-4">
+          <p className="text-xs font-medium text-marka-300">
             Cevap · {kayit.repliedByEmail ?? '—'} · {tarih(kayit.repliedAt, true)}
           </p>
           <p className="mt-1.5 whitespace-pre-wrap text-sm text-marka-900">
@@ -94,7 +94,7 @@ function Kart({ kayit }: { kayit: DestekKaydi }) {
         </div>
       )}
 
-      {mesaj && <p className="mt-3 text-sm text-marka-700">{mesaj}</p>}
+      {mesaj && <p className="mt-3 text-sm text-marka-300">{mesaj}</p>}
 
       {!acik ? (
         <button className="dugme-ikincil mt-4" onClick={() => setAcik(true)}>
@@ -109,12 +109,12 @@ function Kart({ kayit }: { kayit: DestekKaydi }) {
             value={cevap}
             onChange={(e) => setCevap(e.target.value)}
           />
-          <label className="flex items-center gap-2 text-sm text-slate-600">
+          <label className="flex items-center gap-2 text-sm text-slate-300">
             <input
               type="checkbox"
               checked={mailAt}
               onChange={(e) => setMailAt(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-white/15"
             />
             E-posta olarak da gönder
             {!kayit.userEmail && (

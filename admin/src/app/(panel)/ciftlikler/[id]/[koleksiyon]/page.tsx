@@ -78,7 +78,7 @@ export default async function KoleksiyonSayfasi({
         alt={`${ciftlik.name} — ${sayi(kayitlar.length)} kayıt`}
       />
 
-      <div className="space-y-4 p-8">
+      <div className="space-y-4 p-4 sm:p-6 lg:p-8">
         <GeriLink href={`/ciftlikler/${id}`}>{ciftlik.name}</GeriLink>
 
         {kayitlar.length === 0 ? (
@@ -112,7 +112,7 @@ export default async function KoleksiyonSayfasi({
               </div>
             </div>
             {kayitlar.length >= 200 && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 İlk 200 kayıt gösteriliyor.
               </p>
             )}

@@ -30,23 +30,23 @@ export default function Satirlar({ kayitlar }: { kayitlar: SilmeKaydi[] }) {
               return (
                 <tr key={k.uid}>
                   <td>
-                    <Link href={`/kullanicilar/${k.uid}`} className="block hover:text-marka-700">
+                    <Link href={`/kullanicilar/${k.uid}`} className="block hover:text-marka-300">
                       <span className="font-medium">{k.displayName ?? '(isimsiz)'}</span>
-                      <span className="block text-xs text-slate-500">{k.email ?? '—'}</span>
+                      <span className="block text-xs text-slate-400">{k.email ?? '—'}</span>
                     </Link>
                   </td>
-                  <td className="whitespace-nowrap text-slate-600">
+                  <td className="whitespace-nowrap text-slate-300">
                     <span className="block text-xs">{tarih(k.requestedAt)}</span>
-                    <span className="block text-xs text-slate-500">
+                    <span className="block text-xs text-slate-400">
                       {k.requestedByEmail ?? '—'}
                     </span>
                   </td>
-                  <td className="max-w-xs text-slate-600">{k.reason ?? '—'}</td>
+                  <td className="max-w-xs text-slate-300">{k.reason ?? '—'}</td>
                   <td className="whitespace-nowrap">
                     {suresiDoldu ? (
                       <Rozet renk="kirmizi">Süre doldu</Rozet>
                     ) : (
-                      <span className="text-slate-600">{tarih(k.purgeAfter)}</span>
+                      <span className="text-slate-300">{tarih(k.purgeAfter)}</span>
                     )}
                   </td>
                   <td>

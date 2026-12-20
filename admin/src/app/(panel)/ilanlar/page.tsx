@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Baslik } from '@/components/ui';
 import { requireSession } from '@/lib/auth';
 import { ilanlariGetir } from '@/lib/data';
@@ -16,8 +17,10 @@ export default async function IlanlarSayfasi({
   return (
     <>
       <Baslik baslik="İlanlar" alt="Pazar yerindeki tüm ilanlar" />
-      <div className="p-8">
-        <IlanTablosu ilanlar={ilanlar} satici={satici} />
+      <div className="p-4 sm:p-6 lg:p-8">
+        <Suspense fallback={null}>
+          <IlanTablosu ilanlar={ilanlar} satici={satici} />
+        </Suspense>
       </div>
     </>
   );

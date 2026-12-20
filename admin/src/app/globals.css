@@ -2,36 +2,133 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Liquid glass: koyu bir zemin, uzerinde yavasca suzulen renk bulutlari ve
+  her katmani bulaniklastiran yari saydam cam yuzeyler.
+
+  Okunabilirlik tasarimdan once gelir: camin arkasindaki bulaniklik yeterli
+  olmayabilecegi icin her cam yuzeyin kendi yari saydam dolgusu var.
+*/
+
 @layer base {
-  html { -webkit-font-smoothing: antialiased; }
-  body { @apply bg-slate-50 text-slate-900; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-h-screen bg-zemin text-slate-100;
+    background-image:
+      radial-gradient(60rem 40rem at 12% -10%, rgba(46, 125, 50, 0.28), transparent 60%),
+      radial-gradient(50rem 36rem at 95% 0%, rgba(14, 116, 144, 0.22), transparent 60%),
+      radial-gradient(44rem 34rem at 60% 110%, rgba(245, 127, 23, 0.14), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  /* Cam yuzeylerde ince, kendini belli etmeyen kaydirma cubugu */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-clip: content-box; background-color: rgba(148,163,184,.4); }
+
+  ::selection { background: rgba(94, 154, 99, 0.45); }
 }
 
 @layer components {
-  .kart { @apply rounded-xl border border-slate-200 bg-white shadow-kart; }
+  /* ── Cam yuzeyler ─────────────────────────────────────── */
+
+  /*
+    .kart tum panelde kullaniliyor. Ust kenardaki acik cizgi isigin cama
+    carpma hissini veriyor; onsuz yuzey duz ve olu gorunuyor.
+  */
+  .kart {
+    @apply relative rounded-2xl border border-white/10 bg-white/[0.06]
+           shadow-cam backdrop-blur-xl;
+  }
+  .kart::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 h-px rounded-t-2xl;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  }
+
+  /* Tiklanabilir kart: imlec uzerindeyken hafifce yukselir ve aydinlanir */
+  .kart-tiklanir {
+    @apply kart transition duration-300 hover:-translate-y-0.5 hover:border-white/20
+           hover:bg-white/[0.10] hover:shadow-cam-yukari
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marka-400/60;
+  }
+
+  .cam-koyu {
+    @apply border-white/10 bg-slate-950/40 backdrop-blur-2xl;
+  }
+
+  /* ── Dugmeler ─────────────────────────────────────────── */
 
   .dugme {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2
-           text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2
+           text-sm font-medium transition duration-200
+           disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .dugme-birincil { @apply dugme bg-marka-600 text-white hover:bg-marka-700; }
-  .dugme-ikincil  { @apply dugme border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
-  .dugme-tehlike  { @apply dugme bg-red-600 text-white hover:bg-red-700; }
+  .dugme-birincil {
+    @apply dugme border border-marka-400/40 bg-marka-500/80 text-white
+           shadow-[0_6px_20px_-6px_rgba(46,125,50,.8)]
+           hover:bg-marka-400/90 hover:shadow-[0_10px_28px_-8px_rgba(46,125,50,.9)];
+  }
+  .dugme-ikincil {
+    @apply dugme border border-white/15 bg-white/[0.06] text-slate-200
+           backdrop-blur hover:border-white/25 hover:bg-white/[0.12];
+  }
+  .dugme-tehlike {
+    @apply dugme border border-red-400/40 bg-red-500/80 text-white
+           shadow-[0_6px_20px_-6px_rgba(239,68,68,.7)] hover:bg-red-500/90;
+  }
+
+  /* ── Form ─────────────────────────────────────────────── */
 
   .girdi {
-    @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm
-           outline-none transition placeholder:text-slate-400
-           focus:border-marka-500 focus:ring-2 focus:ring-marka-500/20;
+    @apply w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2
+           text-sm text-slate-100 outline-none backdrop-blur transition
+           placeholder:text-slate-400
+           focus:border-marka-400/70 focus:bg-white/[0.09] focus:ring-2 focus:ring-marka-400/25;
+  }
+  .girdi::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.5); }
+
+  /* ── Rozet ────────────────────────────────────────────── */
+
+  .rozet {
+    @apply inline-flex items-center rounded-full border px-2 py-0.5
+           text-xs font-medium backdrop-blur;
   }
 
-  .rozet { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium; }
+  /* ── Tablo ────────────────────────────────────────────── */
 
-  /* Tablolar: baslik sabit, satirlar hafif vurgulu */
   .tablo { @apply w-full text-left text-sm; }
   .tablo thead th {
-    @apply border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold
-           uppercase tracking-wide text-slate-500;
+    @apply border-b border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-semibold
+           uppercase tracking-wider text-slate-400;
   }
-  .tablo tbody td { @apply border-b border-slate-100 px-4 py-3; }
-  .tablo tbody tr:hover { @apply bg-slate-50/70; }
+  .tablo tbody td { @apply border-b border-white/[0.06] px-4 py-3 text-slate-200; }
+  .tablo tbody tr { @apply transition-colors; }
+  .tablo tbody tr:hover { @apply bg-white/[0.05]; }
+  .tablo tbody tr:last-child td { @apply border-b-0; }
+}
+
+@layer utilities {
+  /* Zeminde yavasca suzulen renk bulutlari */
+  .aurora {
+    animation: aurora 24s ease-in-out infinite alternate;
+  }
+  @keyframes aurora {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(3%, -4%, 0) scale(1.12); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora { animation: none; }
+  }
 }

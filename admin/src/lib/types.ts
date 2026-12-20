@@ -35,10 +35,30 @@ export interface UserRow {
   createdAt: string | null;
   lastSignInAt: string | null;
   disabled: boolean;
+  /** farms koleksiyonundan hesaplanan gercek uyelikler. */
   farmIds: string[];
   isSuperAdmin: boolean;
   /** Panel yetkisi (custom claim). Uygulama kullanicisi degil, yonetici hesabi. */
   adminRole: AdminRole | null;
+  /** Son giriste uygulamanin bildirdigi platform. Bilinmiyorsa null. */
+  platform: Platform | null;
+  platformSurum: string | null;
+}
+
+/** Uygulamanin kendi bildirdigi calisma ortami. */
+export type Platform = 'ios' | 'android' | 'windows' | 'macos' | 'linux' | 'web';
+
+export const PLATFORM_LABEL: Record<Platform, string> = {
+  ios: 'iOS',
+  android: 'Android',
+  windows: 'Windows',
+  macos: 'macOS',
+  linux: 'Linux',
+  web: 'Web',
+};
+
+export function platformOku(v: unknown): Platform | null {
+  return typeof v === 'string' && v in PLATFORM_LABEL ? (v as Platform) : null;
 }
 
 export interface FarmRow {
@@ -49,6 +69,8 @@ export interface FarmRow {
   ownerEmail: string | null;
   createdAt: string | null;
   memberCount: number;
+  /** Sahibinin Firebase Auth hesabi artik yok — artik veri. */
+  sahipsiz: boolean;
 }
 
 /** farms/{id} altindaki sayilabilir koleksiyonlar. */

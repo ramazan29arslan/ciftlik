@@ -42,7 +42,7 @@ export default async function GunlukSayfasi() {
         baslik="İşlem günlüğü"
         alt="Panelden yapılan her değişiklik burada; kayıtlar silinemez"
       />
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         {kayitlar.length === 0 ? (
           <Bos mesaj="Henüz panelden bir işlem yapılmamış." />
         ) : (
@@ -61,17 +61,17 @@ export default async function GunlukSayfasi() {
                 <tbody>
                   {kayitlar.map((g) => (
                     <tr key={g.id}>
-                      <td className="whitespace-nowrap text-slate-600">{tarih(g.at, true)}</td>
+                      <td className="whitespace-nowrap text-slate-300">{tarih(g.at, true)}</td>
                       <td>
                         <Rozet renk={renk(g.action)}>{ISLEM_ADI[g.action] ?? g.action}</Rozet>
                       </td>
                       <td>
-                        <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">
+                        <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">
                           {g.targetType}/{g.targetId}
                         </code>
                       </td>
-                      <td className="max-w-xs text-slate-600">{g.reason ?? '—'}</td>
-                      <td className="whitespace-nowrap text-slate-600">
+                      <td className="max-w-xs text-slate-300">{g.reason ?? '—'}</td>
+                      <td className="whitespace-nowrap text-slate-300">
                         {g.adminEmail ?? '—'}
                       </td>
                     </tr>

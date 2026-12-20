@@ -10,49 +10,85 @@ export function Baslik({
   sag?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-8 py-5">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-950/50 py-5 pl-16 pr-4 backdrop-blur-xl sm:pr-6 lg:px-8">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900">{baslik}</h1>
-        {alt && <p className="mt-0.5 text-sm text-slate-500">{alt}</p>}
+        <h1 className="text-lg font-semibold tracking-tight text-white">{baslik}</h1>
+        {alt && <p className="mt-0.5 text-sm text-slate-400">{alt}</p>}
       </div>
       {sag}
     </header>
   );
 }
 
+const ISTATISTIK_RENK = {
+  marka: { metin: 'text-marka-300', isik: 'rgba(94,154,99,.35)' },
+  vurgu: { metin: 'text-vurgu-300', isik: 'rgba(245,127,23,.35)' },
+  kirmizi: { metin: 'text-red-300', isik: 'rgba(239,68,68,.35)' },
+  notr: { metin: 'text-slate-100', isik: 'rgba(148,163,184,.28)' },
+} as const;
+
+/**
+ * Sayi karosu. `href` verilirse tiklanabilir olur ve o sayinin arkasindaki
+ * kayitlara goturur — paneldeki her sayinin bir karsiligi olmali.
+ */
 export function Istatistik({
   etiket,
   deger,
   alt,
   renk = 'marka',
+  href,
+  simge,
 }: {
   etiket: string;
   deger: number | string;
   alt?: string;
-  renk?: 'marka' | 'vurgu' | 'kirmizi' | 'notr';
+  renk?: keyof typeof ISTATISTIK_RENK;
+  href?: string;
+  simge?: React.ReactNode;
 }) {
-  const renkler = {
-    marka: 'text-marka-600',
-    vurgu: 'text-vurgu-600',
-    kirmizi: 'text-red-600',
-    notr: 'text-slate-700',
-  } as const;
+  const r = ISTATISTIK_RENK[renk];
+
+  const icerik = (
+    <>
+      {/* Karonun sol ustunde renkli isik sizintisi */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -left-6 -top-10 h-28 w-28 rounded-full blur-2xl"
+        style={{ background: r.isik }}
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">{etiket}</p>
+          <p className={`mt-2 text-3xl font-semibold tabular-nums ${r.metin}`}>{deger}</p>
+          {alt && <p className="mt-1 text-xs text-slate-400">{alt}</p>}
+        </div>
+        {simge && <span className="shrink-0 text-slate-500">{simge}</span>}
+      </div>
+      {href && (
+        <span className="relative mt-3 inline-flex items-center gap-1 text-xs text-slate-400 transition group-hover:text-slate-200">
+          Ayrıntı
+          <span className="transition group-hover:translate-x-0.5">›</span>
+        </span>
+      )}
+    </>
+  );
+
+  if (!href) return <div className="kart overflow-hidden p-5">{icerik}</div>;
 
   return (
-    <div className="kart p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{etiket}</p>
-      <p className={`mt-2 text-3xl font-semibold tabular-nums ${renkler[renk]}`}>{deger}</p>
-      {alt && <p className="mt-1 text-xs text-slate-500">{alt}</p>}
-    </div>
+    <Link href={href} className="kart-tiklanir group block overflow-hidden p-5">
+      {icerik}
+    </Link>
   );
 }
 
 const ROZET_RENK: Record<string, string> = {
-  yesil: 'bg-marka-50 text-marka-700',
-  sari: 'bg-amber-50 text-amber-700',
-  kirmizi: 'bg-red-50 text-red-700',
-  mavi: 'bg-blue-50 text-blue-700',
-  gri: 'bg-slate-100 text-slate-600',
+  yesil: 'border-marka-400/30 bg-marka-400/15 text-marka-200',
+  sari: 'border-amber-400/30 bg-amber-400/15 text-amber-200',
+  kirmizi: 'border-red-400/30 bg-red-400/15 text-red-200',
+  mavi: 'border-sky-400/30 bg-sky-400/15 text-sky-200',
+  mor: 'border-violet-400/30 bg-violet-400/15 text-violet-200',
+  gri: 'border-white/15 bg-white/10 text-slate-300',
 };
 
 export function Rozet({
@@ -67,18 +103,18 @@ export function Rozet({
 
 export function Bos({ mesaj }: { mesaj: string }) {
   return (
-    <div className="kart flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-      <span className="text-3xl opacity-40">📭</span>
-      <p className="text-sm text-slate-500">{mesaj}</p>
+    <div className="kart flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+      <span className="text-3xl opacity-30">📭</span>
+      <p className="text-sm text-slate-400">{mesaj}</p>
     </div>
   );
 }
 
 export function Satir({ etiket, children }: { etiket: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-6 border-b border-slate-100 py-2.5 last:border-0">
-      <span className="shrink-0 text-sm text-slate-500">{etiket}</span>
-      <span className="min-w-0 break-words text-right text-sm font-medium text-slate-900">
+    <div className="flex items-start justify-between gap-6 border-b border-white/[0.07] py-2.5 last:border-0">
+      <span className="shrink-0 text-sm text-slate-400">{etiket}</span>
+      <span className="min-w-0 break-words text-right text-sm font-medium text-slate-100">
         {children}
       </span>
     </div>
@@ -87,7 +123,7 @@ export function Satir({ etiket, children }: { etiket: string; children: React.Re
 
 export function GeriLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="text-sm text-marka-600 hover:text-marka-700 hover:underline">
+    <Link href={href} className="text-sm text-marka-300 transition hover:text-marka-200">
       ← {children}
     </Link>
   );

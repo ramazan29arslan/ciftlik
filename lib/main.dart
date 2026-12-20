@@ -5,9 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
+import 'core/services/platform_kaydi.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'core/di/providers.dart';
@@ -29,6 +31,12 @@ void main() async {
   ]);
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Giriste ve oturum geri yuklendiginde platformu kaydet; yonetim paneli
+  // kullanicinin hangi isletim sisteminden geldigini buradan okuyor.
+  FirebaseAuth.instance.authStateChanges().listen((kullanici) {
+    if (kullanici != null) PlatformKaydi.yaz();
+  });
   await initializeDateFormatting('tr_TR', null);
   await Hive.initFlutter();
 

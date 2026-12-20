@@ -31,15 +31,15 @@ export default function Kayitlar({ kayitlar }: { kayitlar: MailKaydi[] }) {
                   <td>
                     <button
                       onClick={() => setAcik(m)}
-                      className="text-left font-medium hover:text-marka-700"
+                      className="text-left font-medium hover:text-marka-300"
                     >
                       {m.konu}
                     </button>
-                    <span className="block text-xs text-slate-500">
+                    <span className="block text-xs text-slate-400">
                       İçeriği görmek için tıklayın
                     </span>
                   </td>
-                  <td className="text-slate-600">{m.hedefAdi}</td>
+                  <td className="text-slate-300">{m.hedefAdi}</td>
                   <td>
                     {m.basarisizSayisi > 0 ? (
                       <Rozet renk="sari">
@@ -49,10 +49,10 @@ export default function Kayitlar({ kayitlar }: { kayitlar: MailKaydi[] }) {
                       <Rozet renk="yesil">{sayi(m.gonderilen)} kişi</Rozet>
                     )}
                   </td>
-                  <td className="whitespace-nowrap text-slate-600">
+                  <td className="whitespace-nowrap text-slate-300">
                     {tarih(m.gonderildi, true)}
                   </td>
-                  <td className="text-slate-600">{m.gonderenEmail ?? '—'}</td>
+                  <td className="text-slate-300">{m.gonderenEmail ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -68,16 +68,16 @@ export default function Kayitlar({ kayitlar }: { kayitlar: MailKaydi[] }) {
           onClick={() => setAcik(null)}
         >
           <div
-            className="max-h-[80vh] w-full max-w-2xl overflow-auto rounded-xl bg-white p-6 shadow-yukari"
+            className="max-h-[80vh] w-full max-w-2xl overflow-auto rounded-xl bg-white/[0.06] p-6 shadow-yukari"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-semibold text-slate-900">{acik.konu}</h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <h3 className="text-base font-semibold text-slate-100">{acik.konu}</h3>
+            <p className="mt-1 text-sm text-slate-400">
               {acik.hedefAdi} · {sayi(acik.gonderilen)} kişiye gönderildi ·{' '}
               {tarih(acik.gonderildi, true)}
               {acik.basarisizSayisi > 0 && ` · ${sayi(acik.basarisizSayisi)} başarısız`}
             </p>
-            <div className="mt-4 whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-sm leading-relaxed text-slate-800">
+            <div className="mt-4 whitespace-pre-wrap rounded-lg bg-white/[0.04] p-4 text-sm leading-relaxed text-slate-100">
               {acik.metin}
             </div>
             <div className="mt-5 flex justify-end">

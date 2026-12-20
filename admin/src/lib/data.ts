@@ -15,6 +15,7 @@ import {
   type FarmRole,
   type FarmRow,
   type UserRow,
+  platformOku,
 } from './types';
 
 /** Firestore Timestamp -> ISO. Sunucu/istemci sinirindan gecebilsin diye. */
@@ -45,10 +46,31 @@ async function tumAuthKullanicilari(): Promise<UserRecord[]> {
   return hepsi;
 }
 
+/**
+ * Kullanicinin gercek ciftlik uyelikleri.
+ *
+ * userProfiles.farmIds'e guvenmiyoruz: istemci yaziyor ve gercekten
+ * bayatlayabiliyor (silinen ciftlik orada kalabiliyor, sonradan katilinan
+ * ciftlik eksik olabiliyor). Tek dogru kaynak farms/{id}/members.
+ */
+async function uyeliklerHaritasi(): Promise<Map<string, string[]>> {
+  const uyelikler = await adminDb.collectionGroup('members').get();
+  const harita = new Map<string, string[]>();
+  for (const d of uyelikler.docs) {
+    const farmId = d.ref.parent.parent?.id;
+    if (!farmId) continue;
+    const mevcut = harita.get(d.id);
+    if (mevcut) mevcut.push(farmId);
+    else harita.set(d.id, [farmId]);
+  }
+  return harita;
+}
+
 export async function kullanicilariGetir(): Promise<UserRow[]> {
-  const [authKullanicilar, profilSnap] = await Promise.all([
+  const [authKullanicilar, profilSnap, uyelikler] = await Promise.all([
     tumAuthKullanicilari(),
     adminDb.collection('userProfiles').get(),
+    uyeliklerHaritasi(),
   ]);
 
   const profiller = new Map(profilSnap.docs.map((d) => [d.id, d.data()]));
@@ -67,9 +89,11 @@ export async function kullanicilariGetir(): Promise<UserRow[]> {
           ? new Date(u.metadata.lastSignInTime).toISOString()
           : null,
         disabled: u.disabled,
-        farmIds: Array.isArray(p.farmIds) ? (p.farmIds as string[]) : [],
+        farmIds: uyelikler.get(u.uid) ?? [],
         isSuperAdmin: p.isSuperAdmin === true,
         adminRole: (u.customClaims?.adminRole as AdminRole | undefined) ?? null,
+        platform: platformOku(p.lastPlatform),
+        platformSurum: (p.lastPlatformVersion as string | undefined) ?? null,
       };
     })
     .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
@@ -137,6 +161,8 @@ export async function kullaniciGetir(uid: string): Promise<UserDetail | null> {
     disabled: auth.disabled,
     farmIds,
     isSuperAdmin: p.isSuperAdmin === true,
+    platform: platformOku(p.lastPlatform),
+    platformSurum: (p.lastPlatformVersion as string | undefined) ?? null,
     phoneNumber: auth.phoneNumber ?? null,
     providers: auth.providerData.map((d) => d.providerId),
     adminRole: (auth.customClaims?.adminRole as AdminRole | undefined) ?? null,
@@ -165,7 +191,11 @@ export async function kullaniciGetir(uid: string): Promise<UserDetail | null> {
 }
 
 export async function ciftlikleriGetir(): Promise<FarmRow[]> {
-  const snap = await adminDb.collection('farms').orderBy('createdAt', 'desc').get();
+  const [snap, authKullanicilar] = await Promise.all([
+    adminDb.collection('farms').orderBy('createdAt', 'desc').get(),
+    tumAuthKullanicilari(),
+  ]);
+  const yasayanUid = new Set(authKullanicilar.map((u) => u.uid));
 
   // Sahiplerin adlarini tek seferde cekelim, ciftlik basina sorgu atmayalim.
   const sahipIdleri = [...new Set(snap.docs.map((d) => d.data().ownerId as string))].filter(
@@ -196,6 +226,7 @@ export async function ciftlikleriGetir(): Promise<FarmRow[]> {
         ownerEmail: sahip?.email ?? null,
         createdAt: iso(d.createdAt),
         memberCount: uyeSayisi.data().count,
+        sahipsiz: !yasayanUid.has(d.ownerId as string),
       };
     }),
   );
@@ -217,9 +248,13 @@ export async function ciftlikGetir(farmId: string): Promise<FarmDetail | null> {
   if (!doc.exists) return null;
   const d = doc.data()!;
 
-  const [uyeSnap, sahipDoc, ...sayimlar] = await Promise.all([
+  const [uyeSnap, sahipDoc, sahipYasiyor, ...sayimlar] = await Promise.all([
     doc.ref.collection('members').get(),
     adminDb.collection('userProfiles').doc(d.ownerId as string).get(),
+    adminAuth
+      .getUser(d.ownerId as string)
+      .then(() => true)
+      .catch(() => false),
     ...FARM_COLLECTIONS.map((c) => doc.ref.collection(c).count().get()),
   ]);
 
@@ -235,6 +270,7 @@ export async function ciftlikGetir(farmId: string): Promise<FarmDetail | null> {
     ownerEmail: (sahipDoc.data()?.email as string | undefined) ?? null,
     createdAt: iso(d.createdAt),
     memberCount: uyeSnap.size,
+    sahipsiz: !sahipYasiyor,
     uyeler: uyeSnap.docs.map((m) => {
       const md = m.data();
       return {
@@ -289,6 +325,10 @@ export interface PanelOzet {
   bekleyenDestek: number;
   bekleyenSikayet: number;
   cokCiftlikIstegi: number;
+  /** Sahibinin Auth hesabi silinmis ciftlikler. */
+  sahipsizCiftlik: number;
+  /** Auth karsiligi olmayan userProfiles belgeleri. */
+  oksuzProfil: number;
   /** Son 14 gunun gunluk yeni kayit sayisi, eskiden yeniye. */
   kayitEgrisi: { gun: string; sayi: number }[];
 }
@@ -296,10 +336,11 @@ export interface PanelOzet {
 export async function panelOzeti(): Promise<PanelOzet> {
   const yediGunOnce = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  const [kullanicilar, ciftlikSnap, ilanSnap, destekSnap, sikayetSnap, istekSnap] =
+  const [kullanicilar, ciftlikSnap, profilSnap, ilanSnap, destekSnap, sikayetSnap, istekSnap] =
     await Promise.all([
       tumAuthKullanicilari(),
       adminDb.collection('farms').get(),
+      adminDb.collection('userProfiles').get(),
       adminDb.collection('listings').get(),
       adminDb.collection('feedback').where('status', '==', 'pending').count().get(),
       adminDb.collection('reports').where('status', '==', 'pending').count().get(),
@@ -339,6 +380,13 @@ export async function panelOzeti(): Promise<PanelOzet> {
 
   const ilanlar = ilanSnap.docs.map((d) => d.data());
 
+  // Artik veri: hesabi silinmis ama Firestore kaydi duran kullanicilar.
+  const yasayanUid = new Set(kullanicilar.map((u) => u.uid));
+  const oksuzProfil = profilSnap.docs.filter((d) => !yasayanUid.has(d.id)).length;
+  const sahipsizCiftlik = ciftlikSnap.docs.filter(
+    (d) => !yasayanUid.has(d.data().ownerId as string),
+  ).length;
+
   return {
     kullanici: kullanicilar.length,
     yeniKullanici7: kullanicilar.filter(
@@ -357,6 +405,8 @@ export async function panelOzeti(): Promise<PanelOzet> {
     bekleyenDestek: destekSnap.data().count,
     bekleyenSikayet: sikayetSnap.data().count,
     cokCiftlikIstegi: istekSnap.data().count,
+    sahipsizCiftlik,
+    oksuzProfil,
     kayitEgrisi,
   };
 }

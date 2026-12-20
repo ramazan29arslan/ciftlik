@@ -23,7 +23,7 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
     <>
       <Baslik baslik={c.name} alt={`Çiftlik kimliği: ${c.id}`} />
 
-      <div className="space-y-6 p-8">
+      <div className="space-y-6 p-4 sm:p-6 lg:p-8">
         <GeriLink href="/ciftlikler">Çiftlikler</GeriLink>
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -33,10 +33,10 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
               href={`/ciftlikler/${c.id}/${k}`}
               className="kart p-5 transition hover:shadow-yukari"
             >
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
                 {FARM_COLLECTION_LABEL[k]}
               </p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums text-marka-600">
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-marka-300">
                 {sayi(c.sayilar[k])}
               </p>
             </Link>
@@ -45,12 +45,12 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
 
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="kart p-6">
-            <h2 className="mb-4 text-sm font-semibold text-slate-700">Çiftlik</h2>
+            <h2 className="mb-4 text-sm font-semibold text-slate-200">Çiftlik</h2>
             <Satir etiket="Sahibi">
               {c.ownerId ? (
                 <Link
                   href={`/kullanicilar/${c.ownerId}`}
-                  className="text-marka-600 hover:underline"
+                  className="text-marka-300 hover:underline"
                 >
                   {c.ownerName ?? c.ownerEmail ?? c.ownerId}
                 </Link>
@@ -63,13 +63,13 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
           </section>
 
           <section className="kart p-6">
-            <h2 className="mb-4 text-sm font-semibold text-slate-700">Diğer kayıtlar</h2>
+            <h2 className="mb-4 text-sm font-semibold text-slate-200">Diğer kayıtlar</h2>
             {digerleri.map((k) => (
               <Satir key={k} etiket={FARM_COLLECTION_LABEL[k]}>
                 <Link
                   href={`/ciftlikler/${c.id}/${k}`}
                   className={
-                    c.sayilar[k] > 0 ? 'text-marka-600 hover:underline' : 'text-slate-400'
+                    c.sayilar[k] > 0 ? 'text-marka-300 hover:underline' : 'text-slate-400'
                   }
                 >
                   {sayi(c.sayilar[k])}
@@ -80,11 +80,11 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
         </div>
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-slate-700">
+          <h2 className="mb-3 text-sm font-semibold text-slate-200">
             Çalışanlar ({c.uyeler.length})
           </h2>
           {c.uyeler.length === 0 ? (
-            <div className="kart px-6 py-10 text-center text-sm text-slate-500">
+            <div className="kart px-6 py-10 text-center text-sm text-slate-400">
               Üye kaydı yok.
             </div>
           ) : (
@@ -103,10 +103,10 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
                       <td>
                         <Link
                           href={`/kullanicilar/${u.uid}`}
-                          className="block hover:text-marka-700"
+                          className="block hover:text-marka-300"
                         >
                           <span className="font-medium">{u.displayName || '(isimsiz)'}</span>
-                          <span className="block text-xs text-slate-500">{u.email || '—'}</span>
+                          <span className="block text-xs text-slate-400">{u.email || '—'}</span>
                         </Link>
                       </td>
                       <td>
@@ -114,7 +114,7 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
                           {FARM_ROLE_LABEL[u.role]}
                         </Rozet>
                       </td>
-                      <td className="whitespace-nowrap text-slate-600">{tarih(u.joinedAt)}</td>
+                      <td className="whitespace-nowrap text-slate-300">{tarih(u.joinedAt)}</td>
                     </tr>
                   ))}
                 </tbody>

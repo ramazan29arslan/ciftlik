@@ -40,7 +40,7 @@ export function Yayinla() {
   return (
     <div className="kart space-y-4 p-6">
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-slate-700">Tür</label>
+        <label className="mb-1.5 block text-sm font-medium text-slate-200">Tür</label>
         <div className="flex gap-2">
           {TIPLER.map((t) => (
             <button
@@ -48,8 +48,8 @@ export function Yayinla() {
               onClick={() => setTip(t)}
               className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
                 tip === t
-                  ? 'border-marka-600 bg-marka-50 text-marka-700'
-                  : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'border-marka-600 bg-marka-400/15 text-marka-300'
+                  : 'border-white/15 bg-white/[0.06] text-slate-300 hover:bg-white/[0.04]'
               }`}
             >
               {DUYURU_TIPI_ADI[t]}
@@ -60,7 +60,7 @@ export function Yayinla() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
-          <label htmlFor="d-baslik" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="d-baslik" className="mb-1.5 block text-sm font-medium text-slate-200">
             Başlık
           </label>
           <input
@@ -71,7 +71,7 @@ export function Yayinla() {
           />
         </div>
         <div>
-          <label htmlFor="d-surum" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="d-surum" className="mb-1.5 block text-sm font-medium text-slate-200">
             Sürüm <span className="font-normal text-slate-400">(isteğe bağlı)</span>
           </label>
           <input
@@ -85,7 +85,7 @@ export function Yayinla() {
       </div>
 
       <div>
-        <label htmlFor="d-govde" className="mb-1.5 block text-sm font-medium text-slate-700">
+        <label htmlFor="d-govde" className="mb-1.5 block text-sm font-medium text-slate-200">
           İçerik
         </label>
         <textarea
@@ -97,7 +97,7 @@ export function Yayinla() {
         />
       </div>
 
-      {mesaj && <p className="rounded-lg bg-marka-50 px-3 py-2 text-sm text-marka-700">{mesaj}</p>}
+      {mesaj && <p className="rounded-lg bg-marka-400/15 px-3 py-2 text-sm text-marka-300">{mesaj}</p>}
 
       <div className="flex justify-end">
         <button
@@ -127,11 +127,11 @@ export function Liste({ duyurular, silebilir }: { duyurular: DuyuruKaydi[]; sile
                 </Rozet>
                 {d.version && <Rozet renk="gri">{d.version}</Rozet>}
               </div>
-              <h3 className="mt-2 font-medium text-slate-900">{d.title}</h3>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
+              <h3 className="mt-2 font-medium text-slate-100">{d.title}</h3>
+              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
                 {d.body}
               </p>
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-slate-400">
                 {tarih(d.createdAt, true)}
                 {d.createdBy && ` · ${d.createdBy}`}
               </p>

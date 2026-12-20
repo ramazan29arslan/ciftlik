@@ -35,17 +35,17 @@ export default function Liste({
                 </Rozet>
               </div>
 
-              <h3 className="mt-2 font-medium text-slate-900">
+              <h3 className="mt-2 font-medium text-slate-100">
                 {g.targetType === 'listing' ? (g.baslik ?? g.targetId) : g.targetId}
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-400">
                 {g.targetType === 'listing' ? 'İlan' : 'Kullanıcı'}
                 {g.targetOwnerId && (
                   <>
                     {' · sahibi: '}
                     <Link
                       href={`/kullanicilar/${g.targetOwnerId}`}
-                      className="text-marka-600 hover:underline"
+                      className="text-marka-300 hover:underline"
                     >
                       profili aç
                     </Link>
@@ -54,7 +54,7 @@ export default function Liste({
                 {g.targetType === 'listing' && (
                   <>
                     {' · '}
-                    <Link href="/ilanlar" className="text-marka-600 hover:underline">
+                    <Link href="/ilanlar" className="text-marka-300 hover:underline">
                       ilanlarda bul
                     </Link>
                   </>
@@ -87,12 +87,12 @@ export default function Liste({
             )}
           </div>
 
-          <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+          <div className="mt-4 space-y-2 border-t border-white/[0.07] pt-3">
             {g.sikayetler.map((s) => (
               <div key={s.id} className="text-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-slate-800">{s.reasonLabel}</span>
-                  <span className="text-xs text-slate-500">{tarih(s.createdAt, true)}</span>
+                  <span className="font-medium text-slate-100">{s.reasonLabel}</span>
+                  <span className="text-xs text-slate-400">{tarih(s.createdAt, true)}</span>
                   {s.status !== 'pending' && (
                     <Rozet renk={s.status === 'resolved' ? 'kirmizi' : 'gri'}>
                       {s.status === 'resolved' ? 'Haklı bulundu' : 'Reddedildi'}
@@ -100,10 +100,10 @@ export default function Liste({
                   )}
                 </div>
                 {s.detail && (
-                  <p className="mt-0.5 whitespace-pre-wrap text-slate-600">{s.detail}</p>
+                  <p className="mt-0.5 whitespace-pre-wrap text-slate-300">{s.detail}</p>
                 )}
                 {s.resolution && (
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-400">
                     Karar: {s.resolution} — {s.resolvedByEmail ?? '—'}
                   </p>
                 )}

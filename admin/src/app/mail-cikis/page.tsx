@@ -23,13 +23,13 @@ export default async function MailCikis({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <main className="flex min-h-screen items-center justify-center px-4">
       <div className="kart max-w-md p-8 text-center">
         <div className="mb-4 text-4xl">{durum === 'tamam' ? '✓' : '⚠'}</div>
-        <h1 className="text-lg font-semibold text-slate-900">
+        <h1 className="text-lg font-semibold text-slate-100">
           {durum === 'tamam' ? 'Listeden çıkarıldınız' : 'Bağlantı geçersiz'}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-slate-300">
           {durum === 'tamam'
             ? 'Bundan sonra duyuru e-postaları almayacaksınız. Hesabınızla ilgili zorunlu bildirimler (doğrulama kodu gibi) gönderilmeye devam eder.'
             : 'Bu bağlantı eksik ya da artık geçerli değil. E-postadaki bağlantının tamamını kopyaladığınızdan emin olun.'}

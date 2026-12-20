@@ -13,15 +13,15 @@ export default async function DuyurularSayfasi() {
   return (
     <>
       <Baslik baslik="Duyurular" alt="Uygulama içinde tüm kullanıcılara görünür" />
-      <div className="space-y-8 p-8">
+      <div className="space-y-8 p-4 sm:p-6 lg:p-8">
         {super_ && (
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-slate-700">Yeni duyuru</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-200">Yeni duyuru</h2>
             <Yayinla />
           </section>
         )}
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-slate-700">Yayındakiler</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-200">Yayındakiler</h2>
           <Liste duyurular={duyurular} silebilir={super_} />
         </section>
       </div>

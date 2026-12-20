@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Baslik } from '@/components/ui';
 import { requireSession } from '@/lib/auth';
 import { kullanicilariGetir } from '@/lib/data';
@@ -15,8 +16,11 @@ export default async function KullanicilarSayfasi() {
         baslik="Kullanıcılar"
         alt="Firebase hesapları ve bağlı oldukları çiftlikler"
       />
-      <div className="p-8">
-        <KullaniciTablosu kullanicilar={kullanicilar} />
+      <div className="p-4 sm:p-6 lg:p-8">
+        {/* useSearchParams istemci bileseninde; Suspense sinirini Next istiyor. */}
+        <Suspense fallback={null}>
+          <KullaniciTablosu kullanicilar={kullanicilar} />
+        </Suspense>
       </div>
     </>
   );
