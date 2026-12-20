@@ -93,3 +93,130 @@ class YakitFiyatServisi {
     return null;
   }
 }
+
+/// Bir gunun fiyatlari. Gecmis kayitlarda alan adlari kisa tutuluyor
+/// (b/m/l), cunku ayni belgede yillarca gunluk kayit birikiyor.
+class GunlukYakit {
+  final DateTime gun;
+  final double? benzin;
+  final double? motorin;
+  final double? lpg;
+
+  const GunlukYakit({
+    required this.gun,
+    this.benzin,
+    this.motorin,
+    this.lpg,
+  });
+
+  double? tur(YakitTuru t) => switch (t) {
+    YakitTuru.motorin => motorin,
+    YakitTuru.benzin => benzin,
+    YakitTuru.lpg => lpg,
+  };
+}
+
+enum YakitTuru { motorin, benzin, lpg }
+
+extension YakitTuruAd on YakitTuru {
+  String get kisa => switch (this) {
+    YakitTuru.motorin => 'Dizel',
+    YakitTuru.benzin => 'Benzin',
+    YakitTuru.lpg => 'LPG',
+  };
+
+  String get uzun => switch (this) {
+    YakitTuru.motorin => 'Motorin (Dizel)',
+    YakitTuru.benzin => 'Benzin',
+    YakitTuru.lpg => 'LPG (Otogaz)',
+  };
+}
+
+/// Iki fiyat arasindaki degisim.
+class YakitDegisim {
+  /// Eski fiyattan yeniye mutlak fark (TL). Negatifse dusmus.
+  final double fark;
+
+  /// Yuzde degisim. Eski fiyat 0 ya da yoksa hesaplanmaz.
+  final double yuzde;
+
+  const YakitDegisim({required this.fark, required this.yuzde});
+
+  bool get artti => fark > 0;
+  bool get degismedi => fark.abs() < 0.005;
+
+  /// Iki fiyattan degisim uretir. Biri eksikse null — "0%" yazmak
+  /// "veri yok" ile "fiyat ayni" arasindaki farki gizlerdi.
+  static YakitDegisim? arasinda(double? eski, double? yeni) {
+    if (eski == null || yeni == null || eski <= 0) return null;
+    return YakitDegisim(fark: yeni - eski, yuzde: (yeni - eski) / eski * 100);
+  }
+}
+
+/// Il bazli gunluk fiyat gecmisi.
+///
+/// Panel her gun `yakitFiyatlari/gecmis/iller/{IL}` belgesine o gunun
+/// fiyatini ekliyor. Il basina tek belge: uygulamanin iki sorusu da tek
+/// il icin ("dune gore ne oldu", "sectigim tarihten bugune ne oldu"),
+/// dolayisiyla aralik ne kadar genis olursa olsun tek okuma yetiyor.
+class YakitGecmisServisi {
+  const YakitGecmisServisi._();
+
+  static const _koleksiyon = 'yakitFiyatlari';
+  static const _belge = 'gecmis';
+  static const _altKoleksiyon = 'iller';
+
+  /// Verilen ilin butun gunluk kayitlari, eskiden yeniye sirali.
+  ///
+  /// Hata yutuluyor ve bos liste donuyor: gecmis yardimci bir bilgi,
+  /// okunamamasi uygulamayi durdurmamali.
+  static Future<List<GunlukYakit>> ilIcin(String il) async {
+    if (il.trim().isEmpty) return const [];
+    try {
+      final belge = await FirebaseFirestore.instance
+          .collection(_koleksiyon)
+          .doc(_belge)
+          .collection(_altKoleksiyon)
+          .doc(TurkeyLocations.provinceKey(il))
+          .get();
+
+      final gunler = belge.data()?['gunler'];
+      if (gunler is! Map) return const [];
+
+      final liste = <GunlukYakit>[];
+      for (final girdi in gunler.entries) {
+        final tarih = DateTime.tryParse('${girdi.key}');
+        final deger = girdi.value;
+        if (tarih == null || deger is! Map) continue;
+        liste.add(
+          GunlukYakit(
+            gun: tarih,
+            benzin: YakitFiyatServisi._sayi(deger['b']),
+            motorin: YakitFiyatServisi._sayi(deger['m']),
+            lpg: YakitFiyatServisi._sayi(deger['l']),
+          ),
+        );
+      }
+
+      liste.sort((a, b) => a.gun.compareTo(b.gun));
+      return liste;
+    } catch (e) {
+      debugPrint('Yakıt geçmişi okunamadı: $e');
+      return const [];
+    }
+  }
+
+  /// Listede verilen tarihe en yakin ve ondan **sonraki olmayan** kayit.
+  ///
+  /// Kullanici takvimden fiyat kaydi olmayan bir gun secebiliyor (hafta
+  /// sonu, kaydin baslamadigi tarih). O gunun bilinen son fiyati dogru
+  /// cevap; "kayit yok" demek kullaniciyi bos ekrana goturur.
+  static GunlukYakit? guneEnYakin(List<GunlukYakit> liste, DateTime gun) {
+    GunlukYakit? bulunan;
+    for (final k in liste) {
+      if (k.gun.isAfter(gun)) break;
+      bulunan = k;
+    }
+    return bulunan;
+  }
+}

@@ -9,6 +9,8 @@ import '../../../farms/presentation/providers/farm_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../core/utils/weather_service.dart';
 import '../../../../core/di/settings_provider.dart';
+import '../../../../core/di/yakit_gecmis_provider.dart';
+import '../../../../core/services/yakit_fiyat_servisi.dart';
 import '../../../../shared/widgets/il_sor_dialog.dart';
 import '../../../../core/di/dashboard_layout_provider.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -142,7 +144,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
       final double statusBarH = MediaQuery.paddingOf(context).top;
       final double stripHeight = weather.maybeWhen(
-        data: (d) => d != null ? 132.0 : 44.0,
+        data: (d) => d != null ? 158.0 : 44.0,
         orElse: () => 0.0,
       );
 
@@ -953,7 +955,7 @@ class _DashboardHeaderDelegate extends SliverPersistentHeaderDelegate {
   final bool editMode;
   final VoidCallback onEditToggle;
 
-  static const double _headerH = 116.0;
+  static const double _headerH = 132.0;
 
   const _DashboardHeaderDelegate({
     required this.statusBarHeight,
@@ -1007,44 +1009,80 @@ class _DashboardHeaderDelegate extends SliverPersistentHeaderDelegate {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Dort dugme + baslik dar ekranda sigmiyor. Baslik Flexible
+                // ve ellipsis: Spacer'li duz bir Row'da uzun baslik tasardi,
+                // boyle cihaz ne kadar dar olursa olsun tasma olamaz.
                 Row(
                   children: [
-                    const Text(
-                      'Çiftlik Yönetim',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                    const Flexible(
+                      child: Text(
+                        'Çiftlik Yönetim',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const Spacer(),
+                    GestureDetector(
+                      onTap: () => context.push(AppRoutes.fuelPrices),
+                      child: _HeaderBtn(icon: Icons.info_outline_rounded),
+                    ),
+                    const SizedBox(width: 6),
                     _NotificationButton(count: totalNotifications),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     GestureDetector(
                       onTap: () => context.go(AppRoutes.reports),
                       child: _HeaderBtn(icon: Icons.bar_chart_rounded),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     _ProfileMenuButton(settings: settings),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '${_greeting()} 👋',
-                  style: const TextStyle(fontSize: 13, color: Colors.white70),
-                ),
-                const SizedBox(height: 2),
-                weather.maybeWhen(
-                  data: (d) => d != null
-                      ? Text(
-                          'Bugün Hava ${_weatherTr(d.weatherCode)} ${d.iconEmoji}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.white70,
+                // Selamlama ve hava solda, yakit ozeti sagda. Yakit sutunlari
+                // selamlama/hava satirlariyla ayni yuksekliklerde duruyor.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${_greeting()} 👋',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.white70,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        )
-                      : const SizedBox.shrink(),
-                  orElse: () => const SizedBox.shrink(),
+                          const SizedBox(height: 2),
+                          weather.maybeWhen(
+                            data: (d) => d != null
+                                ? Text(
+                                    'Bugün ${_weatherTr(d.weatherCode)} ${d.iconEmoji}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.white70,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                : const SizedBox.shrink(),
+                            orElse: () => const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const _YakitOzetiSeridi(),
+                  ],
                 ),
               ],
             ),
@@ -1181,8 +1219,8 @@ class _WeatherForecastStrip extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.place_rounded,
-                          size: 11,
-                          color: Colors.white70,
+                          size: 13,
+                          color: Colors.white,
                         ),
                         const SizedBox(width: 2),
                         ConstrainedBox(
@@ -1190,8 +1228,8 @@ class _WeatherForecastStrip extends StatelessWidget {
                           child: Text(
                             data.city,
                             style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
                             maxLines: 1,
@@ -1201,20 +1239,20 @@ class _WeatherForecastStrip extends StatelessWidget {
                         const SizedBox(width: 3),
                         const Icon(
                           Icons.edit_rounded,
-                          size: 9,
-                          color: Colors.white38,
+                          size: 11,
+                          color: Colors.white54,
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(data.iconEmoji, style: const TextStyle(fontSize: 14)),
+                  Text(data.iconEmoji, style: const TextStyle(fontSize: 16)),
                   const SizedBox(width: 4),
                   Text(
                     '${data.temp.round()}°',
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
                       color: Colors.white,
                     ),
                   ),
@@ -1223,8 +1261,8 @@ class _WeatherForecastStrip extends StatelessWidget {
                     child: Text(
                       _weatherTr(data.weatherCode),
                       style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.white60,
+                        fontSize: 13,
+                        color: Colors.white,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1309,34 +1347,54 @@ class _MiniDayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          day.dayName,
-          style: TextStyle(
-            fontSize: 8,
-            fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
-            color: isToday ? Colors.white : Colors.white60,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(day.emoji, style: const TextStyle(fontSize: 14)),
-        const SizedBox(height: 1),
-        Text(
-          '${day.maxTemp.round()}°',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: isToday ? Colors.white : Colors.white70,
-          ),
-        ),
-        if (day.chanceOfRain > 0)
+    // Bugun "secili" gorunuyor: kalin yazi tek basina seridin icinde
+    // yeterince ayirt edilmiyordu, zemin veriyoruz.
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 1),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+      decoration: isToday
+          ? BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+            )
+          : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Text(
-            '💧${day.chanceOfRain.round()}%',
-            style: const TextStyle(fontSize: 8, color: Colors.white54),
+            day.dayName,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+              color: isToday ? Colors.white : Colors.white70,
+            ),
+            maxLines: 1,
           ),
-      ],
+          const SizedBox(height: 2),
+          Text(day.emoji, style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 1),
+          Text(
+            '${day.maxTemp.round()}°',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: isToday ? Colors.white : Colors.white,
+            ),
+            maxLines: 1,
+          ),
+          if (day.chanceOfRain > 0)
+            Text(
+              '💧${day.chanceOfRain.round()}%',
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: Colors.white70,
+              ),
+              maxLines: 1,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1356,11 +1414,15 @@ class _StatChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: iconColor),
+        Icon(icon, size: 15, color: iconColor),
         const SizedBox(width: 3),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Colors.white70),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
         ),
       ],
     );
@@ -2502,6 +2564,125 @@ class _DashboardNotifCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ── Başlıktaki yakıt özeti ────────────────────────────────
+/// Dizel / Benzin / LPG icin son fiyat ve bir onceki kayda gore degisim.
+///
+/// Uc sutun; her sutunda tur adi, fiyat ve degisim alt alta. Sutun
+/// yuksekligi sabit tutuluyor ki satirlar soldaki selamlama ve hava
+/// satirlariyla ayni hizada kalsin.
+class _YakitOzetiSeridi extends ConsumerWidget {
+  const _YakitOzetiSeridi();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ozet = ref.watch(yakitOzetiProvider);
+
+    // Il secilmemisse ya da kayit yoksa yer kaplamiyor: bos sutunlar
+    // basliga bos bir tablo iskeletinden baska bir sey katmaz.
+    final veri = ozet.asData?.value;
+    if (veri == null || veri.bos) return const SizedBox.shrink();
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final tur in YakitTuru.values)
+          if (veri.fiyat[tur] != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 10),
+              child: _YakitSutunu(
+                tur: tur,
+                fiyat: veri.fiyat[tur]!,
+                degisim: veri.degisim[tur],
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _YakitSutunu extends StatelessWidget {
+  final YakitTuru tur;
+  final double fiyat;
+  final YakitDegisim? degisim;
+
+  const _YakitSutunu({
+    required this.tur,
+    required this.fiyat,
+    required this.degisim,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          tur.kisa,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: Colors.white70,
+          ),
+          maxLines: 1,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          fiyat.toStringAsFixed(2),
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+          ),
+          maxLines: 1,
+        ),
+        // Degisim yoksa yerini bos birakiyoruz: sutunlar farkli
+        // yukseklikte olursa baslik satirlari kayiyor.
+        SizedBox(
+          height: 14,
+          child: degisim == null
+              ? null
+              : _DegisimEtiketi(degisim: degisim!),
+        ),
+      ],
+    );
+  }
+}
+
+class _DegisimEtiketi extends StatelessWidget {
+  final YakitDegisim degisim;
+  const _DegisimEtiketi({required this.degisim});
+
+  @override
+  Widget build(BuildContext context) {
+    if (degisim.degismedi) {
+      return const Text(
+        '0,0%',
+        style: TextStyle(fontSize: 10, color: Colors.white54),
+        maxLines: 1,
+      );
+    }
+
+    // Zam kirmizi, indirim yesil. Dusen fiyati da kirmiziya boyamak
+    // kullaniciya yanlis haber verirdi.
+    final artti = degisim.artti;
+    final renk = artti ? const Color(0xFFFF8A80) : const Color(0xFFB9F6CA);
+    final isaret = artti ? '▲' : '▼';
+    final yuzde = degisim.yuzde.abs().toStringAsFixed(1).replaceAll('.', ',');
+
+    return Text(
+      '$isaret$yuzde%',
+      style: TextStyle(
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        color: renk,
+      ),
+      maxLines: 1,
     );
   }
 }

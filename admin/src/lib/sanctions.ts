@@ -36,6 +36,26 @@ export function girisiKapali(durum: SanctionStatus): boolean {
 export const SANCTIONS_COLLECTION = 'userSanctions';
 export const DELETED_COLLECTION = 'deletedUsers';
 
+/**
+ * Bir ciftligin silme kuyruguna neden girdigi.
+ *
+ * Uygulama yalnizca ilk ikisini yaziyor (`lib/core/services/hesap_yasam_dongusu.dart`);
+ * `admin` paneldeki silmeye ait. Kodlari ayri tutmak gerekiyor: silme
+ * kuyrugunda "sahibi mi sildi yoksa biz mi" sorusunun cevabi, bir sikayet
+ * geldiginde ilk bakilan sey.
+ */
+export const FARM_DELETE_REASON = {
+  sahipCiftligi: 'owner',
+  sahipHesabi: 'ownerAccount',
+  yonetici: 'admin',
+} as const;
+
+export const FARM_DELETE_REASON_LABEL: Record<string, string> = {
+  owner: 'Sahibi çiftliği sildi',
+  ownerAccount: 'Sahibi hesabını sildi',
+  admin: 'Yönetici sildi',
+};
+
 /** Silinen hesap bu kadar gun sonra gercekten yok edilir. */
 /**
  * Silme isaretinden kalici silmeye kadar gecen sure.

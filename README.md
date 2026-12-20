@@ -159,6 +159,26 @@ flutter run
 
 ## ⛽ Yakıt Fiyatları ve Konum
 
+### Fiyat geçmişi
+
+Panel her gün o günün fiyatını `yakitFiyatlari/gecmis/iller/{IL}` altına da
+yazıyor; 10 yıllık geçmiş Petrol Ofisi arşivinden geriye dönük dolduruldu
+(benzin ve motorin tam, LPG 2023 Haziran'dan itibaren). Uygulamada iki
+yerde kullanılıyor:
+
+- **Ana sayfa başlığı** — dizel/benzin/LPG fiyatı ve bir önceki kayda göre
+  değişim (zam kırmızı, indirim yeşil).
+- **Yakıt Fiyatları sayfası** (başlıktaki ⓘ düğmesi) — tarih seçip o günden
+  bugüne değişimi lira ve yüzde olarak gösterir, altında günlük kayıtlar.
+
+Karşılaştırma "bir gün öncesi" değil "bir önceki kayıt" üzerinden yapılıyor:
+panel günde bir yazıyor ama bir gün atlanırsa (dağıtım, kaynak sayfası
+çöktü) önceki kayıtla karşılaştırmak hiç karşılaştırmamaktan doğru.
+
+Seçilen günde kayıt yoksa en yakın **önceki** kayıt kullanılıyor ve bu
+kullanıcıya yazıyla söyleniyor — sessizce başka bir günün fiyatını
+göstermek yanıltıcı olurdu.
+
 Kullanıcı kayıt olurken **il ve ilçesini** seçiyor; bilgi hem cihazda
 (SharedPreferences) hem profilde (`userProfiles/{uid}`) tutuluyor. Profil
 cihazlar arası tek doğru kaynak, cihazdaki kopya çevrimdışı çalışmak için.

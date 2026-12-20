@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import { Baslik, GeriLink, Rozet, Satir, sayi, tarih } from '@/components/ui';
 import { requireSession } from '@/lib/auth';
 import { ciftlikGetir } from '@/lib/data';
+import { FARM_DELETE_REASON_LABEL, SILME_BEKLEME_GUNU } from '@/lib/sanctions';
 import { FARM_COLLECTION_LABEL, FARM_COLLECTIONS, FARM_ROLE_LABEL } from '@/lib/types';
+import Islemler from './Islemler';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +27,21 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-8">
         <GeriLink href="/ciftlikler">Çiftlikler</GeriLink>
+
+        {c.deletedAt && (
+          <div className="kart border-l-4 border-l-red-500 p-5">
+            <p className="text-sm font-semibold text-red-300">
+              Bu çiftlik silme kuyruğunda
+            </p>
+            <p className="mt-1 text-sm text-slate-300">
+              {FARM_DELETE_REASON_LABEL[c.deleteReason ?? ''] ?? 'Silinmek üzere işaretlendi'} —{' '}
+              {tarih(c.deletedAt, true)}.{' '}
+              {c.geriAlinabilir
+                ? `Saklama süresi ${SILME_BEKLEME_GUNU} gün; bu süre dolunca verisi kendiliğinden silinir.`
+                : 'Saklama süresi doldu; temizlik çalıştığında verisi silinecek.'}
+            </p>
+          </div>
+        )}
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {anaOlanlar.map((k) => (
@@ -121,6 +138,21 @@ export default async function CiftlikDetay({ params }: { params: Promise<{ id: s
               </table>
             </div>
           )}
+        </section>
+
+        <section className="kart p-6">
+          <h2 className="text-sm font-semibold text-slate-200">Yönetim</h2>
+          <p className="mb-4 mt-1 text-xs text-slate-400">
+            Silme işlemi gerekçe ister ve işlem günlüğüne yazılır.
+          </p>
+          <Islemler
+            farmId={c.id}
+            ad={c.name}
+            uyeSayisi={c.memberCount}
+            kayitSayisi={Object.values(c.sayilar).reduce((a, b) => a + b, 0)}
+            silinmekUzere={c.deletedAt !== null}
+            geriAlinabilir={c.geriAlinabilir}
+          />
         </section>
       </div>
     </>

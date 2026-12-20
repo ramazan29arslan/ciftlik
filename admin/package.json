@@ -10,7 +10,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "yakit:kontrol": "NODE_OPTIONS=--conditions=react-server npx --yes tsx scripts/yakit-arsiv-kontrol.mts",
+    "yakit:doldur": "NODE_OPTIONS=--conditions=react-server npx --yes tsx scripts/yakit-gecmis-doldur.mts"
   },
   "dependencies": {
     "firebase": "^13.5.1",

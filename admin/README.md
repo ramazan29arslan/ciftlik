@@ -158,6 +158,43 @@ Cron yalnızca Production dağıtımında çalışır; Preview dağıtımlarınd
 Ofisi'nin açık fiyat sayfasından 81 ilin benzin, motorin ve LPG fiyatını
 alıp `yakitFiyatlari/guncel` belgesine yazar. Uygulama oradan okur.
 
+Aynı çalışma günün fiyatını geçmişe de ekler:
+`yakitFiyatlari/gecmis/iller/{IL}` → `{ gunler: { 'YYYY-MM-DD': {b,m,l} } }`.
+İl başına tek belge, gün başına değil — uygulamanın iki sorusu da tek il
+için ("düne göre ne değişti", "seçtiğim tarihten bugüne ne oldu"), bu yüzden
+aralık ne kadar geniş olursa olsun tek okuma yetiyor. Gün başına belgede bir
+yıllık aralık 365 okuma ederdi. On yıllık günlük kayıt ~150 KB, 1 MiB belge
+sınırının çok altında.
+
+#### Geriye dönük doldurma
+
+PO'nun `/arsiv-fiyatlari` sayfası il + ilçe + tarih aralığı için **günlük**
+geçmiş veriyor (`POST /Fuel/Search`, parametreler `template=3`, `cityId`,
+`districtId`, `startDate`, `endDate`; tek istekte en fazla bir yıl). Veri
+2010'a kadar gidiyor.
+
+```
+npm run yakit:doldur -- --yil 10          # 81 il, 10 yıl
+npm run yakit:doldur -- --il KONYA --deneme
+npm run yakit:kontrol                      # ayrıştırıcı kontrolleri
+```
+
+İki tuzak var, ikisi de sessizce yanlış veri kaydettirir:
+
+1. **Sütun düzeni ana sayfadan farklı.** Arşivde fazladan bir "V/Pro Diesel"
+   sütunu var, dolayısıyla motorin 2. değil 3. sırada.
+2. **Motorin sütunu yıla göre değişiyor.** Bugün satılan "V/Max Diesel"
+   2021'den önce boş; o dönemin motorini "V/Pro Diesel" sütununda. Ayrıştırıcı
+   dolu olanı alıyor. Yalnızca yeni sütunu okumak 10 yıllık motorin geçmişini
+   boş kaydediyordu.
+
+Arşiv ilçe istiyor, ana sayfa il başına tek fiyat veriyor. İlin merkez
+ilçesini seçiyoruz (kimlik düzeni `0` + cityId + `00`); Ankara'nın arşiv
+kaydı ana sayfadaki güncel fiyatla birebir tutuyor.
+
+Kapsam: **benzin ve motorin 10 yıl tam**, LPG ancak 2023 Haziran'dan
+itibaren — PO daha eskisini arşivlemiyor.
+
 Neden API değil de sayfa: Türkiye için il bazlı fiyat veren belgelenmiş
 servislerin (CollectAPI vb.) kalıcı ücretsiz katmanı yok. PO'nun
 sayfasında 81 ilin tamamı tek tabloda ve sunucuda üretiliyor, yani günde

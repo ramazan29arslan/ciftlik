@@ -8,12 +8,17 @@ import { adminAuth, adminDb, kova } from './firebase-admin';
 import { mailSablonu, metinHtml, topluMailGonder, type Alici } from './mail';
 import {
   DELETED_COLLECTION,
+  FARM_DELETE_REASON,
   SANCTIONS_COLLECTION,
   SILME_BEKLEME_GUNU,
   girisiKapali,
   type SanctionStatus,
 } from './sanctions';
-import { kullaniciyiTemizle } from './temizlik';
+import {
+  ciftligiKaliciSil as ciftlikVerisiniYokEt,
+  kullaniciyiTemizle,
+  suresiDoldu,
+} from './temizlik';
 
 export interface Sonuc {
   tamam: boolean;
@@ -303,6 +308,174 @@ export async function kullaniciyiKaliciSil(uid: string, gerekce: string): Promis
         ? `Hesap kalıcı olarak silindi. ${silinenCiftlikler.length} çiftlik de verisiyle birlikte silindi.`
         : 'Hesap ve tüm verisi kalıcı olarak silindi.',
   };
+}
+
+/* ── Ciftlik silme ──────────────────────────────────────── */
+
+/** Silinen ciftligi yoluna koyan ortak adimlar. */
+async function ciftlikOku(farmId: string) {
+  const ref = adminDb.collection('farms').doc(farmId);
+  const doc = await ref.get();
+  return { ref, doc, veri: doc.data() };
+}
+
+function ciftlikYolunuTazele(farmId: string) {
+  revalidatePath(`/ciftlikler/${farmId}`);
+  revalidatePath('/ciftlikler');
+  revalidatePath('/silinenler');
+}
+
+/**
+ * Yumusak silme: ciftlik kuyruga girer, verisi SILME_BEKLEME_GUNU gun durur.
+ *
+ * Uygulamadaki sahip silmesiyle ayni alanlari yaziyor (`deletedAt`,
+ * `deletedBy`, `deleteReason`), yalnizca sebep kodu farkli. Boylece silme
+ * kuyrugu sayfasi, zamanlanmis temizlik ve uygulamanin kendi filtreleri
+ * hicbir degisiklik olmadan bu kaydi da taniyor.
+ *
+ * Uyelerin profilinden bagi hemen kopariyoruz: silinmis bir ciftlik
+ * kimsenin ekraninda durmamali. Geri alinirsa uyelikler `members` alt
+ * koleksiyonunda duruyor, oradan yeniden baglaniyor.
+ */
+export async function ciftlikSil(farmId: string, gerekce: string): Promise<Sonuc> {
+  const oturum = await requireSuper();
+  const g = gerekceKontrol(gerekce);
+  if (g) return hata(g);
+
+  const { ref, doc, veri } = await ciftlikOku(farmId);
+  if (!doc.exists) return hata('Çiftlik bulunamadı.');
+  if (veri?.deletedAt) return hata('Bu çiftlik zaten silme kuyruğunda.');
+
+  const uyeler = await ref.collection('members').get();
+
+  const toplu = adminDb.batch();
+  toplu.set(
+    ref,
+    {
+      deletedAt: FieldValue.serverTimestamp(),
+      deletedBy: oturum.uid,
+      deleteReason: FARM_DELETE_REASON.yonetici,
+    },
+    { merge: true },
+  );
+  for (const uye of uyeler.docs) {
+    toplu.set(
+      adminDb.collection('userProfiles').doc(uye.id),
+      {
+        farmIds: FieldValue.arrayRemove(farmId),
+        activeFarmId: FieldValue.delete(),
+      },
+      { merge: true },
+    );
+  }
+  await toplu.commit();
+
+  // Davet kodlari kapansin: silinmis ciftlige katilim olmamali.
+  const davetler = await adminDb.collection('farmInvites').where('farmId', '==', farmId).get();
+  if (!davetler.empty) {
+    const davetToplu = adminDb.batch();
+    davetler.docs.forEach((d) => davetToplu.update(d.ref, { status: 'expired' }));
+    await davetToplu.commit();
+  }
+
+  await recordAudit(oturum, {
+    action: 'farm.delete',
+    targetType: 'farm',
+    targetId: farmId,
+    reason: gerekce.trim(),
+    details: {
+      ad: veri?.name ?? null,
+      sahip: veri?.ownerId ?? null,
+      uyeSayisi: uyeler.size,
+      kapatilanDavet: davetler.size,
+    },
+  });
+
+  ciftlikYolunuTazele(farmId);
+  return {
+    tamam: true,
+    mesaj: `Çiftlik kuyruğa alındı. ${SILME_BEKLEME_GUNU} gün içinde geri alınabilir.`,
+  };
+}
+
+/** Kuyruktaki ciftligi geri alir. Saklama suresi dolduysa reddeder. */
+export async function ciftlikGeriAl(farmId: string, gerekce: string): Promise<Sonuc> {
+  const oturum = await requireSuper();
+  const g = gerekceKontrol(gerekce);
+  if (g) return hata(g);
+
+  const { ref, doc, veri } = await ciftlikOku(farmId);
+  if (!doc.exists) return hata('Çiftlik bulunamadı.');
+  if (!veri?.deletedAt) return hata('Bu çiftlik silme kuyruğunda değil.');
+  if (suresiDoldu(veri.deletedAt)) {
+    return hata('Saklama süresi doldu; bu çiftlik geri alınamaz.');
+  }
+
+  const uyeler = await ref.collection('members').get();
+
+  const toplu = adminDb.batch();
+  toplu.set(
+    ref,
+    {
+      deletedAt: FieldValue.delete(),
+      deletedBy: FieldValue.delete(),
+      deleteReason: FieldValue.delete(),
+    },
+    { merge: true },
+  );
+  // activeFarmId bilerek geri yazilmiyor: kullanici bu arada baska bir
+  // ciftlige gecmis olabilir, onu habersiz geri cevirmek yanlis olur.
+  for (const uye of uyeler.docs) {
+    toplu.set(
+      adminDb.collection('userProfiles').doc(uye.id),
+      { farmIds: FieldValue.arrayUnion(farmId) },
+      { merge: true },
+    );
+  }
+  await toplu.commit();
+
+  await recordAudit(oturum, {
+    action: 'farm.restore',
+    targetType: 'farm',
+    targetId: farmId,
+    reason: gerekce.trim(),
+    details: { ad: veri?.name ?? null, uyeSayisi: uyeler.size },
+  });
+
+  ciftlikYolunuTazele(farmId);
+  return { tamam: true, mesaj: 'Çiftlik geri alındı. Üyeler yeniden erişebilir.' };
+}
+
+/**
+ * Gercek silme. Geri donusu yok.
+ *
+ * Kullanici silmede oldugu gibi yalnizca kuyruktan yapiliyor: tek tiklamayla
+ * yok edilebilen bir ciftlik, yanlis satira basmanin bedelini butun hayvan,
+ * tarla ve stok gecmisine odetir.
+ */
+export async function ciftlikKaliciSil(farmId: string, gerekce: string): Promise<Sonuc> {
+  const oturum = await requireSuper();
+  const g = gerekceKontrol(gerekce);
+  if (g) return hata(g);
+
+  const { doc, veri } = await ciftlikOku(farmId);
+  if (!doc.exists) return hata('Çiftlik bulunamadı.');
+  if (!veri?.deletedAt) {
+    return hata('Önce çiftliği silme kuyruğuna alın; kalıcı silme o kuyruktan yapılır.');
+  }
+
+  await ciftlikVerisiniYokEt(farmId);
+
+  await recordAudit(oturum, {
+    action: 'farm.delete',
+    targetType: 'farm',
+    targetId: farmId,
+    reason: gerekce.trim(),
+    details: { kalici: true, ad: veri?.name ?? null, sahip: veri?.ownerId ?? null },
+  });
+
+  ciftlikYolunuTazele(farmId);
+  return { tamam: true, mesaj: 'Çiftlik ve tüm verisi kalıcı olarak silindi.' };
 }
 
 /* ── Ilan denetimi ──────────────────────────────────────── */

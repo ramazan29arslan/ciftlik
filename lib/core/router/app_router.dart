@@ -10,6 +10,7 @@ import '../../features/auth/presentation/pages/email_otp_page.dart';
 import '../../features/auth/presentation/pages/settings_page.dart';
 import '../../features/auth/presentation/pages/profile_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/dashboard/presentation/pages/yakit_fiyatlari_page.dart';
 import '../../features/animals/presentation/pages/animals_list_page.dart';
 import '../../features/animals/presentation/pages/animal_detail_page.dart';
 import '../../features/animals/presentation/pages/animal_form_page.dart';
@@ -285,6 +286,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.documents,
             builder: (context, state) => const DocumentsPage(),
           ),
+          GoRoute(
+            path: AppRoutes.fuelPrices,
+            builder: (context, state) => const YakitFiyatlariPage(),
+          ),
         ],
       ),
     ],
@@ -325,4 +330,5 @@ class AppRoutes {
   static const String market = '/market';
   static const String marketAdd = '/market/add';
   static const String myListings = '/market/mine';
+  static const String fuelPrices = '/fuel-prices';
 }

@@ -11,6 +11,7 @@ const SECENEKLER = [
   ['hepsi', 'Hepsi'],
   ['yeni', 'Son 7 gün'],
   ['sahipsiz', 'Sahipsiz'],
+  ['silinecek', 'Silinecek'],
 ] as const;
 
 type Suzgec = (typeof SECENEKLER)[number][0];
@@ -31,6 +32,7 @@ export default function CiftlikTablosu({ ciftlikler }: { ciftlikler: FarmRow[] }
     const q = sorgu.trim().toLocaleLowerCase('tr');
     return ciftlikler.filter((c) => {
       if (suzgec === 'sahipsiz' && !c.sahipsiz) return false;
+      if (suzgec === 'silinecek' && !c.deletedAt) return false;
       if (suzgec === 'yeni' && !(c.createdAt && new Date(c.createdAt).getTime() >= yediGunOnce))
         return false;
       if (!q) return true;
@@ -100,6 +102,11 @@ export default function CiftlikTablosu({ ciftlikler }: { ciftlikler: FarmRow[] }
                       {c.sahipsiz && (
                         <span className="ml-2 align-middle">
                           <Rozet renk="sari">Sahipsiz</Rozet>
+                        </span>
+                      )}
+                      {c.deletedAt && (
+                        <span className="ml-2 align-middle">
+                          <Rozet renk="kirmizi">Silinecek</Rozet>
                         </span>
                       )}
                     </td>

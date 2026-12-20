@@ -71,6 +71,8 @@ export interface FarmRow {
   memberCount: number;
   /** Sahibinin Firebase Auth hesabi artik yok — artik veri. */
   sahipsiz: boolean;
+  /** Silme kuyrugundaysa dolu. Listede silinecekler isaretli gorunsun. */
+  deletedAt: string | null;
 }
 
 /** farms/{id} altindaki sayilabilir koleksiyonlar. */

@@ -7,7 +7,7 @@ import {
   silinenleriGetir,
   suresiDolmusAskilar,
 } from '@/lib/data';
-import { SILME_BEKLEME_GUNU } from '@/lib/sanctions';
+import { FARM_DELETE_REASON_LABEL, SILME_BEKLEME_GUNU } from '@/lib/sanctions';
 import Satirlar from './Satirlar';
 
 export const dynamic = 'force-dynamic';
@@ -134,9 +134,8 @@ export default async function SilinenlerSayfasi() {
                           </Link>
                         </td>
                         <td className="text-slate-300">
-                          {c.deleteReason === 'ownerAccount'
-                            ? 'Sahibi hesabını sildi'
-                            : 'Sahibi çiftliği sildi'}
+                          {FARM_DELETE_REASON_LABEL[c.deleteReason ?? ''] ??
+                            'Silinmek üzere işaretlendi'}
                         </td>
                         <td className="whitespace-nowrap text-slate-400">
                           {tarih(c.deletedAt, true)}

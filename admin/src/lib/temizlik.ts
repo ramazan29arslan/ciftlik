@@ -26,8 +26,38 @@ export function suresiDoldu(deletedAt: unknown, simdi = new Date()): boolean {
   return b !== null && simdi > b;
 }
 
-/** Ciftligi alt koleksiyonlari ve fotograflariyla birlikte siler. */
+/**
+ * Ciftligi alt koleksiyonlari ve fotograflariyla birlikte siler.
+ *
+ * Uyelerin profilindeki bagi once kopariyoruz. Yoksa `farmIds` icinde
+ * olmayan bir ciftligin kimligi kaliyor, daha kotusu `activeFarmId` o
+ * ciftligi gosteriyor: uygulama acilista var olmayan bir ciftligi okumaya
+ * calisiyor, listeler bos geliyor ve kullanicinin disari cikis yolu yok.
+ * Uye listesi `recursiveDelete` ile gidecegi icin once okunmali.
+ */
 export async function ciftligiKaliciSil(farmId: string): Promise<void> {
+  const uyeler = await adminDb
+    .collection('farms')
+    .doc(farmId)
+    .collection('members')
+    .get()
+    .catch(() => null);
+
+  for (const uye of uyeler?.docs ?? []) {
+    const ref = adminDb.collection('userProfiles').doc(uye.id);
+    const profil = await ref.get().catch(() => null);
+    if (!profil?.exists) continue;
+
+    const guncelleme: Record<string, unknown> = {
+      farmIds: FieldValue.arrayRemove(farmId),
+    };
+    // Baska bir ciftlige gecmis olabilir: yalnizca hala bunu gosteriyorsa sil.
+    if (profil.data()?.activeFarmId === farmId) {
+      guncelleme.activeFarmId = FieldValue.delete();
+    }
+    await ref.set(guncelleme, { merge: true }).catch(() => {});
+  }
+
   await adminDb.recursiveDelete(adminDb.collection('farms').doc(farmId));
   await kova()
     .deleteFiles({ prefix: `farms/${farmId}/` })

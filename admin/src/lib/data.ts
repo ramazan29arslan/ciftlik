@@ -9,6 +9,7 @@ import {
   type SanctionStatus,
   type SilmeKaydi,
 } from './sanctions';
+import { suresiDoldu } from './temizlik';
 import {
   FARM_COLLECTIONS,
   type AdminRole,
@@ -228,6 +229,7 @@ export async function ciftlikleriGetir(): Promise<FarmRow[]> {
         createdAt: iso(d.createdAt),
         memberCount: uyeSayisi.data().count,
         sahipsiz: !yasayanUid.has(d.ownerId as string),
+        deletedAt: iso(d.deletedAt),
       };
     }),
   );
@@ -242,6 +244,11 @@ export interface FarmDetail extends FarmRow {
     joinedAt: string | null;
   }[];
   sayilar: Record<FarmCollection, number>;
+  /** Silme kuyrugundaysa dolu. Detay sayfasi silme/geri alma secimini buna gore yapiyor. */
+  deletedAt: string | null;
+  deleteReason: string | null;
+  /** Saklama suresi bittiyse geri alinamaz; dugme de gosterilmiyor. */
+  geriAlinabilir: boolean;
 }
 
 export async function ciftlikGetir(farmId: string): Promise<FarmDetail | null> {
@@ -272,6 +279,9 @@ export async function ciftlikGetir(farmId: string): Promise<FarmDetail | null> {
     createdAt: iso(d.createdAt),
     memberCount: uyeSnap.size,
     sahipsiz: !sahipYasiyor,
+    deletedAt: iso(d.deletedAt),
+    deleteReason: (d.deleteReason as string | undefined) ?? null,
+    geriAlinabilir: d.deletedAt != null && !suresiDoldu(d.deletedAt),
     uyeler: uyeSnap.docs.map((m) => {
       const md = m.data();
       return {

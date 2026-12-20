@@ -27,6 +27,37 @@ const KAYNAK_ADI = 'Petrol Ofisi';
 export const BELGE_YOLU = { koleksiyon: 'yakitFiyatlari', belge: 'guncel' };
 
 /**
+ * Gecmis: yakitFiyatlari/gecmis/iller/{IL} -> { gunler: { 'YYYY-MM-DD': {b,m,l} } }
+ *
+ * Neden il basina tek belge de gun basina degil: uygulamanin iki sorusu var
+ * ve ikisi de tek il icin — "dune gore ne degisti" ve "sectigim tarihten bugune
+ * ne kadar artti". Gun basina belgede bir yillik aralik 365 okuma ederdi;
+ * boyle tek okuma. 10 yillik gunluk kayit ~150 KB, belge sinirinin cok altinda.
+ */
+export const GECMIS_YOLU = { koleksiyon: 'yakitFiyatlari', belge: 'gecmis', altKoleksiyon: 'iller' };
+
+/** Kisa anahtarlar: 3650 gunluk kayitta alan adlari da yer kapliyor. */
+interface GunlukFiyat {
+  b: number | null;
+  m: number | null;
+  l: number | null;
+}
+
+/**
+ * Turkiye saatine gore tarih. Cron 05:00 UTC'de calisiyor, yani TSI 08:00 —
+ * UTC tarihi de ayni cikardi, ama elle calistirildiginda gece yarisi
+ * civarinda kayit bir onceki gune yazilmasin.
+ */
+export function bugununTarihi(simdi = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Istanbul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(simdi);
+}
+
+/**
  * Bu sayidan az il ayristirilirsa sayfa degismis demektir.
  * 81 il + Istanbul'un iki yakasi = 82; biraz pay birakiyoruz.
  */
@@ -46,6 +77,8 @@ export interface YakitSonucu {
   ilSayisi: number;
   yazildi: boolean;
   sebep?: string;
+  /** Gecmise hangi gune yazildi (YYYY-MM-DD). Yazilmadiysa yok. */
+  gun?: string;
 }
 
 /**
@@ -77,6 +110,20 @@ export function ilAnahtari(ad: string): string {
 const TAKMA_ADLAR: Record<string, string> = {
   AFYON: 'AFYONKARAHISAR',
 };
+
+/**
+ * Ilin Firestore anahtari — takma ad eslemesi dahil.
+ *
+ * `ilAnahtari` yalnizca harfleri duzluyor; PO bazi illeri kisa adiyla
+ * yaziyor (AFYON) ve uygulama uzun adi ariyor (AFYONKARAHISAR). Gunluk
+ * guncelleme ile geriye donuk doldurma ayri ayri anahtar uretirse ayni
+ * il iki belgeye bolunur — bir kez boyle oldu. Iki taraf da burayi
+ * kullanmali.
+ */
+export function ilBelgeAnahtari(ad: string): string {
+  const temel = ilAnahtari(ad);
+  return TAKMA_ADLAR[temel] ?? temel;
+}
 
 /** PO tablosundaki sutun sirasi. */
 const SUTUN = { benzin: 1, motorin: 2, lpg: 6 } as const;
@@ -158,5 +205,32 @@ export async function yakitFiyatlariniGuncelle(): Promise<YakitSonucu> {
       guncellendi: FieldValue.serverTimestamp(),
     });
 
-  return { ilSayisi, yazildi: true };
+  const gun = await gecmiseYaz(iller);
+
+  return { ilSayisi, yazildi: true, gun };
+}
+
+/**
+ * Gunun fiyatlarini her ilin gecmisine ekler.
+ *
+ * Ayni gun ikinci kez calisirsa ayni anahtari tazeliyor, kayit cogalmiyor.
+ * Gecmis yazimi basarisiz olursa guncel fiyat yine de yazilmis oluyor:
+ * uygulamanin bugunku isi gecmise bagli degil.
+ */
+async function gecmiseYaz(iller: Record<string, IlFiyati>): Promise<string> {
+  const gun = bugununTarihi();
+  const kok = adminDb
+    .collection(GECMIS_YOLU.koleksiyon)
+    .doc(GECMIS_YOLU.belge)
+    .collection(GECMIS_YOLU.altKoleksiyon);
+
+  // 81 yazma; Firestore toplu yazmada 500 islem siniri var, rahat siginiyor.
+  const toplu = adminDb.batch();
+  for (const [il, fiyat] of Object.entries(iller)) {
+    const gunluk: GunlukFiyat = { b: fiyat.benzin, m: fiyat.motorin, l: fiyat.lpg };
+    toplu.set(kok.doc(il), { gunler: { [gun]: gunluk } }, { merge: true });
+  }
+  await toplu.commit();
+
+  return gun;
 }

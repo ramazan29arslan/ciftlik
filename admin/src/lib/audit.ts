@@ -27,6 +27,7 @@ export type AuditAction =
   | 'listing.restore'
   | 'listing.delete'
   | 'farm.delete'
+  | 'farm.restore'
   | 'mail.send'
   | 'announcement.publish'
   | 'feedback.reply'
