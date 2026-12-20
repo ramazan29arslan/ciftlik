@@ -87,21 +87,33 @@ yalnız ortam değişkeni olarak durmalı, asla depoda değil.
    tek satır, `\n` kaçışlarıyla ve tırnaksız olmalı.
 5. Deploy. İlk açılışta `/giris` gelir.
 
+### jose neden 5'e sabitlenmiş
+
+`package.json` içindeki `overrides.jose` değerini kaldırmayın.
+
+`firebase-admin` 14 → `jwks-rsa` 4 → `jose` 6 zinciri var ve `jose` 6
+yalnızca ESM. `jwks-rsa` onu `require()` ile çağırıyor. Modern Node bunu
+hoş görüyor, Vercel'in çalıştırıcısı görmüyor:
+
+    Error: require() of ES Module .../jose/dist/webapi/index.js
+    from .../jwks-rsa/src/utils.js not supported.
+    code: 'ERR_REQUIRE_ESM'
+
+Sunucu işlevi daha ilk modülü yüklerken düşüyor; panelin her dinamik
+sayfası 500 veriyor, yalnızca statik `/giris` ayakta kalıyor çünkü o
+CDN'den geliyor. Hata yanıtta görünmüyor, yalnızca Runtime Logs'ta.
+
+`jose` 5 hem CommonJS hem ESM sunuyor. `jwks-rsa` jose'dan yalnızca
+`importJWK` ve `exportSPKI` kullanıyor; ikisi de 4, 5 ve 6'da aynı.
+
+`jwks-rsa` bir gün `require` yerine dinamik `import()` kullanırsa
+geçersiz kılma kaldırılabilir.
+
 ### Node sürümü neden sabit
 
-`package.json` içindeki `engines.node` değeri `22.x`. Bunu kaldırmayın.
-
-Vercel yeni projelerde en son LTS'i (şu an 26.x) seçiyor. Node 26
-çalıştırıcısı bir CommonJS modülünün ESM modülü `require()` etmesine izin
-vermiyor. `firebase-admin` → `jwks-rsa` → `jose` zincirinde tam olarak bu
-oluyor: `jose` 6 yalnızca ESM, `jwks-rsa` 4 onu `require()` ile çağırıyor.
-
-Sonuç `ERR_REQUIRE_ESM` ve sunucu işlevi daha ilk modül yüklenirken
-düşüyor. Panelin her dinamik sayfası 500 veriyor; yalnızca statik
-`/giris` ayakta kalıyor, çünkü o CDN'den geliyor. Hata mesajı yanıtta
-görünmüyor, yalnızca Runtime Logs'ta.
-
-Bu zincir CommonJS'e dönene kadar 24.x ve 26.x kullanılamaz.
+`engines.node` değeri `22.x` — geliştirme ve testin yapıldığı sürüm.
+Vercel yeni projelerde en son LTS'i seçiyor; sabitlemezsek canlı, hiç
+denenmemiş bir Node sürümünde çalışır.
 
 ### Gece temizliği
 
