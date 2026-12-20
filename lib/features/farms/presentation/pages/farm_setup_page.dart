@@ -39,15 +39,20 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
   Future<void> _createFarm() async {
     final name = _createCtrl.text.trim();
     if (name.isEmpty) return;
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final user = ref.read(currentUserProvider)!;
-      await ref.read(farmServiceProvider).createFarm(
-        name: name,
-        ownerId: user.uid,
-        ownerEmail: user.email ?? '',
-        ownerName: user.displayName ?? user.email ?? 'Kullanıcı',
-      );
+      await ref
+          .read(farmServiceProvider)
+          .createFarm(
+            name: name,
+            ownerId: user.uid,
+            ownerEmail: user.email ?? '',
+            ownerName: user.displayName ?? user.email ?? 'Kullanıcı',
+          );
       // Profil stream'ini yenile — çiftlik hemen görünsün
       ref.invalidate(userProfileStreamProvider);
       if (mounted) context.go(AppRoutes.dashboard);
@@ -61,15 +66,20 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
   Future<void> _joinFarm() async {
     final code = _joinCtrl.text.trim().toUpperCase();
     if (code.isEmpty) return;
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final user = ref.read(currentUserProvider)!;
-      await ref.read(farmServiceProvider).joinWithCode(
-        code: code,
-        userId: user.uid,
-        userEmail: user.email ?? '',
-        displayName: user.displayName ?? user.email ?? 'Kullanıcı',
-      );
+      await ref
+          .read(farmServiceProvider)
+          .joinWithCode(
+            code: code,
+            userId: user.uid,
+            userEmail: user.email ?? '',
+            displayName: user.displayName ?? user.email ?? 'Kullanıcı',
+          );
       ref.invalidate(userProfileStreamProvider);
       if (mounted) context.go(AppRoutes.dashboard);
     } on MultiFarmRequestedException catch (e) {
@@ -118,18 +128,26 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
                   color: AppColors.primarySurface,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.agriculture_rounded,
-                    color: AppColors.primary, size: 34),
+                child: const Icon(
+                  Icons.agriculture_rounded,
+                  color: AppColors.primary,
+                  size: 34,
+                ),
               ),
               const SizedBox(height: 20),
-              const Text('Çiftliğinize Katılın',
-                  style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary)),
+              const Text(
+                'Çiftliğinize Katılın',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
               const SizedBox(height: 6),
-              const Text('Yeni bir çiftlik oluşturun veya davet koduyla mevcut çiftliğe katılın.',
-                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+              const Text(
+                'Yeni bir çiftlik oluşturun veya davet koduyla mevcut çiftliğe katılın.',
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              ),
               const SizedBox(height: 28),
               Container(
                 decoration: BoxDecoration(
@@ -147,8 +165,9 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          blurRadius: 4)
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        blurRadius: 4,
+                      ),
                     ],
                   ),
                   tabs: const [
@@ -179,13 +198,19 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
                         ),
                         const SizedBox(height: 20),
                         SizedBox(
-                          width: double.infinity, height: 52,
+                          width: double.infinity,
+                          height: 52,
                           child: ElevatedButton.icon(
                             onPressed: _loading ? null : _createFarm,
                             icon: _loading
                                 ? const SizedBox(
-                                    width: 18, height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
                                 : const Icon(Icons.add_rounded),
                             label: const Text('Çiftlik Oluştur'),
                           ),
@@ -209,13 +234,19 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
                         ),
                         const SizedBox(height: 20),
                         SizedBox(
-                          width: double.infinity, height: 52,
+                          width: double.infinity,
+                          height: 52,
                           child: ElevatedButton.icon(
                             onPressed: _loading ? null : _joinFarm,
                             icon: _loading
                                 ? const SizedBox(
-                                    width: 18, height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
                                 : const Icon(Icons.login_rounded),
                             label: const Text('Çiftliğe Katıl'),
                           ),
@@ -232,12 +263,25 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
                     color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Row(children: [
-                    const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(_error!,
-                        style: const TextStyle(fontSize: 13, color: AppColors.error))),
-                  ]),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               const SizedBox(height: 12),
               // Çıkış
@@ -246,8 +290,10 @@ class _FarmSetupPageState extends ConsumerState<FarmSetupPage>
                   onPressed: () async {
                     await ref.read(authRepositoryProvider).signOut();
                   },
-                  child: const Text('Çıkış Yap',
-                      style: TextStyle(color: AppColors.textTertiary)),
+                  child: const Text(
+                    'Çıkış Yap',
+                    style: TextStyle(color: AppColors.textTertiary),
+                  ),
                 ),
               ),
             ],

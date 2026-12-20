@@ -102,33 +102,33 @@ class _Icerik extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           sliver: SliverList.list(
             children: [
-        _TarihSecici(
-          il: il,
-          baslangic: baslangic,
-          enEski: ilk,
-          enYeni: son.gun,
-          secilenKayit: secilen,
-          onTarih: onTarih,
-        ),
-        const SizedBox(height: 16),
+              _TarihSecici(
+                il: il,
+                baslangic: baslangic,
+                enEski: ilk,
+                enYeni: son.gun,
+                secilenKayit: secilen,
+                onTarih: onTarih,
+              ),
+              const SizedBox(height: 16),
 
-        Text(
-          'Değişim',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        for (final tur in YakitTuru.values)
-          _DegisimKarti(
-            tur: tur,
-            eski: secilen?.tur(tur),
-            yeni: son.tur(tur),
-            eskiGun: secilen?.gun,
-            yeniGun: son.gun,
-          ),
+              Text(
+                'Değişim',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              for (final tur in YakitTuru.values)
+                _DegisimKarti(
+                  tur: tur,
+                  eski: secilen?.tur(tur),
+                  yeni: son.tur(tur),
+                  eskiGun: secilen?.gun,
+                  yeniGun: son.gun,
+                ),
 
-        const SizedBox(height: 24),
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -195,10 +195,7 @@ class _TarihSecici extends StatelessWidget {
               children: [
                 Icon(Icons.place_rounded, size: 16, color: AppColors.primary),
                 const SizedBox(width: 4),
-                Text(
-                  il,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+                Text(il, style: const TextStyle(fontWeight: FontWeight.w700)),
               ],
             ),
             const SizedBox(height: 12),
@@ -273,10 +270,7 @@ class _DegisimKarti extends StatelessWidget {
                     eski == null
                         ? 'Karşılaştırma için kayıt yok'
                         : '${_para(eski!)} → ${_para(yeni)}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade700,
-                    ),
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                   ),
                 ],
               ),
@@ -343,9 +337,9 @@ class _TabloBasligi extends StatelessWidget {
           children: [
             Text(
               'Günlük kayıtlar',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const Spacer(),
             Text(
@@ -454,10 +448,7 @@ class _Bilgi extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               baslik,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
@@ -475,8 +466,18 @@ class _Bilgi extends StatelessWidget {
 // ── Biçimlendirme ─────────────────────────────────────────
 
 const _aylar = [
-  'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
-  'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara',
+  'Oca',
+  'Şub',
+  'Mar',
+  'Nis',
+  'May',
+  'Haz',
+  'Tem',
+  'Ağu',
+  'Eyl',
+  'Eki',
+  'Kas',
+  'Ara',
 ];
 
 String _tarih(DateTime t) => '${t.day} ${_aylar[t.month - 1]} ${t.year}';

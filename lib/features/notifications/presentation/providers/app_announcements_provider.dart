@@ -9,11 +9,19 @@ final appAnnouncementsProvider = StreamProvider<List<AppAnnouncement>>((ref) {
       .orderBy('createdAt', descending: true)
       .limit(50)
       .snapshots()
-      .handleError((_) {/* permission-denied veya diğer Firestore hatalarını yoksay */})
-      .map((snap) => snap.docs
-          .map((d) => AppAnnouncement.fromFirestore(
-              Map<String, dynamic>.from(d.data()), d.id))
-          .toList());
+      .handleError((_) {
+        /* permission-denied veya diğer Firestore hatalarını yoksay */
+      })
+      .map(
+        (snap) => snap.docs
+            .map(
+              (d) => AppAnnouncement.fromFirestore(
+                Map<String, dynamic>.from(d.data()),
+                d.id,
+              ),
+            )
+            .toList(),
+      );
 });
 
 final announcementsLastSeenProvider = StateProvider<DateTime?>((ref) => null);
@@ -22,17 +30,16 @@ final unreadAnnouncementsCountProvider = Provider<int>((ref) {
   final announcements = ref.watch(appAnnouncementsProvider).value ?? [];
   final lastSeen = ref.watch(announcementsLastSeenProvider);
   if (lastSeen == null) return announcements.length;
-  return announcements
-      .where((a) => a.createdAt.isAfter(lastSeen))
-      .length;
+  return announcements.where((a) => a.createdAt.isAfter(lastSeen)).length;
 });
 
 Future<void> loadAnnouncementsLastSeen(WidgetRef ref) async {
   final prefs = await SharedPreferences.getInstance();
   final stored = prefs.getString('announcements_last_seen');
   if (stored != null) {
-    ref.read(announcementsLastSeenProvider.notifier).state =
-        DateTime.tryParse(stored);
+    ref.read(announcementsLastSeenProvider.notifier).state = DateTime.tryParse(
+      stored,
+    );
   }
 }
 

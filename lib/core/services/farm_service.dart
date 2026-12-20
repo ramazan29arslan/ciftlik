@@ -37,16 +37,12 @@ class FarmService {
       'addedBy': ownerId,
     });
 
-    batch.set(
-      _db.collection('userProfiles').doc(ownerId),
-      {
-        'activeFarmId': farmId,
-        'farmIds': FieldValue.arrayUnion([farmId]),
-        'displayName': ownerName,
-        'email': ownerEmail,
-      },
-      SetOptions(merge: true),
-    );
+    batch.set(_db.collection('userProfiles').doc(ownerId), {
+      'activeFarmId': farmId,
+      'farmIds': FieldValue.arrayUnion([farmId]),
+      'displayName': ownerName,
+      'email': ownerEmail,
+    }, SetOptions(merge: true));
 
     await batch.commit();
     return farmId;
@@ -83,7 +79,10 @@ class FarmService {
     required String userEmail,
     required String displayName,
   }) async {
-    final inviteDoc = await _db.collection('farmInvites').doc(code.trim().toUpperCase()).get();
+    final inviteDoc = await _db
+        .collection('farmInvites')
+        .doc(code.trim().toUpperCase())
+        .get();
     if (!inviteDoc.exists) throw Exception('Geçersiz davet kodu');
 
     final invite = FarmInvite.fromFirestore(inviteDoc.data()!, inviteDoc.id);
@@ -167,7 +166,10 @@ class FarmService {
 
   // ── Süper admin: isteği onayla ─────────────────────────
   Future<void> approveMultiFarmRequest(String requestId) async {
-    final reqDoc = await _db.collection('multiFarmRequests').doc(requestId).get();
+    final reqDoc = await _db
+        .collection('multiFarmRequests')
+        .doc(requestId)
+        .get();
     if (!reqDoc.exists) throw Exception('İstek bulunamadı');
 
     final req = MultiFarmRequest.fromFirestore(reqDoc.data()!, reqDoc.id);
@@ -184,10 +186,9 @@ class FarmService {
     );
 
     if (req.inviteCode != null) {
-      await _db
-          .collection('farmInvites')
-          .doc(req.inviteCode)
-          .update({'usedCount': FieldValue.increment(1)});
+      await _db.collection('farmInvites').doc(req.inviteCode).update({
+        'usedCount': FieldValue.increment(1),
+      });
     }
 
     await reqDoc.reference.update({
@@ -205,7 +206,11 @@ class FarmService {
   }
 
   // ── Üye rolünü değiştir ────────────────────────────────
-  Future<void> updateMemberRole(String farmId, String userId, FarmRole role) async {
+  Future<void> updateMemberRole(
+    String farmId,
+    String userId,
+    FarmRole role,
+  ) async {
     await _members(farmId).doc(userId).update({'role': role.name});
   }
 
@@ -213,11 +218,9 @@ class FarmService {
   Future<void> removeMember(String farmId, String userId) async {
     final batch = _db.batch();
     batch.delete(_members(farmId).doc(userId));
-    batch.set(
-      _db.collection('userProfiles').doc(userId),
-      {'farmIds': FieldValue.arrayRemove([farmId])},
-      SetOptions(merge: true),
-    );
+    batch.set(_db.collection('userProfiles').doc(userId), {
+      'farmIds': FieldValue.arrayRemove([farmId]),
+    }, SetOptions(merge: true));
     await batch.commit();
   }
 
@@ -225,20 +228,18 @@ class FarmService {
   Future<void> leaveFarm(String userId, String farmId) async {
     final batch = _db.batch();
     batch.delete(_members(farmId).doc(userId));
-    batch.set(
-      _db.collection('userProfiles').doc(userId),
-      {
-        'farmIds': FieldValue.arrayRemove([farmId]),
-        'activeFarmId': FieldValue.delete(),
-      },
-      SetOptions(merge: true),
-    );
+    batch.set(_db.collection('userProfiles').doc(userId), {
+      'farmIds': FieldValue.arrayRemove([farmId]),
+      'activeFarmId': FieldValue.delete(),
+    }, SetOptions(merge: true));
     await batch.commit();
   }
 
   // ── Aktif çiftliği değiştir ────────────────────────────
   Future<void> setActiveFarm(String userId, String farmId) async {
-    await _db.collection('userProfiles').doc(userId).update({'activeFarmId': farmId});
+    await _db.collection('userProfiles').doc(userId).update({
+      'activeFarmId': farmId,
+    });
   }
 
   // ── Çiftliği sil (sadece sahip) ───────────────────────
@@ -258,27 +259,19 @@ class FarmService {
 
     final toplu = _db.batch();
 
-    toplu.set(
-      _farmDoc(farmId),
-      {
-        'deletedAt': FieldValue.serverTimestamp(),
-        'deletedBy': ownerId,
-        'deleteReason': HesapYasamDongusu.nedenCiftlik,
-      },
-      SetOptions(merge: true),
-    );
+    toplu.set(_farmDoc(farmId), {
+      'deletedAt': FieldValue.serverTimestamp(),
+      'deletedBy': ownerId,
+      'deleteReason': HesapYasamDongusu.nedenCiftlik,
+    }, SetOptions(merge: true));
 
     // Üyelerin listesinden hemen düşsün: silinmiş çiftlik kimsenin
     // ekranında durmamalı. Geri alınırsa üyelikler zaten duruyor.
     for (final uye in membersSnap.docs) {
-      toplu.set(
-        _db.collection('userProfiles').doc(uye.id),
-        {
-          'farmIds': FieldValue.arrayRemove([farmId]),
-          'activeFarmId': FieldValue.delete(),
-        },
-        SetOptions(merge: true),
-      );
+      toplu.set(_db.collection('userProfiles').doc(uye.id), {
+        'farmIds': FieldValue.arrayRemove([farmId]),
+        'activeFarmId': FieldValue.delete(),
+      }, SetOptions(merge: true));
     }
 
     await toplu.commit();
@@ -309,24 +302,16 @@ class FarmService {
     final membersSnap = await _members(farmId).get();
     final toplu = _db.batch();
 
-    toplu.set(
-      _farmDoc(farmId),
-      {
-        'deletedAt': FieldValue.delete(),
-        'deletedBy': FieldValue.delete(),
-        'deleteReason': FieldValue.delete(),
-      },
-      SetOptions(merge: true),
-    );
+    toplu.set(_farmDoc(farmId), {
+      'deletedAt': FieldValue.delete(),
+      'deletedBy': FieldValue.delete(),
+      'deleteReason': FieldValue.delete(),
+    }, SetOptions(merge: true));
 
     for (final uye in membersSnap.docs) {
-      toplu.set(
-        _db.collection('userProfiles').doc(uye.id),
-        {
-          'farmIds': FieldValue.arrayUnion([farmId]),
-        },
-        SetOptions(merge: true),
-      );
+      toplu.set(_db.collection('userProfiles').doc(uye.id), {
+        'farmIds': FieldValue.arrayUnion([farmId]),
+      }, SetOptions(merge: true));
     }
 
     await toplu.commit();
@@ -370,9 +355,15 @@ class FarmService {
 
   // ── Streamler ──────────────────────────────────────────
   Stream<UserProfile?> userProfileStream(String userId) {
-    return _db.collection('userProfiles').doc(userId).snapshots().map(
-      (snap) => snap.exists ? UserProfile.fromFirestore(snap.data()!, snap.id) : null,
-    );
+    return _db
+        .collection('userProfiles')
+        .doc(userId)
+        .snapshots()
+        .map(
+          (snap) => snap.exists
+              ? UserProfile.fromFirestore(snap.data()!, snap.id)
+              : null,
+        );
   }
 
   // Silme / geçiş sırasında izin hatalarını sessizce null'a çevir
@@ -394,7 +385,12 @@ class FarmService {
     try {
       await for (final snap in _members(farmId).snapshots()) {
         yield snap.docs
-            .map((d) => FarmMember.fromFirestore(d.data() as Map<String, dynamic>, d.id))
+            .map(
+              (d) => FarmMember.fromFirestore(
+                d.data() as Map<String, dynamic>,
+                d.id,
+              ),
+            )
             .toList();
       }
     } catch (_) {
@@ -404,12 +400,15 @@ class FarmService {
 
   Stream<List<FarmInvite>> farmInvitesStream(String farmId) async* {
     try {
-      await for (final snap in _db
-          .collection('farmInvites')
-          .where('farmId', isEqualTo: farmId)
-          .where('status', isEqualTo: 'active')
-          .snapshots()) {
-        yield snap.docs.map((d) => FarmInvite.fromFirestore(d.data(), d.id)).toList();
+      await for (final snap
+          in _db
+              .collection('farmInvites')
+              .where('farmId', isEqualTo: farmId)
+              .where('status', isEqualTo: 'active')
+              .snapshots()) {
+        yield snap.docs
+            .map((d) => FarmInvite.fromFirestore(d.data(), d.id))
+            .toList();
       }
     } catch (_) {
       yield <FarmInvite>[];
@@ -422,16 +421,16 @@ class FarmService {
         .where('status', isEqualTo: 'pending')
         .orderBy('requestedAt', descending: true)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => MultiFarmRequest.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => MultiFarmRequest.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 
   Future<List<FarmInfo>> getUserFarms(List<String> farmIds) async {
     if (farmIds.isEmpty) return [];
-    final docs = await Future.wait(
-      farmIds.map((id) => _farmDoc(id).get()),
-    );
+    final docs = await Future.wait(farmIds.map((id) => _farmDoc(id).get()));
     final sonuc = <FarmInfo>[];
     for (final d in docs) {
       final veri = d.data() as Map<String, dynamic>?;

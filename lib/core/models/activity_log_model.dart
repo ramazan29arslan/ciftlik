@@ -5,9 +5,12 @@ enum LogAction { eklendi, guncellendi, silindi }
 extension LogActionLabel on LogAction {
   String get label {
     switch (this) {
-      case LogAction.eklendi: return 'Eklendi';
-      case LogAction.guncellendi: return 'Güncellendi';
-      case LogAction.silindi: return 'Silindi';
+      case LogAction.eklendi:
+        return 'Eklendi';
+      case LogAction.guncellendi:
+        return 'Güncellendi';
+      case LogAction.silindi:
+        return 'Silindi';
     }
   }
 }

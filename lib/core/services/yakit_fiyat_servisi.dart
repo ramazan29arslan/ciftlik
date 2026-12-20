@@ -147,12 +147,7 @@ class GunlukYakit {
   final double? motorin;
   final double? lpg;
 
-  const GunlukYakit({
-    required this.gun,
-    this.benzin,
-    this.motorin,
-    this.lpg,
-  });
+  const GunlukYakit({required this.gun, this.benzin, this.motorin, this.lpg});
 
   double? tur(YakitTuru t) => switch (t) {
     YakitTuru.motorin => motorin,

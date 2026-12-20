@@ -58,9 +58,16 @@ class _IncomingTab extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.inbox_rounded, size: 56, color: AppColors.textTertiary),
+                Icon(
+                  Icons.inbox_rounded,
+                  size: 56,
+                  color: AppColors.textTertiary,
+                ),
                 SizedBox(height: 12),
-                Text('Gelen transfer talebi yok', style: TextStyle(color: AppColors.textSecondary)),
+                Text(
+                  'Gelen transfer talebi yok',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
               ],
             ),
           );
@@ -68,10 +75,8 @@ class _IncomingTab extends ConsumerWidget {
         return ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: list.length,
-          itemBuilder: (ctx, i) => _TransferCard(
-            transfer: list[i],
-            isIncoming: true,
-          ),
+          itemBuilder: (ctx, i) =>
+              _TransferCard(transfer: list[i], isIncoming: true),
         );
       },
     );
@@ -93,9 +98,16 @@ class _OutgoingTab extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.outbox_rounded, size: 56, color: AppColors.textTertiary),
+                Icon(
+                  Icons.outbox_rounded,
+                  size: 56,
+                  color: AppColors.textTertiary,
+                ),
                 SizedBox(height: 12),
-                Text('Gönderilen transfer talebi yok', style: TextStyle(color: AppColors.textSecondary)),
+                Text(
+                  'Gönderilen transfer talebi yok',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
               ],
             ),
           );
@@ -103,10 +115,8 @@ class _OutgoingTab extends ConsumerWidget {
         return ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: list.length,
-          itemBuilder: (ctx, i) => _TransferCard(
-            transfer: list[i],
-            isIncoming: false,
-          ),
+          itemBuilder: (ctx, i) =>
+              _TransferCard(transfer: list[i], isIncoming: false),
         );
       },
     );
@@ -120,9 +130,12 @@ class _TransferCard extends ConsumerWidget {
 
   Color get _statusColor {
     switch (transfer.status) {
-      case SaleTransferStatus.pending: return AppColors.warning;
-      case SaleTransferStatus.accepted: return AppColors.success;
-      case SaleTransferStatus.rejected: return AppColors.error;
+      case SaleTransferStatus.pending:
+        return AppColors.warning;
+      case SaleTransferStatus.accepted:
+        return AppColors.success;
+      case SaleTransferStatus.rejected:
+        return AppColors.error;
     }
   }
 
@@ -139,55 +152,114 @@ class _TransferCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.pets_rounded, color: AppColors.animalColor, size: 20),
+                const Icon(
+                  Icons.pets_rounded,
+                  color: AppColors.animalColor,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     transfer.entityName,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _statusColor.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(transfer.statusLabel, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _statusColor)),
+                  child: Text(
+                    transfer.statusLabel,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: _statusColor,
+                    ),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
             if (isIncoming) ...[
-              Row(children: [
-                const Icon(Icons.person_rounded, size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 6),
-                Expanded(child: Text('Satıcı: ${transfer.sellerDisplayName} (${transfer.sellerEmail})', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-              ]),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.person_rounded,
+                    size: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Satıcı: ${transfer.sellerDisplayName} (${transfer.sellerEmail})',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ] else ...[
-              Row(children: [
-                const Icon(Icons.email_rounded, size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 6),
-                Expanded(child: Text('Alıcı: ${transfer.buyerEmail}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-              ]),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.email_rounded,
+                    size: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Alıcı: ${transfer.buyerEmail}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
             const SizedBox(height: 4),
-            Row(children: [
-              const Icon(Icons.schedule_rounded, size: 14, color: AppColors.textSecondary),
-              const SizedBox(width: 6),
-              Text(
-                '${transfer.createdAt.day}.${transfer.createdAt.month}.${transfer.createdAt.year}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-              ),
-            ]),
-            if (isIncoming && transfer.status == SaleTransferStatus.pending) ...[
+            Row(
+              children: [
+                const Icon(
+                  Icons.schedule_rounded,
+                  size: 14,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${transfer.createdAt.day}.${transfer.createdAt.month}.${transfer.createdAt.year}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            if (isIncoming &&
+                transfer.status == SaleTransferStatus.pending) ...[
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => _reject(context, ref),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.error, side: const BorderSide(color: AppColors.error)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        side: const BorderSide(color: AppColors.error),
+                      ),
                       child: const Text('Reddet'),
                     ),
                   ),
@@ -195,14 +267,20 @@ class _TransferCard extends ConsumerWidget {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () => _accept(context, ref),
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-                      child: const Text('Kabul Et', style: TextStyle(color: Colors.white)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                      ),
+                      child: const Text(
+                        'Kabul Et',
+                        style: TextStyle(color: Colors.white),
+                      ),
                     ),
                   ),
                 ],
               ),
             ],
-            if (!isIncoming && transfer.status == SaleTransferStatus.pending) ...[
+            if (!isIncoming &&
+                transfer.status == SaleTransferStatus.pending) ...[
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
@@ -210,7 +288,9 @@ class _TransferCard extends ConsumerWidget {
                   onPressed: () => _cancel(context, ref),
                   icon: const Icon(Icons.cancel_outlined, size: 16),
                   label: const Text('İptal Et'),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -225,14 +305,19 @@ class _TransferCard extends ConsumerWidget {
     if (user == null) return;
     final farmId = ref.read(activeFarmIdProvider) ?? user.uid;
     try {
-      await ref.read(saleTransferServiceProvider).acceptTransfer(
-        transfer: transfer,
-        buyerUserId: user.uid,
-        buyerFarmId: farmId,
-      );
+      await ref
+          .read(saleTransferServiceProvider)
+          .acceptTransfer(
+            transfer: transfer,
+            buyerUserId: user.uid,
+            buyerFarmId: farmId,
+          );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${transfer.entityName} envanterinize eklendi!'), backgroundColor: AppColors.success),
+          SnackBar(
+            content: Text('${transfer.entityName} envanterinize eklendi!'),
+            backgroundColor: AppColors.success,
+          ),
         );
       }
     } catch (e) {
@@ -247,20 +332,22 @@ class _TransferCard extends ConsumerWidget {
   Future<void> _reject(BuildContext context, WidgetRef ref) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    await ref.read(saleTransferServiceProvider).rejectTransfer(transfer.id, user.uid);
+    await ref
+        .read(saleTransferServiceProvider)
+        .rejectTransfer(transfer.id, user.uid);
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Transfer reddedildi')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Transfer reddedildi')));
     }
   }
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
     await ref.read(saleTransferServiceProvider).cancelTransfer(transfer.id);
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Transfer iptal edildi')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Transfer iptal edildi')));
     }
   }
 }

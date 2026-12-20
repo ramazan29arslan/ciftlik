@@ -5,10 +5,14 @@ enum FarmRole { owner, admin, member, viewer }
 extension FarmRoleLabel on FarmRole {
   String get label {
     switch (this) {
-      case FarmRole.owner: return 'Sahip';
-      case FarmRole.admin: return 'Yönetici';
-      case FarmRole.member: return 'Üye';
-      case FarmRole.viewer: return 'Görüntüleyici';
+      case FarmRole.owner:
+        return 'Sahip';
+      case FarmRole.admin:
+        return 'Yönetici';
+      case FarmRole.member:
+        return 'Üye';
+      case FarmRole.viewer:
+        return 'Görüntüleyici';
     }
   }
 
@@ -186,7 +190,8 @@ class MultiFarmRequest {
         orElse: () => FarmRole.member,
       ),
       status: data['status'] as String? ?? 'pending',
-      requestedAt: (data['requestedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      requestedAt:
+          (data['requestedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       inviteCode: data['inviteCode'] as String?,
     );
   }

@@ -12,7 +12,7 @@ class SaleTransfer {
   final String? buyerUserId;
   final String? buyerFarmId;
   final SaleTransferStatus status;
-  final String entityType;   // 'animal'
+  final String entityType; // 'animal'
   final String entityId;
   final String entityName;
   final Map<String, dynamic> entityData;
@@ -75,15 +75,20 @@ class SaleTransfer {
       'entityName': entityName,
       'entityData': entityData,
       'createdAt': FieldValue.serverTimestamp(),
-      'respondedAt': respondedAt != null ? Timestamp.fromDate(respondedAt!) : null,
+      'respondedAt': respondedAt != null
+          ? Timestamp.fromDate(respondedAt!)
+          : null,
     };
   }
 
   String get statusLabel {
     switch (status) {
-      case SaleTransferStatus.pending: return 'Bekliyor';
-      case SaleTransferStatus.accepted: return 'Kabul Edildi';
-      case SaleTransferStatus.rejected: return 'Reddedildi';
+      case SaleTransferStatus.pending:
+        return 'Bekliyor';
+      case SaleTransferStatus.accepted:
+        return 'Kabul Edildi';
+      case SaleTransferStatus.rejected:
+        return 'Reddedildi';
     }
   }
 }

@@ -27,7 +27,10 @@ class AnimalDetailPage extends ConsumerWidget {
     if (animal == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Hayvan Detayı')),
-        body: const AppEmptyState(icon: Icons.pets_rounded, title: 'Hayvan bulunamadı'),
+        body: const AppEmptyState(
+          icon: Icons.pets_rounded,
+          title: 'Hayvan bulunamadı',
+        ),
       );
     }
     return _AnimalDetailView(animal: animal);
@@ -60,10 +63,14 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
 
   Color get _statusColor {
     switch (widget.animal.status as AnimalStatus) {
-      case AnimalStatus.active: return AppColors.success;
-      case AnimalStatus.sold: return AppColors.info;
-      case AnimalStatus.dead: return AppColors.error;
-      case AnimalStatus.transferred: return AppColors.info;
+      case AnimalStatus.active:
+        return AppColors.success;
+      case AnimalStatus.sold:
+        return AppColors.info;
+      case AnimalStatus.dead:
+        return AppColors.error;
+      case AnimalStatus.transferred:
+        return AppColors.info;
     }
   }
 
@@ -83,7 +90,8 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                 tooltip: 'Pazara koy',
                 icon: const Icon(Icons.sell_rounded, color: Colors.white),
                 onPressed: () => context.push(
-                    '/market/add?sourceType=animal&sourceId=${a.id}'),
+                  '/market/add?sourceType=animal&sourceId=${a.id}',
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.edit_rounded, color: Colors.white),
@@ -95,25 +103,48 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                 fit: StackFit.expand,
                 children: [
                   a.photoUrl != null
-                      ? Image.network(a.photoUrl!, fit: BoxFit.cover,
+                      ? Image.network(
+                          a.photoUrl!,
+                          fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
-                            decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryLight])),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  AppColors.primary,
+                                  AppColors.primaryLight,
+                                ],
+                              ),
+                            ),
                             child: Center(
                               child: FarmIconImage(
-                                asset: FarmIcons.animal(a.type,
-                                    cinsiyet: a.gender, dogum: a.birthDate),
+                                asset: FarmIcons.animal(
+                                  a.type,
+                                  cinsiyet: a.gender,
+                                  dogum: a.birthDate,
+                                ),
                                 yedek: AnimalIconHelper.getIcon(a.type),
                                 size: 190,
                                 yedekRenk: Colors.white,
                               ),
                             ),
-                          ))
+                          ),
+                        )
                       : Container(
-                          decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryLight])),
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.primary,
+                                AppColors.primaryLight,
+                              ],
+                            ),
+                          ),
                           child: Center(
                             child: FarmIconImage(
-                              asset: FarmIcons.animal(a.type,
-                                  cinsiyet: a.gender, dogum: a.birthDate),
+                              asset: FarmIcons.animal(
+                                a.type,
+                                cinsiyet: a.gender,
+                                dogum: a.birthDate,
+                              ),
                               yedek: AnimalIconHelper.getIcon(a.type),
                               size: 190,
                               yedekRenk: Colors.white,
@@ -123,23 +154,46 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black.withOpacity(0.55)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withOpacity(0.55),
+                        ],
                       ),
                     ),
                   ),
                   Positioned(
-                    bottom: 16, left: 16, right: 16,
+                    bottom: 16,
+                    left: 16,
+                    right: 16,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(a.displayName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
+                        Text(
+                          a.displayName,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            AppBadge(label: a.statusLabel, color: _statusColor.withOpacity(0.25), textColor: Colors.white),
+                            AppBadge(
+                              label: a.statusLabel,
+                              color: _statusColor.withOpacity(0.25),
+                              textColor: Colors.white,
+                            ),
                             const SizedBox(width: 8),
-                            Text('${a.type}${a.breed != null ? ' • ${a.breed}' : ''}', style: const TextStyle(fontSize: 13, color: Colors.white70)),
+                            Text(
+                              '${a.type}${a.breed != null ? ' • ${a.breed}' : ''}',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.white70,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -169,7 +223,8 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
             _GeneralTab(animal: a),
             _HistoryTab(
               animalId: a.id,
-              onEditVaccination: (v) => _showVaccinationSheet(context, existing: v),
+              onEditVaccination: (v) =>
+                  _showVaccinationSheet(context, existing: v),
               onEditMilk: (r) => _showMilkSheet(context, existing: r),
             ),
             _LogTab(animalId: a.id),
@@ -192,7 +247,8 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
 
   void _showAddSheet(BuildContext ctx) {
     final Animal animal = widget.animal;
-    final canMilk = animal.gender == AnimalGender.female &&
+    final canMilk =
+        animal.gender == AnimalGender.female &&
         ['Sığır', 'Koyun', 'Keçi', 'Manda', 'Deve'].contains(animal.type);
     final canInseminate = animal.isFemaleBreedingMammal;
     final entityName = animal.name ?? animal.tagNumber;
@@ -208,23 +264,45 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2))),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.divider,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             const SizedBox(height: 16),
-            const Text('Kayıt Ekle', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const Text(
+              'Kayıt Ekle',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 12),
-            _SheetItem(icon: Icons.vaccines_rounded, label: 'Aşı Kaydı', color: AppColors.warning, onTap: () {
-              Navigator.pop(sheetCtx);
-              Future.microtask(() => _showVaccinationSheet(ctx));
-            }),
-            if (canMilk)
-              _SheetItem(icon: Icons.water_drop_rounded, label: 'Süt Kaydı', color: AppColors.info, onTap: () {
+            _SheetItem(
+              icon: Icons.vaccines_rounded,
+              label: 'Aşı Kaydı',
+              color: AppColors.warning,
+              onTap: () {
                 Navigator.pop(sheetCtx);
-                Future.microtask(() => _showMilkSheet(ctx));
-              }),
+                Future.microtask(() => _showVaccinationSheet(ctx));
+              },
+            ),
+            if (canMilk)
+              _SheetItem(
+                icon: Icons.water_drop_rounded,
+                label: 'Süt Kaydı',
+                color: AppColors.info,
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  Future.microtask(() => _showMilkSheet(ctx));
+                },
+              ),
             if (canInseminate)
               _SheetItem(
                 icon: Icons.favorite_rounded,
-                label: animal.inseminationType != null ? 'Tohumlama Güncelle' : 'Tohumlama Kaydı',
+                label: animal.inseminationType != null
+                    ? 'Tohumlama Güncelle'
+                    : 'Tohumlama Kaydı',
                 color: Colors.purple,
                 onTap: () {
                   Navigator.pop(sheetCtx);
@@ -237,13 +315,16 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
               color: AppColors.primary,
               onTap: () {
                 Navigator.pop(sheetCtx);
-                Future.microtask(() => showDocumentAddForm(
-                  ctx, ref,
-                  entityId: animal.id,
-                  entityType: EntityType.animal,
-                  entityName: entityName,
-                  availableDocTypes: _animalDocs,
-                ));
+                Future.microtask(
+                  () => showDocumentAddForm(
+                    ctx,
+                    ref,
+                    entityId: animal.id,
+                    entityType: EntityType.animal,
+                    entityName: entityName,
+                    availableDocTypes: _animalDocs,
+                  ),
+                );
               },
             ),
           ],
@@ -256,27 +337,38 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
     final Animal animal = widget.animal;
 
     // Mevcut değerlerle başla
-    InseminationType selectedType = animal.inseminationType ?? InseminationType.natural;
+    InseminationType selectedType =
+        animal.inseminationType ?? InseminationType.natural;
     DateTime inseminationDate = animal.inseminationDate ?? DateTime.now();
     String? mateId = animal.inseminationMateId;
 
     // Suni tohumlama controller'ları
-    final vetCtrl    = TextEditingController(text: animal.inseminationVet ?? '');
-    final semenCtrl  = TextEditingController(text: animal.semenBrand ?? '');
+    final vetCtrl = TextEditingController(text: animal.inseminationVet ?? '');
+    final semenCtrl = TextEditingController(text: animal.semenBrand ?? '');
 
     // Doğal-Diğer controller'ları
-    final otherNameCtrl  = TextEditingController(text: animal.otherMateName ?? '');
-    final otherAgeCtrl   = TextEditingController(text: animal.otherMateAge ?? '');
-    final otherOwnerCtrl = TextEditingController(text: animal.otherMateOwner ?? '');
+    final otherNameCtrl = TextEditingController(
+      text: animal.otherMateName ?? '',
+    );
+    final otherAgeCtrl = TextEditingController(text: animal.otherMateAge ?? '');
+    final otherOwnerCtrl = TextEditingController(
+      text: animal.otherMateOwner ?? '',
+    );
 
     // Erkek hayvanları çek (aynı tür)
-    final allAnimals  = ref.read(animalsNotifierProvider);
+    final allAnimals = ref.read(animalsNotifierProvider);
     final maleAnimals = allAnimals
-        .where((a) => a.id != animal.id && a.gender == AnimalGender.male && a.type == animal.type)
+        .where(
+          (a) =>
+              a.id != animal.id &&
+              a.gender == AnimalGender.male &&
+              a.type == animal.type,
+        )
         .toList();
 
     // Sürüde erkek yoksa Diğer'i otomatik seç
-    if (maleAnimals.isEmpty && (mateId == null || !maleAnimals.any((m) => m.id == mateId))) {
+    if (maleAnimals.isEmpty &&
+        (mateId == null || !maleAnimals.any((m) => m.id == mateId))) {
       mateId = animal.inseminationMateId ?? '__other__';
     }
 
@@ -290,79 +382,167 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx2, setS) {
           return Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx2).viewInsets.bottom),
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sheetCtx2).viewInsets.bottom,
+            ),
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2)))),
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.divider,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 16),
-                  Center(child: Text(
-                    animal.inseminationType != null ? 'Tohumlama Güncelle' : 'Tohumlama Kaydı',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  )),
+                  Center(
+                    child: Text(
+                      animal.inseminationType != null
+                          ? 'Tohumlama Güncelle'
+                          : 'Tohumlama Kaydı',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 20),
 
                   // ── Tohumlama Türü ──────────────────────
-                  const Text('Tohumlama Türü', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  const Text(
+                    'Tohumlama Türü',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setS(() => selectedType = InseminationType.natural),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            color: selectedType == InseminationType.natural ? Colors.purple : AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selectedType == InseminationType.natural ? Colors.purple : AppColors.divider,
-                              width: selectedType == InseminationType.natural ? 2 : 1,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setS(
+                            () => selectedType = InseminationType.natural,
+                          ),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              color: selectedType == InseminationType.natural
+                                  ? Colors.purple
+                                  : AppColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: selectedType == InseminationType.natural
+                                    ? Colors.purple
+                                    : AppColors.divider,
+                                width: selectedType == InseminationType.natural
+                                    ? 2
+                                    : 1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.pets_rounded,
+                                  color:
+                                      selectedType == InseminationType.natural
+                                      ? Colors.white
+                                      : AppColors.textSecondary,
+                                  size: 24,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Doğal',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        selectedType == InseminationType.natural
+                                        ? Colors.white
+                                        : AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Column(children: [
-                            Icon(Icons.pets_rounded, color: selectedType == InseminationType.natural ? Colors.white : AppColors.textSecondary, size: 24),
-                            const SizedBox(height: 6),
-                            Text('Doğal', style: TextStyle(fontWeight: FontWeight.w600, color: selectedType == InseminationType.natural ? Colors.white : AppColors.textPrimary)),
-                          ]),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setS(() {
-                          selectedType = InseminationType.artificial;
-                          mateId = null;
-                        }),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            color: selectedType == InseminationType.artificial ? Colors.purple : AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selectedType == InseminationType.artificial ? Colors.purple : AppColors.divider,
-                              width: selectedType == InseminationType.artificial ? 2 : 1,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setS(() {
+                            selectedType = InseminationType.artificial;
+                            mateId = null;
+                          }),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              color: selectedType == InseminationType.artificial
+                                  ? Colors.purple
+                                  : AppColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color:
+                                    selectedType == InseminationType.artificial
+                                    ? Colors.purple
+                                    : AppColors.divider,
+                                width:
+                                    selectedType == InseminationType.artificial
+                                    ? 2
+                                    : 1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.science_rounded,
+                                  color:
+                                      selectedType ==
+                                          InseminationType.artificial
+                                      ? Colors.white
+                                      : AppColors.textSecondary,
+                                  size: 24,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Suni',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        selectedType ==
+                                            InseminationType.artificial
+                                        ? Colors.white
+                                        : AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Column(children: [
-                            Icon(Icons.science_rounded, color: selectedType == InseminationType.artificial ? Colors.white : AppColors.textSecondary, size: 24),
-                            const SizedBox(height: 6),
-                            Text('Suni', style: TextStyle(fontWeight: FontWeight.w600, color: selectedType == InseminationType.artificial ? Colors.white : AppColors.textPrimary)),
-                          ]),
                         ),
                       ),
-                    ),
-                  ]),
+                    ],
+                  ),
 
                   const SizedBox(height: 20),
 
                   // ── Tohumlama Tarihi ────────────────────
-                  const Text('Tohumlama Tarihi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  const Text(
+                    'Tohumlama Tarihi',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () async {
@@ -375,52 +555,93 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                       if (d != null) setS(() => inseminationDate = d);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.divider),
                       ),
-                      child: Row(children: [
-                        const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 20),
-                        const SizedBox(width: 12),
-                        Text('${inseminationDate.day}.${inseminationDate.month}.${inseminationDate.year}',
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                        const Spacer(),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
-                      ]),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_rounded,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            '${inseminationDate.day}.${inseminationDate.month}.${inseminationDate.year}',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const Spacer(),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.textTertiary,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
                   // ── Tahmini Doğum (preview) ─────────────
-                  Builder(builder: (_) {
-                    final gestation = gestationDays(animal.type);
-                    if (gestation == 0) return const SizedBox.shrink();
-                    final expected = inseminationDate.add(Duration(days: gestation));
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.purple.withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(children: [
-                          const Icon(Icons.child_care_rounded, color: Colors.purple, size: 16),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Tahmini doğum: ${expected.day}.${expected.month}.${expected.year}  ($gestation gün)',
-                            style: const TextStyle(fontSize: 12, color: Colors.purple, fontWeight: FontWeight.w500),
+                  Builder(
+                    builder: (_) {
+                      final gestation = gestationDays(animal.type);
+                      if (gestation == 0) return const SizedBox.shrink();
+                      final expected = inseminationDate.add(
+                        Duration(days: gestation),
+                      );
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
                           ),
-                        ]),
-                      ),
-                    );
-                  }),
+                          decoration: BoxDecoration(
+                            color: Colors.purple.withValues(alpha: 0.07),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.child_care_rounded,
+                                color: Colors.purple,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Tahmini doğum: ${expected.day}.${expected.month}.${expected.year}  ($gestation gün)',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.purple,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
 
                   // ── Suni tohumlama ek alanları ──────────
                   if (selectedType == InseminationType.artificial) ...[
                     const SizedBox(height: 20),
-                    const Text('Suni Tohumlama Bilgileri', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                    const Text(
+                      'Suni Tohumlama Bilgileri',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     TextField(
                       controller: semenCtrl,
@@ -444,37 +665,76 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                   // ── Erkek Hayvan (sadece doğal) ─────────
                   if (selectedType == InseminationType.natural) ...[
                     const SizedBox(height: 20),
-                    const Text('Erkek Hayvan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                    const Text(
+                      'Erkek Hayvan',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     // Liste (boşsa hiçbir şey gösterilmez)
                     ...maleAnimals.map((m) {
                       final isSelected = mateId == m.id;
                       return GestureDetector(
-                        onTap: () => setS(() => mateId = isSelected ? null : m.id),
+                        onTap: () =>
+                            setS(() => mateId = isSelected ? null : m.id),
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           decoration: BoxDecoration(
-                            color: isSelected ? Colors.purple.withValues(alpha: 0.08) : AppColors.surface,
+                            color: isSelected
+                                ? Colors.purple.withValues(alpha: 0.08)
+                                : AppColors.surface,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isSelected ? Colors.purple : AppColors.divider,
+                              color: isSelected
+                                  ? Colors.purple
+                                  : AppColors.divider,
                               width: isSelected ? 1.5 : 1,
                             ),
                           ),
-                          child: Row(children: [
-                            Text(AnimalIconHelper.getEmoji(m.type), style: const TextStyle(fontSize: 20)),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(m.name ?? m.tagNumber, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                if (m.name != null)
-                                  Text(m.tagNumber, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                              ]),
-                            ),
-                            if (isSelected)
-                              const Icon(Icons.check_circle_rounded, color: Colors.purple, size: 20),
-                          ]),
+                          child: Row(
+                            children: [
+                              Text(
+                                AnimalIconHelper.getEmoji(m.type),
+                                style: const TextStyle(fontSize: 20),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.name ?? m.tagNumber,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (m.name != null)
+                                      Text(
+                                        m.tagNumber,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              if (isSelected)
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: Colors.purple,
+                                  size: 20,
+                                ),
+                            ],
+                          ),
                         ),
                       );
                     }),
@@ -482,22 +742,47 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                     GestureDetector(
                       onTap: () => setS(() => mateId = '__other__'),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
-                          color: mateId == '__other__' ? Colors.purple.withValues(alpha: 0.08) : AppColors.surface,
+                          color: mateId == '__other__'
+                              ? Colors.purple.withValues(alpha: 0.08)
+                              : AppColors.surface,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: mateId == '__other__' ? Colors.purple : AppColors.divider,
+                            color: mateId == '__other__'
+                                ? Colors.purple
+                                : AppColors.divider,
                             width: mateId == '__other__' ? 1.5 : 1,
                           ),
                         ),
-                        child: Row(children: [
-                          const Icon(Icons.more_horiz_rounded, color: AppColors.textSecondary, size: 20),
-                          const SizedBox(width: 10),
-                          const Expanded(child: Text('Diğer (listede yok)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-                          if (mateId == '__other__')
-                            const Icon(Icons.check_circle_rounded, color: Colors.purple, size: 20),
-                        ]),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.more_horiz_rounded,
+                              color: AppColors.textSecondary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'Diğer (listede yok)',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            if (mateId == '__other__')
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                color: Colors.purple,
+                                size: 20,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
 
@@ -509,39 +794,43 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                         decoration: BoxDecoration(
                           color: Colors.purple.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.purple.withValues(alpha: 0.2)),
+                          border: Border.all(
+                            color: Colors.purple.withValues(alpha: 0.2),
+                          ),
                         ),
-                        child: Column(children: [
-                          TextField(
-                            controller: otherNameCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Erkek Hayvanın Adı',
-                              prefixIcon: Icon(Icons.label_rounded),
-                              isDense: true,
+                        child: Column(
+                          children: [
+                            TextField(
+                              controller: otherNameCtrl,
+                              decoration: const InputDecoration(
+                                labelText: 'Erkek Hayvanın Adı',
+                                prefixIcon: Icon(Icons.label_rounded),
+                                isDense: true,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          TextField(
-                            controller: otherAgeCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Yaşı',
-                              prefixIcon: Icon(Icons.cake_rounded),
-                              isDense: true,
-                              hintText: 'Örn: 3 yaşında',
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: otherAgeCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'Yaşı',
+                                prefixIcon: Icon(Icons.cake_rounded),
+                                isDense: true,
+                                hintText: 'Örn: 3 yaşında',
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          TextField(
-                            controller: otherOwnerCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Sahibi',
-                              prefixIcon: Icon(Icons.person_rounded),
-                              isDense: true,
-                              hintText: 'Hayvan sahibinin adı',
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: otherOwnerCtrl,
+                              decoration: const InputDecoration(
+                                labelText: 'Sahibi',
+                                prefixIcon: Icon(Icons.person_rounded),
+                                isDense: true,
+                                hintText: 'Hayvan sahibinin adı',
+                              ),
                             ),
-                          ),
-                        ]),
+                          ],
+                        ),
                       ),
                     ],
                   ],
@@ -550,14 +839,18 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
 
                   // ── Kaydet butonu ───────────────────────
                   SizedBox(
-                    width: double.infinity, height: 52,
+                    width: double.infinity,
+                    height: 52,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.purple,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       onPressed: () async {
-                        final effectiveMateId = selectedType == InseminationType.natural
+                        final effectiveMateId =
+                            selectedType == InseminationType.natural
                             ? (mateId ?? '__other__')
                             : null;
                         final updated = (animal as AnimalModel).copyWith(
@@ -565,24 +858,44 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                           inseminationDate: inseminationDate,
                           inseminationMateId: effectiveMateId,
                           // Suni alanları
-                          inseminationVet: selectedType == InseminationType.artificial
-                              ? (vetCtrl.text.trim().isEmpty ? null : vetCtrl.text.trim())
+                          inseminationVet:
+                              selectedType == InseminationType.artificial
+                              ? (vetCtrl.text.trim().isEmpty
+                                    ? null
+                                    : vetCtrl.text.trim())
                               : null,
-                          semenBrand: selectedType == InseminationType.artificial
-                              ? (semenCtrl.text.trim().isEmpty ? null : semenCtrl.text.trim())
+                          semenBrand:
+                              selectedType == InseminationType.artificial
+                              ? (semenCtrl.text.trim().isEmpty
+                                    ? null
+                                    : semenCtrl.text.trim())
                               : null,
                           // Doğal-Diğer alanları
-                          otherMateName: (selectedType == InseminationType.natural && mateId == '__other__')
-                              ? (otherNameCtrl.text.trim().isEmpty ? null : otherNameCtrl.text.trim())
+                          otherMateName:
+                              (selectedType == InseminationType.natural &&
+                                  mateId == '__other__')
+                              ? (otherNameCtrl.text.trim().isEmpty
+                                    ? null
+                                    : otherNameCtrl.text.trim())
                               : null,
-                          otherMateAge: (selectedType == InseminationType.natural && mateId == '__other__')
-                              ? (otherAgeCtrl.text.trim().isEmpty ? null : otherAgeCtrl.text.trim())
+                          otherMateAge:
+                              (selectedType == InseminationType.natural &&
+                                  mateId == '__other__')
+                              ? (otherAgeCtrl.text.trim().isEmpty
+                                    ? null
+                                    : otherAgeCtrl.text.trim())
                               : null,
-                          otherMateOwner: (selectedType == InseminationType.natural && mateId == '__other__')
-                              ? (otherOwnerCtrl.text.trim().isEmpty ? null : otherOwnerCtrl.text.trim())
+                          otherMateOwner:
+                              (selectedType == InseminationType.natural &&
+                                  mateId == '__other__')
+                              ? (otherOwnerCtrl.text.trim().isEmpty
+                                    ? null
+                                    : otherOwnerCtrl.text.trim())
                               : null,
                         );
-                        await ref.read(animalsNotifierProvider.notifier).update(updated);
+                        await ref
+                            .read(animalsNotifierProvider.notifier)
+                            .update(updated);
                         if (mounted) {
                           Navigator.pop(sheetCtx);
                           ScaffoldMessenger.of(ctx).showSnackBar(
@@ -593,8 +906,18 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                           );
                         }
                       },
-                      icon: const Icon(Icons.check_rounded, color: Colors.white),
-                      label: const Text('Kaydet', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                      icon: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                      ),
+                      label: const Text(
+                        'Kaydet',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
 
@@ -605,17 +928,30 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                       width: double.infinity,
                       child: TextButton.icon(
                         onPressed: () async {
-                          final updated = (animal as AnimalModel).copyWith(clearInsemination: true);
-                          await ref.read(animalsNotifierProvider.notifier).update(updated);
+                          final updated = (animal as AnimalModel).copyWith(
+                            clearInsemination: true,
+                          );
+                          await ref
+                              .read(animalsNotifierProvider.notifier)
+                              .update(updated);
                           if (mounted) {
                             Navigator.pop(sheetCtx);
                             ScaffoldMessenger.of(ctx).showSnackBar(
-                              const SnackBar(content: Text('Tohumlama kaydı silindi')),
+                              const SnackBar(
+                                content: Text('Tohumlama kaydı silindi'),
+                              ),
                             );
                           }
                         },
-                        icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 18),
-                        label: const Text('Kaydı Sil', style: TextStyle(color: AppColors.error)),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.error,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          'Kaydı Sil',
+                          style: TextStyle(color: AppColors.error),
+                        ),
                       ),
                     ),
                   ],
@@ -635,11 +971,16 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
     });
   }
 
-  void _showVaccinationSheet(BuildContext ctx, {AnimalVaccinationModel? existing}) {
+  void _showVaccinationSheet(
+    BuildContext ctx, {
+    AnimalVaccinationModel? existing,
+  }) {
     final nameCtrl = TextEditingController(text: existing?.vaccineName ?? '');
-    final vetCtrl  = TextEditingController(text: existing?.veterinarian ?? '');
-    final costCtrl = TextEditingController(text: existing?.cost?.toString() ?? '');
-    DateTime vacDate  = existing?.vaccinationDate ?? DateTime.now();
+    final vetCtrl = TextEditingController(text: existing?.veterinarian ?? '');
+    final costCtrl = TextEditingController(
+      text: existing?.cost?.toString() ?? '',
+    );
+    DateTime vacDate = existing?.vaccinationDate ?? DateTime.now();
     DateTime? nextDate = existing?.nextVaccinationDate;
     final isEdit = existing != null;
 
@@ -647,48 +988,117 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
       context: ctx,
       isScrollControlled: true,
       backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx2, setS) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx2).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetCtx2).viewInsets.bottom,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2)))),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
-                Text(isEdit ? 'Aşı Kaydını Düzenle' : 'Aşı Kaydı',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(
+                  isEdit ? 'Aşı Kaydını Düzenle' : 'Aşı Kaydı',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 16),
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Aşı Adı *', prefixIcon: Icon(Icons.vaccines_rounded))),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Aşı Adı *',
+                    prefixIcon: Icon(Icons.vaccines_rounded),
+                  ),
+                ),
                 const SizedBox(height: 12),
-                TextField(controller: vetCtrl, decoration: const InputDecoration(labelText: 'Veteriner', prefixIcon: Icon(Icons.medical_services_rounded))),
+                TextField(
+                  controller: vetCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Veteriner',
+                    prefixIcon: Icon(Icons.medical_services_rounded),
+                  ),
+                ),
                 const SizedBox(height: 12),
-                TextField(controller: costCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Maliyet (₺)', prefixIcon: Icon(Icons.payments_rounded))),
+                TextField(
+                  controller: costCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Maliyet (₺)',
+                    prefixIcon: Icon(Icons.payments_rounded),
+                  ),
+                ),
                 const SizedBox(height: 4),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.calendar_today_rounded, color: AppColors.textSecondary),
-                  title: Text('Aşı Tarihi: ${vacDate.day}.${vacDate.month}.${vacDate.year}'),
+                  leading: const Icon(
+                    Icons.calendar_today_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: Text(
+                    'Aşı Tarihi: ${vacDate.day}.${vacDate.month}.${vacDate.year}',
+                  ),
                   onTap: () async {
-                    final d = await showDatePicker(context: sheetCtx2, initialDate: vacDate, firstDate: DateTime(2000), lastDate: DateTime(2030));
+                    final d = await showDatePicker(
+                      context: sheetCtx2,
+                      initialDate: vacDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2030),
+                    );
                     if (d != null) setS(() => vacDate = d);
                   },
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event_rounded, color: AppColors.textSecondary),
-                  title: Text(nextDate != null ? 'Sonraki: ${nextDate!.day}.${nextDate!.month}.${nextDate!.year}' : 'Sonraki Aşı Tarihi (opsiyonel)'),
-                  trailing: nextDate != null ? GestureDetector(onTap: () => setS(() => nextDate = null), child: const Icon(Icons.close_rounded, size: 18)) : null,
+                  leading: const Icon(
+                    Icons.event_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: Text(
+                    nextDate != null
+                        ? 'Sonraki: ${nextDate!.day}.${nextDate!.month}.${nextDate!.year}'
+                        : 'Sonraki Aşı Tarihi (opsiyonel)',
+                  ),
+                  trailing: nextDate != null
+                      ? GestureDetector(
+                          onTap: () => setS(() => nextDate = null),
+                          child: const Icon(Icons.close_rounded, size: 18),
+                        )
+                      : null,
                   onTap: () async {
-                    final d = await showDatePicker(context: sheetCtx2, initialDate: nextDate ?? DateTime.now().add(const Duration(days: 30)), firstDate: DateTime.now(), lastDate: DateTime(2035));
+                    final d = await showDatePicker(
+                      context: sheetCtx2,
+                      initialDate:
+                          nextDate ??
+                          DateTime.now().add(const Duration(days: 30)),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime(2035),
+                    );
                     if (d != null) setS(() => nextDate = d);
                   },
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
-                  width: double.infinity, height: 52,
+                  width: double.infinity,
+                  height: 52,
                   child: ElevatedButton(
                     onPressed: () {
                       if (nameCtrl.text.trim().isEmpty) return;
@@ -698,12 +1108,16 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                           vaccinationDate: vacDate,
                           nextVaccinationDate: nextDate,
                           clearNextDate: nextDate == null,
-                          veterinarian: vetCtrl.text.trim().isEmpty ? null : vetCtrl.text.trim(),
+                          veterinarian: vetCtrl.text.trim().isEmpty
+                              ? null
+                              : vetCtrl.text.trim(),
                           clearVeterinarian: vetCtrl.text.trim().isEmpty,
                           cost: double.tryParse(costCtrl.text),
                           clearCost: costCtrl.text.trim().isEmpty,
                         );
-                        ref.read(vaccinationsNotifierProvider.notifier).update(updated);
+                        ref
+                            .read(vaccinationsNotifierProvider.notifier)
+                            .update(updated);
                       } else {
                         final v = AnimalVaccinationModel(
                           id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -711,16 +1125,24 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                           vaccineName: nameCtrl.text.trim(),
                           vaccinationDate: vacDate,
                           nextVaccinationDate: nextDate,
-                          veterinarian: vetCtrl.text.trim().isEmpty ? null : vetCtrl.text.trim(),
+                          veterinarian: vetCtrl.text.trim().isEmpty
+                              ? null
+                              : vetCtrl.text.trim(),
                           cost: double.tryParse(costCtrl.text),
                         );
                         ref.read(vaccinationsNotifierProvider.notifier).add(v);
                       }
                       Navigator.pop(sheetCtx);
-                      ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-                        content: Text(isEdit ? 'Aşı kaydı güncellendi' : 'Aşı kaydı eklendi'),
-                        backgroundColor: AppColors.success,
-                      ));
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isEdit
+                                ? 'Aşı kaydı güncellendi'
+                                : 'Aşı kaydı eklendi',
+                          ),
+                          backgroundColor: AppColors.success,
+                        ),
+                      );
                     },
                     child: Text(isEdit ? 'Güncelle' : 'Kaydet'),
                   ),
@@ -732,13 +1154,23 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                     child: TextButton.icon(
                       onPressed: () async {
                         Navigator.pop(sheetCtx);
-                        await ref.read(vaccinationsNotifierProvider.notifier).delete(existing.id);
-                        if (mounted) ScaffoldMessenger.of(ctx).showSnackBar(
-                          const SnackBar(content: Text('Aşı kaydı silindi')),
-                        );
+                        await ref
+                            .read(vaccinationsNotifierProvider.notifier)
+                            .delete(existing.id);
+                        if (mounted)
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            const SnackBar(content: Text('Aşı kaydı silindi')),
+                          );
                       },
-                      icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 18),
-                      label: const Text('Kaydı Sil', style: TextStyle(color: AppColors.error)),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Kaydı Sil',
+                        style: TextStyle(color: AppColors.error),
+                      ),
                     ),
                   ),
                 ],
@@ -757,34 +1189,61 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
 
   void _showMilkSheet(BuildContext ctx, {MilkRecordModel? existing}) {
     final isEdit = existing != null;
-    final morningCtrl = TextEditingController(text: existing?.morningAmount.toString() ?? '');
-    final eveningCtrl = TextEditingController(text: existing?.eveningAmount.toString() ?? '');
-    final notesCtrl   = TextEditingController(text: existing?.notes ?? '');
+    final morningCtrl = TextEditingController(
+      text: existing?.morningAmount.toString() ?? '',
+    );
+    final eveningCtrl = TextEditingController(
+      text: existing?.eveningAmount.toString() ?? '',
+    );
+    final notesCtrl = TextEditingController(text: existing?.notes ?? '');
     DateTime milkDate = existing?.date ?? DateTime.now();
 
     showModalBottomSheet(
       context: ctx,
       isScrollControlled: true,
       backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx2, setS) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx2).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetCtx2).viewInsets.bottom,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2)))),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
-                Text(isEdit ? 'Süt Kaydını Düzenle' : 'Süt Kaydı',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(
+                  isEdit ? 'Süt Kaydını Düzenle' : 'Süt Kaydı',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 // Tarih seçici
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.calendar_today_rounded, color: AppColors.textSecondary),
-                  title: Text('Tarih: ${milkDate.day}.${milkDate.month}.${milkDate.year}'),
+                  leading: const Icon(
+                    Icons.calendar_today_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: Text(
+                    'Tarih: ${milkDate.day}.${milkDate.month}.${milkDate.year}',
+                  ),
                   onTap: () async {
                     final d = await showDatePicker(
                       context: sheetCtx2,
@@ -798,23 +1257,37 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                 const SizedBox(height: 4),
                 TextField(
                   controller: morningCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Sabah (L)', prefixIcon: Icon(Icons.wb_sunny_rounded)),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Sabah (L)',
+                    prefixIcon: Icon(Icons.wb_sunny_rounded),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: eveningCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Akşam (L)', prefixIcon: Icon(Icons.nights_stay_rounded)),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Akşam (L)',
+                    prefixIcon: Icon(Icons.nights_stay_rounded),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesCtrl,
-                  decoration: const InputDecoration(labelText: 'Not (opsiyonel)', prefixIcon: Icon(Icons.notes_rounded)),
+                  decoration: const InputDecoration(
+                    labelText: 'Not (opsiyonel)',
+                    prefixIcon: Icon(Icons.notes_rounded),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
-                  width: double.infinity, height: 52,
+                  width: double.infinity,
+                  height: 52,
                   child: ElevatedButton(
                     onPressed: () {
                       final morning = double.tryParse(morningCtrl.text) ?? 0;
@@ -824,9 +1297,13 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                           date: milkDate,
                           morningAmount: morning,
                           eveningAmount: evening,
-                          notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                          notes: notesCtrl.text.trim().isEmpty
+                              ? null
+                              : notesCtrl.text.trim(),
                         );
-                        ref.read(milkRecordsNotifierProvider.notifier).update(updated);
+                        ref
+                            .read(milkRecordsNotifierProvider.notifier)
+                            .update(updated);
                       } else {
                         final r = MilkRecordModel(
                           id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -834,17 +1311,23 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                           date: milkDate,
                           morningAmount: morning,
                           eveningAmount: evening,
-                          notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                          notes: notesCtrl.text.trim().isEmpty
+                              ? null
+                              : notesCtrl.text.trim(),
                         );
                         ref.read(milkRecordsNotifierProvider.notifier).add(r);
                       }
                       Navigator.pop(sheetCtx);
-                      ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-                        content: Text(isEdit
-                            ? 'Süt kaydı güncellendi'
-                            : 'Süt kaydı: ${(morning + evening).toStringAsFixed(1)} L'),
-                        backgroundColor: AppColors.success,
-                      ));
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isEdit
+                                ? 'Süt kaydı güncellendi'
+                                : 'Süt kaydı: ${(morning + evening).toStringAsFixed(1)} L',
+                          ),
+                          backgroundColor: AppColors.success,
+                        ),
+                      );
                     },
                     child: Text(isEdit ? 'Güncelle' : 'Kaydet'),
                   ),
@@ -856,13 +1339,23 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
                     child: TextButton.icon(
                       onPressed: () async {
                         Navigator.pop(sheetCtx);
-                        await ref.read(milkRecordsNotifierProvider.notifier).delete(existing.id);
-                        if (mounted) ScaffoldMessenger.of(ctx).showSnackBar(
-                          const SnackBar(content: Text('Süt kaydı silindi')),
-                        );
+                        await ref
+                            .read(milkRecordsNotifierProvider.notifier)
+                            .delete(existing.id);
+                        if (mounted)
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            const SnackBar(content: Text('Süt kaydı silindi')),
+                          );
                       },
-                      icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 18),
-                      label: const Text('Kaydı Sil', style: TextStyle(color: AppColors.error)),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Kaydı Sil',
+                        style: TextStyle(color: AppColors.error),
+                      ),
                     ),
                   ),
                 ],
@@ -881,13 +1374,35 @@ class _AnimalDetailViewState extends ConsumerState<_AnimalDetailView>
 }
 
 class _SheetItem extends StatelessWidget {
-  final IconData icon; final String label; final Color color; final VoidCallback onTap;
-  const _SheetItem({required this.icon, required this.label, required this.color, required this.onTap});
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  const _SheetItem({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)), child: Icon(icon, color: color, size: 20)),
-    title: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+    leading: Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, color: color, size: 20),
+    ),
+    title: Text(
+      label,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+    ),
+    trailing: const Icon(
+      Icons.chevron_right_rounded,
+      color: AppColors.textTertiary,
+    ),
     onTap: onTap,
   );
 }
@@ -925,17 +1440,27 @@ class _GeneralTab extends ConsumerWidget {
     AnimalModel? mother;
     AnimalModel? father;
     if (a.motherId != null && a.motherId!.isNotEmpty) {
-      try { mother = allAnimals.firstWhere((x) => x.id == a.motherId); } catch (_) {}
+      try {
+        mother = allAnimals.firstWhere((x) => x.id == a.motherId);
+      } catch (_) {}
     }
     if (a.fatherId != null && a.fatherId!.isNotEmpty) {
-      try { father = allAnimals.firstWhere((x) => x.id == a.fatherId); } catch (_) {}
+      try {
+        father = allAnimals.firstWhere((x) => x.id == a.fatherId);
+      } catch (_) {}
     }
-    final offspring = allAnimals.where((x) => x.motherId == a.id || x.fatherId == a.id).toList();
+    final offspring = allAnimals
+        .where((x) => x.motherId == a.id || x.fatherId == a.id)
+        .toList();
 
     // Tohumlayan erkek
     AnimalModel? mate;
-    if (a.inseminationMateId != null && a.inseminationMateId != '__other__' && a.inseminationMateId!.isNotEmpty) {
-      try { mate = allAnimals.firstWhere((x) => x.id == a.inseminationMateId); } catch (_) {}
+    if (a.inseminationMateId != null &&
+        a.inseminationMateId != '__other__' &&
+        a.inseminationMateId!.isNotEmpty) {
+      try {
+        mate = allAnimals.firstWhere((x) => x.id == a.inseminationMateId);
+      } catch (_) {}
     }
 
     return SingleChildScrollView(
@@ -962,9 +1487,21 @@ class _GeneralTab extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _SectionHeader('Fiziksel Bilgiler'),
-                _InfoRow(label: 'Doğum Tarihi', value: AppDateUtils.formatDate(a.birthDate)),
-                _InfoRow(label: 'Yaş', value: a.birthDate != null ? AppDateUtils.formatAge(a.birthDate!) : '-'),
-                _InfoRow(label: 'Ağırlık', value: a.weight != null ? '${a.weight} kg' : '-', isLast: true),
+                _InfoRow(
+                  label: 'Doğum Tarihi',
+                  value: AppDateUtils.formatDate(a.birthDate),
+                ),
+                _InfoRow(
+                  label: 'Yaş',
+                  value: a.birthDate != null
+                      ? AppDateUtils.formatAge(a.birthDate!)
+                      : '-',
+                ),
+                _InfoRow(
+                  label: 'Ağırlık',
+                  value: a.weight != null ? '${a.weight} kg' : '-',
+                  isLast: true,
+                ),
               ],
             ),
           ),
@@ -979,29 +1516,47 @@ class _GeneralTab extends ConsumerWidget {
                   _SectionHeader('Tohumlama'),
                   _InfoRow(
                     label: 'Tür',
-                    value: a.inseminationType == InseminationType.artificial ? 'Suni Tohumlama' : 'Doğal Tohumlama',
+                    value: a.inseminationType == InseminationType.artificial
+                        ? 'Suni Tohumlama'
+                        : 'Doğal Tohumlama',
                   ),
                   if (a.inseminationDate != null)
-                    _InfoRow(label: 'Tarih', value: AppDateUtils.formatDate(a.inseminationDate)),
+                    _InfoRow(
+                      label: 'Tarih',
+                      value: AppDateUtils.formatDate(a.inseminationDate),
+                    ),
                   // Suni tohumlama ek bilgileri
                   if (a.inseminationType == InseminationType.artificial) ...[
                     if (a.semenBrand != null && a.semenBrand!.isNotEmpty)
                       _InfoRow(label: 'Tohumun Markası', value: a.semenBrand!),
-                    if (a.inseminationVet != null && a.inseminationVet!.isNotEmpty)
+                    if (a.inseminationVet != null &&
+                        a.inseminationVet!.isNotEmpty)
                       _InfoRow(label: 'Veteriner', value: a.inseminationVet!),
                   ],
                   // Doğal tohumlama erkek hayvan bilgileri
                   if (a.inseminationType == InseminationType.natural) ...[
                     if (mate != null)
-                      _InfoRow(label: 'Erkek Hayvan', value: mate.name != null ? '${mate.name} (${mate.tagNumber})' : mate.tagNumber)
+                      _InfoRow(
+                        label: 'Erkek Hayvan',
+                        value: mate.name != null
+                            ? '${mate.name} (${mate.tagNumber})'
+                            : mate.tagNumber,
+                      )
                     else if (a.inseminationMateId == '__other__') ...[
-                      if (a.otherMateName != null && a.otherMateName!.isNotEmpty)
-                        _InfoRow(label: 'Erkek Hayvan', value: a.otherMateName!),
+                      if (a.otherMateName != null &&
+                          a.otherMateName!.isNotEmpty)
+                        _InfoRow(
+                          label: 'Erkek Hayvan',
+                          value: a.otherMateName!,
+                        ),
                       if (a.otherMateAge != null && a.otherMateAge!.isNotEmpty)
                         _InfoRow(label: 'Yaşı', value: a.otherMateAge!),
-                      if (a.otherMateOwner != null && a.otherMateOwner!.isNotEmpty)
+                      if (a.otherMateOwner != null &&
+                          a.otherMateOwner!.isNotEmpty)
                         _InfoRow(label: 'Sahibi', value: a.otherMateOwner!),
-                      if (a.otherMateName == null && a.otherMateAge == null && a.otherMateOwner == null)
+                      if (a.otherMateName == null &&
+                          a.otherMateAge == null &&
+                          a.otherMateOwner == null)
                         const _InfoRow(label: 'Erkek Hayvan', value: 'Diğer'),
                     ],
                   ],
@@ -1010,22 +1565,30 @@ class _GeneralTab extends ConsumerWidget {
                       label: 'Tahmini Doğum',
                       value: AppDateUtils.formatDate(a.expectedBirthDate),
                     ),
-                    Builder(builder: (_) {
-                      final today = DateTime.now();
-                      final exp = a.expectedBirthDate!;
-                      final diff = DateTime(exp.year, exp.month, exp.day)
-                          .difference(DateTime(today.year, today.month, today.day))
-                          .inDays;
-                      if (diff < 0) {
-                        return const _InfoRow(label: 'Durum', value: 'Doğum gerçekleşti', isLast: true);
-                      }
-                      return _InfoRow(
-                        label: 'Kalan Süre',
-                        value: diff == 0 ? 'Bugün!' : '$diff gün kaldı',
-                        isLast: true,
-                        highlight: diff <= 15,
-                      );
-                    }),
+                    Builder(
+                      builder: (_) {
+                        final today = DateTime.now();
+                        final exp = a.expectedBirthDate!;
+                        final diff = DateTime(exp.year, exp.month, exp.day)
+                            .difference(
+                              DateTime(today.year, today.month, today.day),
+                            )
+                            .inDays;
+                        if (diff < 0) {
+                          return const _InfoRow(
+                            label: 'Durum',
+                            value: 'Doğum gerçekleşti',
+                            isLast: true,
+                          );
+                        }
+                        return _InfoRow(
+                          label: 'Kalan Süre',
+                          value: diff == 0 ? 'Bugün!' : '$diff gün kaldı',
+                          isLast: true,
+                          highlight: diff <= 15,
+                        );
+                      },
+                    ),
                   ] else
                     const _InfoRow(label: 'Tarih', value: '-', isLast: true),
                 ],
@@ -1042,38 +1605,76 @@ class _GeneralTab extends ConsumerWidget {
                 children: [
                   _SectionHeader('Aile Ağacı'),
                   if (mother != null)
-                    _FamilyTile(label: 'Anne', animal: mother, color: Colors.pink),
+                    _FamilyTile(
+                      label: 'Anne',
+                      animal: mother,
+                      color: Colors.pink,
+                    ),
                   if (father != null)
-                    _FamilyTile(label: 'Baba', animal: father, color: Colors.blue),
+                    _FamilyTile(
+                      label: 'Baba',
+                      animal: father,
+                      color: Colors.blue,
+                    ),
                   if (offspring.isNotEmpty) ...[
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text('Yavrular', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                      child: Text(
+                        'Yavrular',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     ),
-                    ...offspring.map((o) => _FamilyTile(
-                      label: o.motherId == a.id ? 'Yavru (dişiden)' : 'Yavru (babadan)',
-                      animal: o,
-                      color: AppColors.primaryMedium,
-                    )),
+                    ...offspring.map(
+                      (o) => _FamilyTile(
+                        label: o.motherId == a.id
+                            ? 'Yavru (dişiden)'
+                            : 'Yavru (babadan)',
+                        animal: o,
+                        color: AppColors.primaryMedium,
+                      ),
+                    ),
                   ],
                 ],
               ),
             ),
           ],
 
-          if ((a.status == AnimalStatus.sold || a.status == AnimalStatus.transferred) && a.buyerEmail != null) ...[
+          if ((a.status == AnimalStatus.sold ||
+                  a.status == AnimalStatus.transferred) &&
+              a.buyerEmail != null) ...[
             const SizedBox(height: 12),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Satış Bilgisi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  const Text(
+                    'Satış Bilgisi',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.email_rounded, size: 16, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.email_rounded,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 8),
-                      Text(a.buyerEmail!, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+                      Text(
+                        a.buyerEmail!,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -1086,11 +1687,23 @@ class _GeneralTab extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Notlar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  const Text(
+                    'Notlar',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     a.notes!,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4, fontStyle: FontStyle.italic),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      height: 1.4,
+                      fontStyle: FontStyle.italic,
+                    ),
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1118,7 +1731,11 @@ class _FamilyTile extends StatelessWidget {
   final String label;
   final AnimalModel animal;
   final Color color;
-  const _FamilyTile({required this.label, required this.animal, required this.color});
+  const _FamilyTile({
+    required this.label,
+    required this.animal,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1130,8 +1747,9 @@ class _FamilyTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(10)),
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
             clipBehavior: Clip.hardEdge,
             child: animal.photoUrl != null
                 ? Image.network(
@@ -1146,10 +1764,22 @@ class _FamilyTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
               Text(
-                animal.name != null ? '${animal.name} (${animal.tagNumber})' : animal.tagNumber,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              Text(
+                animal.name != null
+                    ? '${animal.name} (${animal.tagNumber})'
+                    : animal.tagNumber,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ],
           ),
@@ -1162,7 +1792,14 @@ class _FamilyTile extends StatelessWidget {
                 color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: const Text('Detay', style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w500)),
+              child: const Text(
+                'Detay',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ),
         ],
@@ -1191,28 +1828,32 @@ class _HistoryTab extends ConsumerWidget {
     final allEvents = <_HistoryEvent>[];
 
     for (final v in vaccinations) {
-      allEvents.add(_HistoryEvent(
-        date: v.vaccinationDate,
-        title: v.vaccineName,
-        subtitle: v.veterinarian ?? 'Aşı yapıldı',
-        icon: Icons.vaccines_rounded,
-        color: AppColors.warning,
-        extra: v.cost != null ? CurrencyUtils.format(v.cost!) : null,
-        nextDate: v.nextVaccinationDate,
-        vaccination: v,
-      ));
+      allEvents.add(
+        _HistoryEvent(
+          date: v.vaccinationDate,
+          title: v.vaccineName,
+          subtitle: v.veterinarian ?? 'Aşı yapıldı',
+          icon: Icons.vaccines_rounded,
+          color: AppColors.warning,
+          extra: v.cost != null ? CurrencyUtils.format(v.cost!) : null,
+          nextDate: v.nextVaccinationDate,
+          vaccination: v,
+        ),
+      );
     }
 
     for (final m in milkRecords) {
-      allEvents.add(_HistoryEvent(
-        date: m.date,
-        title: 'Süt Kaydı',
-        subtitle: 'Sabah: ${m.morningAmount}L  Akşam: ${m.eveningAmount}L',
-        icon: Icons.water_drop_rounded,
-        color: AppColors.info,
-        extra: '${m.totalAmount.toStringAsFixed(1)} L',
-        milkRecord: m,
-      ));
+      allEvents.add(
+        _HistoryEvent(
+          date: m.date,
+          title: 'Süt Kaydı',
+          subtitle: 'Sabah: ${m.morningAmount}L  Akşam: ${m.eveningAmount}L',
+          icon: Icons.water_drop_rounded,
+          color: AppColors.info,
+          extra: '${m.totalAmount.toStringAsFixed(1)} L',
+          milkRecord: m,
+        ),
+      );
     }
 
     allEvents.sort((a, b) => b.date.compareTo(a.date));
@@ -1237,8 +1878,12 @@ class _HistoryTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40, height: 40,
-                decoration: BoxDecoration(color: e.color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: e.color.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: Icon(e.icon, color: e.color, size: 20),
               ),
               const SizedBox(width: 12),
@@ -1248,51 +1893,122 @@ class _HistoryTab extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(e.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+                        Expanded(
+                          child: Text(
+                            e.title,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                         if (e.extra != null)
-                          Text(e.extra!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: e.color)),
+                          Text(
+                            e.extra!,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: e.color,
+                            ),
+                          ),
                         const SizedBox(width: 4),
                         // Edit/Delete popup
                         PopupMenuButton<String>(
                           iconSize: 18,
                           padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.more_vert_rounded, color: AppColors.textTertiary, size: 18),
+                          icon: const Icon(
+                            Icons.more_vert_rounded,
+                            color: AppColors.textTertiary,
+                            size: 18,
+                          ),
                           onSelected: (action) {
                             if (action == 'edit') {
-                              if (e.vaccination != null) onEditVaccination(e.vaccination!);
-                              if (e.milkRecord != null) onEditMilk(e.milkRecord!);
+                              if (e.vaccination != null)
+                                onEditVaccination(e.vaccination!);
+                              if (e.milkRecord != null)
+                                onEditMilk(e.milkRecord!);
                             } else if (action == 'delete') {
                               if (e.vaccination != null) {
-                                ref.read(vaccinationsNotifierProvider.notifier).delete(e.vaccination!.id);
+                                ref
+                                    .read(vaccinationsNotifierProvider.notifier)
+                                    .delete(e.vaccination!.id);
                               }
                               if (e.milkRecord != null) {
-                                ref.read(milkRecordsNotifierProvider.notifier).delete(e.milkRecord!.id);
+                                ref
+                                    .read(milkRecordsNotifierProvider.notifier)
+                                    .delete(e.milkRecord!.id);
                               }
                             }
                           },
                           itemBuilder: (_) => [
-                            const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_rounded, size: 16), SizedBox(width: 8), Text('Düzenle')])),
-                            const PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.error), SizedBox(width: 8), Text('Sil', style: TextStyle(color: AppColors.error))])),
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.edit_rounded, size: 16),
+                                  SizedBox(width: 8),
+                                  Text('Düzenle'),
+                                ],
+                              ),
+                            ),
+                            const PopupMenuItem(
+                              value: 'delete',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 16,
+                                    color: AppColors.error,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Sil',
+                                    style: TextStyle(color: AppColors.error),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(e.subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(
+                      e.subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(AppDateUtils.formatDate(e.date), style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                    Text(
+                      AppDateUtils.formatDate(e.date),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
                     if (e.nextDate != null) ...[
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.event_rounded, size: 12, color: AppColors.textTertiary),
+                          const Icon(
+                            Icons.event_rounded,
+                            size: 12,
+                            color: AppColors.textTertiary,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             'Sonraki: ${AppDateUtils.formatDate(e.nextDate)} • ${AppDateUtils.formatDaysUntil(e.nextDate)}',
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppDateUtils.isExpiringSoon(e.nextDate) ? AppColors.warning : AppColors.textTertiary,
-                              fontWeight: AppDateUtils.isExpiringSoon(e.nextDate) ? FontWeight.w600 : FontWeight.w400,
+                              color: AppDateUtils.isExpiringSoon(e.nextDate)
+                                  ? AppColors.warning
+                                  : AppColors.textTertiary,
+                              fontWeight:
+                                  AppDateUtils.isExpiringSoon(e.nextDate)
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
                             ),
                           ),
                         ],
@@ -1321,9 +2037,15 @@ class _HistoryEvent {
   final MilkRecordModel? milkRecord;
 
   const _HistoryEvent({
-    required this.date, required this.title, required this.subtitle,
-    required this.icon, required this.color, this.extra, this.nextDate,
-    this.vaccination, this.milkRecord,
+    required this.date,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    this.extra,
+    this.nextDate,
+    this.vaccination,
+    this.milkRecord,
   });
 }
 
@@ -1333,13 +2055,28 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textSecondary,
+      ),
+    ),
   );
 }
 
 class _InfoRow extends StatelessWidget {
-  final String label; final String value; final bool isLast; final bool highlight;
-  const _InfoRow({required this.label, required this.value, this.isLast = false, this.highlight = false});
+  final String label;
+  final String value;
+  final bool isLast;
+  final bool highlight;
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.isLast = false,
+    this.highlight = false,
+  });
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -1347,8 +2084,27 @@ class _InfoRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            SizedBox(width: 120, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-            Expanded(child: Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: highlight ? AppColors.warning : AppColors.textPrimary), textAlign: TextAlign.right)),
+            SizedBox(
+              width: 120,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: highlight ? AppColors.warning : AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.right,
+              ),
+            ),
           ],
         ),
       ),

@@ -52,8 +52,8 @@ class AnimalModel extends Animal {
       birthDate: json['birthDate'] != null
           ? _parseDate(json['birthDate'])
           : json['birth_date'] != null
-              ? _parseDate(json['birth_date'])
-              : null,
+          ? _parseDate(json['birth_date'])
+          : null,
       gender: json['gender'] != null
           ? AnimalGender.values.firstWhere(
               (e) => e.name == json['gender'],
@@ -171,14 +171,28 @@ class AnimalModel extends Animal {
       notes: clearNotes ? null : (notes ?? this.notes),
       buyerEmail: clearBuyerEmail ? null : (buyerEmail ?? this.buyerEmail),
       saleDate: clearSaleDate ? null : (saleDate ?? this.saleDate),
-      inseminationType: clearInsemination ? null : (inseminationType ?? this.inseminationType),
-      inseminationDate: clearInsemination ? null : (inseminationDate ?? this.inseminationDate),
-      inseminationMateId: clearInsemination ? null : (inseminationMateId ?? this.inseminationMateId),
-      inseminationVet: clearInsemination ? null : (inseminationVet ?? this.inseminationVet),
+      inseminationType: clearInsemination
+          ? null
+          : (inseminationType ?? this.inseminationType),
+      inseminationDate: clearInsemination
+          ? null
+          : (inseminationDate ?? this.inseminationDate),
+      inseminationMateId: clearInsemination
+          ? null
+          : (inseminationMateId ?? this.inseminationMateId),
+      inseminationVet: clearInsemination
+          ? null
+          : (inseminationVet ?? this.inseminationVet),
       semenBrand: clearInsemination ? null : (semenBrand ?? this.semenBrand),
-      otherMateName: clearInsemination ? null : (otherMateName ?? this.otherMateName),
-      otherMateAge: clearInsemination ? null : (otherMateAge ?? this.otherMateAge),
-      otherMateOwner: clearInsemination ? null : (otherMateOwner ?? this.otherMateOwner),
+      otherMateName: clearInsemination
+          ? null
+          : (otherMateName ?? this.otherMateName),
+      otherMateAge: clearInsemination
+          ? null
+          : (otherMateAge ?? this.otherMateAge),
+      otherMateOwner: clearInsemination
+          ? null
+          : (otherMateOwner ?? this.otherMateOwner),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -202,13 +216,14 @@ class AnimalVaccinationModel extends AnimalVaccination {
       id: json['id'] as String? ?? '',
       animalId: (json['animalId'] ?? json['animal_id']) as String,
       vaccineName: (json['vaccineName'] ?? json['vaccine_name']) as String,
-      vaccinationDate:
-          _parseDate(json['vaccinationDate'] ?? json['vaccination_date']),
+      vaccinationDate: _parseDate(
+        json['vaccinationDate'] ?? json['vaccination_date'],
+      ),
       nextVaccinationDate: json['nextVaccinationDate'] != null
           ? _parseDate(json['nextVaccinationDate'])
           : json['next_vaccination_date'] != null
-              ? _parseDate(json['next_vaccination_date'])
-              : null,
+          ? _parseDate(json['next_vaccination_date'])
+          : null,
       veterinarian: json['veterinarian'] as String?,
       notes: json['notes'] as String?,
       cost: (json['cost'] as num?)?.toDouble(),
@@ -216,14 +231,14 @@ class AnimalVaccinationModel extends AnimalVaccination {
   }
 
   Map<String, dynamic> toJson() => {
-        'animalId': animalId,
-        'vaccineName': vaccineName,
-        'vaccinationDate': vaccinationDate.toIso8601String(),
-        'nextVaccinationDate': nextVaccinationDate?.toIso8601String(),
-        'veterinarian': veterinarian,
-        'notes': notes,
-        'cost': cost,
-      };
+    'animalId': animalId,
+    'vaccineName': vaccineName,
+    'vaccinationDate': vaccinationDate.toIso8601String(),
+    'nextVaccinationDate': nextVaccinationDate?.toIso8601String(),
+    'veterinarian': veterinarian,
+    'notes': notes,
+    'cost': cost,
+  };
 
   AnimalVaccinationModel copyWith({
     String? vaccineName,
@@ -236,11 +251,16 @@ class AnimalVaccinationModel extends AnimalVaccination {
     bool clearVeterinarian = false,
     bool clearCost = false,
   }) => AnimalVaccinationModel(
-    id: id, animalId: animalId,
+    id: id,
+    animalId: animalId,
     vaccineName: vaccineName ?? this.vaccineName,
     vaccinationDate: vaccinationDate ?? this.vaccinationDate,
-    nextVaccinationDate: clearNextDate ? null : (nextVaccinationDate ?? this.nextVaccinationDate),
-    veterinarian: clearVeterinarian ? null : (veterinarian ?? this.veterinarian),
+    nextVaccinationDate: clearNextDate
+        ? null
+        : (nextVaccinationDate ?? this.nextVaccinationDate),
+    veterinarian: clearVeterinarian
+        ? null
+        : (veterinarian ?? this.veterinarian),
     notes: notes ?? this.notes,
     cost: clearCost ? null : (cost ?? this.cost),
   );
@@ -261,21 +281,21 @@ class MilkRecordModel extends MilkRecord {
       id: json['id'] as String? ?? '',
       animalId: (json['animalId'] ?? json['animal_id']) as String,
       date: _parseDate(json['date']),
-      morningAmount:
-          ((json['morningAmount'] ?? json['morning_amount']) as num).toDouble(),
-      eveningAmount:
-          ((json['eveningAmount'] ?? json['evening_amount']) as num).toDouble(),
+      morningAmount: ((json['morningAmount'] ?? json['morning_amount']) as num)
+          .toDouble(),
+      eveningAmount: ((json['eveningAmount'] ?? json['evening_amount']) as num)
+          .toDouble(),
       notes: json['notes'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'animalId': animalId,
-        'date': date.toIso8601String(),
-        'morningAmount': morningAmount,
-        'eveningAmount': eveningAmount,
-        'notes': notes,
-      };
+    'animalId': animalId,
+    'date': date.toIso8601String(),
+    'morningAmount': morningAmount,
+    'eveningAmount': eveningAmount,
+    'notes': notes,
+  };
 
   MilkRecordModel copyWith({
     DateTime? date,
@@ -283,7 +303,8 @@ class MilkRecordModel extends MilkRecord {
     double? eveningAmount,
     String? notes,
   }) => MilkRecordModel(
-    id: id, animalId: animalId,
+    id: id,
+    animalId: animalId,
     date: date ?? this.date,
     morningAmount: morningAmount ?? this.morningAmount,
     eveningAmount: eveningAmount ?? this.eveningAmount,

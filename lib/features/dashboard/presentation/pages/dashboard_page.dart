@@ -958,7 +958,7 @@ class _DashboardHeaderDelegate extends SliverPersistentHeaderDelegate {
   // Basligin yuksekligi. Icerik bundan kisa kaldigi icin altta kalan
   // bosluk, yazilarla hava karti arasindaki mesafe olarak gorunuyor.
   // 132'de mesafe fazlaydi; dortte bir kisaltildi.
-  static const double _headerH = 125.0;
+  static const double _headerH = 124.0;
 
   const _DashboardHeaderDelegate({
     required this.statusBarHeight,
@@ -1487,7 +1487,10 @@ class _WeatherDetailSheetState extends State<_WeatherDetailSheet>
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Container(
-      height: screenHeight * 0.87,
+      // Ekranin %87'si neredeyse her seyi ortuyordu. Basligi ve hava
+      // kartini acikta birakacak kadar asagida duruyor; liste zaten
+      // kaydiriliyor, gorunen satir sayisi kisitlamiyor.
+      height: screenHeight * 0.65,
       decoration: const BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -2681,7 +2684,9 @@ class _YakitSutunu extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              fiyat.toStringAsFixed(2),
+              // Ayni kartta yuzdeler virgulluyken (0,0%) fiyatin nokta
+              // ile yazilmasi tutarsizdi.
+              fiyat.toStringAsFixed(2).replaceAll('.', ','),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,

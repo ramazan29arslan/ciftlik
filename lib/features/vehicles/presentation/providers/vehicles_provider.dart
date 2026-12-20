@@ -36,7 +36,12 @@ class VehiclesNotifier extends StateNotifier<List<VehicleModel>> {
   Future<void> add(VehicleModel v) async {
     state = [...state, v];
     try {
-      await _firestore.set(farmId: _farmId, collection: 'vehicles', docId: v.id, data: v.toJson());
+      await _firestore.set(
+        farmId: _farmId,
+        collection: 'vehicles',
+        docId: v.id,
+        data: v.toJson(),
+      );
       _log.log(
         action: LogAction.eklendi,
         entityType: 'vehicle',
@@ -52,19 +57,31 @@ class VehiclesNotifier extends StateNotifier<List<VehicleModel>> {
   Future<void> update(VehicleModel v) async {
     state = state.map((x) => x.id == v.id ? v : x).toList();
     try {
-      await _firestore.update(farmId: _farmId, collection: 'vehicles', docId: v.id, data: v.toJson());
+      await _firestore.update(
+        farmId: _farmId,
+        collection: 'vehicles',
+        docId: v.id,
+        data: v.toJson(),
+      );
       _log.log(
         action: LogAction.guncellendi,
         entityType: 'vehicle',
         entityId: v.id,
         entityName: v.plate ?? '${v.brand} ${v.model}',
       );
-    } catch (_) { rethrow; }
+    } catch (_) {
+      rethrow;
+    }
   }
 
   Future<void> delete(String id) async {
-    final existing = state.firstWhere((v) => v.id == id, orElse: () => state.first);
-    final name = state.any((v) => v.id == id) ? (existing.plate ?? '${existing.brand} ${existing.model}') : id;
+    final existing = state.firstWhere(
+      (v) => v.id == id,
+      orElse: () => state.first,
+    );
+    final name = state.any((v) => v.id == id)
+        ? (existing.plate ?? '${existing.brand} ${existing.model}')
+        : id;
     await _firestore.delete(farmId: _farmId, collection: 'vehicles', docId: id);
     _log.log(
       action: LogAction.silindi,
@@ -75,7 +92,11 @@ class VehiclesNotifier extends StateNotifier<List<VehicleModel>> {
   }
 
   VehicleModel? getById(String id) {
-    try { return state.firstWhere((v) => v.id == id); } catch (_) { return null; }
+    try {
+      return state.firstWhere((v) => v.id == id);
+    } catch (_) {
+      return null;
+    }
   }
 }
 
@@ -106,7 +127,12 @@ class FuelNotifier extends StateNotifier<List<FuelRecordModel>> {
   Future<void> add(FuelRecordModel r) async {
     state = [...state, r];
     try {
-      await _firestore.set(farmId: _farmId, collection: 'fuelRecords', docId: r.id, data: r.toJson());
+      await _firestore.set(
+        farmId: _farmId,
+        collection: 'fuelRecords',
+        docId: r.id,
+        data: r.toJson(),
+      );
       _log.log(
         action: LogAction.eklendi,
         entityType: 'fuelRecord',
@@ -122,16 +148,25 @@ class FuelNotifier extends StateNotifier<List<FuelRecordModel>> {
 
   Future<void> update(FuelRecordModel r) async {
     state = state.map((x) => x.id == r.id ? r : x).toList();
-    await _firestore.update(farmId: _farmId, collection: 'fuelRecords', docId: r.id, data: r.toJson());
+    await _firestore.update(
+      farmId: _farmId,
+      collection: 'fuelRecords',
+      docId: r.id,
+      data: r.toJson(),
+    );
   }
 
-  Future<void> delete(String id) => _firestore.delete(
-        farmId: _farmId, collection: 'fuelRecords', docId: id);
+  Future<void> delete(String id) =>
+      _firestore.delete(farmId: _farmId, collection: 'fuelRecords', docId: id);
 
   Future<void> deleteByVehicle(String vehicleId) async {
     final toDelete = state.where((r) => r.vehicleId == vehicleId).toList();
     for (final r in toDelete) {
-      await _firestore.delete(farmId: _farmId, collection: 'fuelRecords', docId: r.id);
+      await _firestore.delete(
+        farmId: _farmId,
+        collection: 'fuelRecords',
+        docId: r.id,
+      );
     }
   }
 }
@@ -163,7 +198,12 @@ class MaintenanceNotifier extends StateNotifier<List<MaintenanceRecordModel>> {
   Future<void> add(MaintenanceRecordModel r) async {
     state = [...state, r];
     try {
-      await _firestore.set(farmId: _farmId, collection: 'maintenanceRecords', docId: r.id, data: r.toJson());
+      await _firestore.set(
+        farmId: _farmId,
+        collection: 'maintenanceRecords',
+        docId: r.id,
+        data: r.toJson(),
+      );
       _log.log(
         action: LogAction.eklendi,
         entityType: 'maintenance',
@@ -179,20 +219,34 @@ class MaintenanceNotifier extends StateNotifier<List<MaintenanceRecordModel>> {
   Future<void> update(MaintenanceRecordModel r) async {
     state = state.map((x) => x.id == r.id ? r : x).toList();
     try {
-      await _firestore.update(farmId: _farmId, collection: 'maintenanceRecords', docId: r.id, data: r.toJson());
+      await _firestore.update(
+        farmId: _farmId,
+        collection: 'maintenanceRecords',
+        docId: r.id,
+        data: r.toJson(),
+      );
       _log.log(
         action: LogAction.guncellendi,
         entityType: 'maintenance',
         entityId: r.id,
         entityName: r.maintenanceType,
       );
-    } catch (_) { rethrow; }
+    } catch (_) {
+      rethrow;
+    }
   }
 
   Future<void> delete(String id) async {
-    final existing = state.firstWhere((r) => r.id == id, orElse: () => state.first);
+    final existing = state.firstWhere(
+      (r) => r.id == id,
+      orElse: () => state.first,
+    );
     final name = state.any((r) => r.id == id) ? existing.maintenanceType : id;
-    await _firestore.delete(farmId: _farmId, collection: 'maintenanceRecords', docId: id);
+    await _firestore.delete(
+      farmId: _farmId,
+      collection: 'maintenanceRecords',
+      docId: id,
+    );
     _log.log(
       action: LogAction.silindi,
       entityType: 'maintenance',
@@ -204,7 +258,11 @@ class MaintenanceNotifier extends StateNotifier<List<MaintenanceRecordModel>> {
   Future<void> deleteByVehicle(String vehicleId) async {
     final toDelete = state.where((r) => r.vehicleId == vehicleId).toList();
     for (final r in toDelete) {
-      await _firestore.delete(farmId: _farmId, collection: 'maintenanceRecords', docId: r.id);
+      await _firestore.delete(
+        farmId: _farmId,
+        collection: 'maintenanceRecords',
+        docId: r.id,
+      );
     }
   }
 }
@@ -213,95 +271,140 @@ class MaintenanceNotifier extends StateNotifier<List<MaintenanceRecordModel>> {
 
 final vehiclesNotifierProvider =
     StateNotifierProvider<VehiclesNotifier, List<VehicleModel>>((ref) {
-  final farmId = ref.watch(activeFarmIdProvider) ?? '';
-  final firestore = ref.watch(firestoreServiceProvider);
-  final log = ref.watch(activityLogServiceProvider);
-  return VehiclesNotifier(firestore, farmId, log);
-});
+      final farmId = ref.watch(activeFarmIdProvider) ?? '';
+      final firestore = ref.watch(firestoreServiceProvider);
+      final log = ref.watch(activityLogServiceProvider);
+      return VehiclesNotifier(firestore, farmId, log);
+    });
 
 final fuelNotifierProvider =
     StateNotifierProvider<FuelNotifier, List<FuelRecordModel>>((ref) {
-  final farmId = ref.watch(activeFarmIdProvider) ?? '';
-  final firestore = ref.watch(firestoreServiceProvider);
-  final log = ref.watch(activityLogServiceProvider);
-  return FuelNotifier(firestore, farmId, log);
-});
+      final farmId = ref.watch(activeFarmIdProvider) ?? '';
+      final firestore = ref.watch(firestoreServiceProvider);
+      final log = ref.watch(activityLogServiceProvider);
+      return FuelNotifier(firestore, farmId, log);
+    });
 
 final maintenanceNotifierProvider =
-    StateNotifierProvider<MaintenanceNotifier, List<MaintenanceRecordModel>>((ref) {
-  final farmId = ref.watch(activeFarmIdProvider) ?? '';
-  final firestore = ref.watch(firestoreServiceProvider);
-  final log = ref.watch(activityLogServiceProvider);
-  return MaintenanceNotifier(firestore, farmId, log);
-});
+    StateNotifierProvider<MaintenanceNotifier, List<MaintenanceRecordModel>>((
+      ref,
+    ) {
+      final farmId = ref.watch(activeFarmIdProvider) ?? '';
+      final firestore = ref.watch(firestoreServiceProvider);
+      final log = ref.watch(activityLogServiceProvider);
+      return MaintenanceNotifier(firestore, farmId, log);
+    });
 
 final vehiclesProvider = Provider.family<List<VehicleModel>, String>(
   (ref, farmId) => ref.watch(vehiclesNotifierProvider),
 );
 
-final vehicleDetailProvider = Provider.family<VehicleModel?, String>(
-  (ref, id) {
-    try { return ref.watch(vehiclesNotifierProvider).firstWhere((v) => v.id == id); }
-    catch (_) { return null; }
-  },
-);
+final vehicleDetailProvider = Provider.family<VehicleModel?, String>((ref, id) {
+  try {
+    return ref.watch(vehiclesNotifierProvider).firstWhere((v) => v.id == id);
+  } catch (_) {
+    return null;
+  }
+});
 
 final fuelRecordsProvider = Provider.family<List<FuelRecordModel>, String>(
-  (ref, vehicleId) =>
-      ref.watch(fuelNotifierProvider).where((f) => f.vehicleId == vehicleId).toList(),
+  (ref, vehicleId) => ref
+      .watch(fuelNotifierProvider)
+      .where((f) => f.vehicleId == vehicleId)
+      .toList(),
 );
 
 final maintenanceRecordsProvider =
     Provider.family<List<MaintenanceRecordModel>, String>(
-  (ref, vehicleId) =>
-      ref.watch(maintenanceNotifierProvider).where((m) => m.vehicleId == vehicleId).toList(),
-);
+      (ref, vehicleId) => ref
+          .watch(maintenanceNotifierProvider)
+          .where((m) => m.vehicleId == vehicleId)
+          .toList(),
+    );
 
-final monthlyFuelCostProvider = Provider.family<double, String>(
-  (ref, farmId) {
-    final now = DateTime.now();
-    return ref.watch(fuelNotifierProvider).fold(0.0, (sum, f) {
-      if (f.date.year == now.year && f.date.month == now.month) return sum + f.totalCost;
-      return sum;
-    });
-  },
-);
+final monthlyFuelCostProvider = Provider.family<double, String>((ref, farmId) {
+  final now = DateTime.now();
+  return ref.watch(fuelNotifierProvider).fold(0.0, (sum, f) {
+    if (f.date.year == now.year && f.date.month == now.month)
+      return sum + f.totalCost;
+    return sum;
+  });
+});
 
 // ── Helpers ───────────────────────────────────────────────
 
 VehicleModel createVehicle({
   required String userId,
-  required String type, required String brand, required String model,
-  int? year, String? plate, String? chassisNo, String? engineNo,
-  int? enginePower, int? engineCC, String? fuelType,
-  double? currentKm, double? workingHours,
-  VehicleStatus status = VehicleStatus.active, String? notes, String? photoUrl,
+  required String type,
+  required String brand,
+  required String model,
+  int? year,
+  String? plate,
+  String? chassisNo,
+  String? engineNo,
+  int? enginePower,
+  int? engineCC,
+  String? fuelType,
+  double? currentKm,
+  double? workingHours,
+  VehicleStatus status = VehicleStatus.active,
+  String? notes,
+  String? photoUrl,
 }) => VehicleModel(
-  id: _uuid.v4(), farmId: userId, type: type, brand: brand, model: model,
-  year: year, plate: plate, chassisNo: chassisNo, engineNo: engineNo,
-  enginePower: enginePower, engineCC: engineCC, fuelType: fuelType,
-  currentKm: currentKm, workingHours: workingHours,
-  status: status, notes: notes, photoUrl: photoUrl,
-  createdAt: DateTime.now(), updatedAt: DateTime.now(),
+  id: _uuid.v4(),
+  farmId: userId,
+  type: type,
+  brand: brand,
+  model: model,
+  year: year,
+  plate: plate,
+  chassisNo: chassisNo,
+  engineNo: engineNo,
+  enginePower: enginePower,
+  engineCC: engineCC,
+  fuelType: fuelType,
+  currentKm: currentKm,
+  workingHours: workingHours,
+  status: status,
+  notes: notes,
+  photoUrl: photoUrl,
+  createdAt: DateTime.now(),
+  updatedAt: DateTime.now(),
 );
 
 FuelRecordModel createFuelRecord({
-  required String vehicleId, required DateTime date,
-  required double liters, required double pricePerLiter,
-  double? currentKm, String? notes,
+  required String vehicleId,
+  required DateTime date,
+  required double liters,
+  required double pricePerLiter,
+  double? currentKm,
+  String? notes,
 }) => FuelRecordModel(
-  id: _uuid.v4(), vehicleId: vehicleId, date: date,
-  liters: liters, pricePerLiter: pricePerLiter,
+  id: _uuid.v4(),
+  vehicleId: vehicleId,
+  date: date,
+  liters: liters,
+  pricePerLiter: pricePerLiter,
   totalCost: liters * pricePerLiter,
-  currentKm: currentKm, notes: notes,
+  currentKm: currentKm,
+  notes: notes,
 );
 
 MaintenanceRecordModel createMaintenanceRecord({
-  required String vehicleId, required String maintenanceType,
-  required DateTime maintenanceDate, DateTime? nextMaintenanceDate,
-  double? cost, String? serviceProvider, String? notes,
+  required String vehicleId,
+  required String maintenanceType,
+  required DateTime maintenanceDate,
+  DateTime? nextMaintenanceDate,
+  double? cost,
+  String? serviceProvider,
+  String? notes,
 }) => MaintenanceRecordModel(
-  id: _uuid.v4(), vehicleId: vehicleId, maintenanceType: maintenanceType,
-  maintenanceDate: maintenanceDate, nextMaintenanceDate: nextMaintenanceDate,
-  cost: cost, serviceProvider: serviceProvider, notes: notes,
+  id: _uuid.v4(),
+  vehicleId: vehicleId,
+  maintenanceType: maintenanceType,
+  maintenanceDate: maintenanceDate,
+  nextMaintenanceDate: nextMaintenanceDate,
+  cost: cost,
+  serviceProvider: serviceProvider,
+  notes: notes,
 );

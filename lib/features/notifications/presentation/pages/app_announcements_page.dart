@@ -31,8 +31,7 @@ class _AppAnnouncementsPageState extends ConsumerState<AppAnnouncementsPage> {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Uygulama Bildirimleri')),
       body: announcementsAsync.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const AppEmptyState(
           icon: Icons.notifications_none_rounded,
           title: 'Bildirimler yüklenemedi',
@@ -42,8 +41,7 @@ class _AppAnnouncementsPageState extends ConsumerState<AppAnnouncementsPage> {
             return const AppEmptyState(
               icon: Icons.notifications_none_rounded,
               title: 'Bildirim yok',
-              subtitle:
-                  'Uygulama güncellemeleri ve duyurular burada görünür',
+              subtitle: 'Uygulama güncellemeleri ve duyurular burada görünür',
             );
           }
           return ListView.separated(
@@ -89,8 +87,7 @@ class _AnnouncementCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(
-              child: Text(item.typeEmoji,
-                  style: const TextStyle(fontSize: 22)),
+              child: Text(item.typeEmoji, style: const TextStyle(fontSize: 22)),
             ),
           ),
           const SizedBox(width: 12),
@@ -112,7 +109,9 @@ class _AnnouncementCard extends StatelessWidget {
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: _color.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(6),
@@ -120,9 +119,10 @@ class _AnnouncementCard extends StatelessWidget {
                       child: Text(
                         item.typeLabel,
                         style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: _color),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: _color,
+                        ),
                       ),
                     ),
                   ],
@@ -131,25 +131,29 @@ class _AnnouncementCard extends StatelessWidget {
                 Text(
                   item.body,
                   style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                      height: 1.4),
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
                 ),
                 if (item.version != null) ...[
                   const SizedBox(height: 4),
                   Text(
                     'v${item.version}',
                     style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textTertiary,
-                        fontStyle: FontStyle.italic),
+                      fontSize: 11,
+                      color: AppColors.textTertiary,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 4),
                 Text(
                   _formatDate(item.createdAt),
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.textTertiary),
+                    fontSize: 11,
+                    color: AppColors.textTertiary,
+                  ),
                 ),
               ],
             ),

@@ -49,7 +49,8 @@ class BuildingData {
       constructionYear: json['constructionYear'] as int?,
       notes: json['notes'] as String?,
       photoUrl: json['photoUrl'] as String?,
-      devices: (json['devices'] as List<dynamic>?)
+      devices:
+          (json['devices'] as List<dynamic>?)
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??
           const [],
@@ -59,18 +60,22 @@ class BuildingData {
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'type': type,
-        'area': area,
-        'constructionYear': constructionYear,
-        'notes': notes,
-        'photoUrl': photoUrl,
-        'devices': devices,
-      };
+    'name': name,
+    'type': type,
+    'area': area,
+    'constructionYear': constructionYear,
+    'notes': notes,
+    'photoUrl': photoUrl,
+    'devices': devices,
+  };
 
   BuildingData copyWith({
-    String? name, String? type, double? area,
-    int? constructionYear, String? notes, String? photoUrl,
+    String? name,
+    String? type,
+    double? area,
+    int? constructionYear,
+    String? notes,
+    String? photoUrl,
     List<Map<String, dynamic>>? devices,
   }) => BuildingData(
     id: id,
@@ -110,7 +115,12 @@ class BuildingsNotifier extends StateNotifier<List<BuildingData>> {
   }
 
   Future<void> add(BuildingData b) async {
-    await _firestore.set(farmId: _farmId, collection: 'buildings', docId: b.id, data: b.toJson());
+    await _firestore.set(
+      farmId: _farmId,
+      collection: 'buildings',
+      docId: b.id,
+      data: b.toJson(),
+    );
     _log.log(
       action: LogAction.eklendi,
       entityType: 'building',
@@ -120,7 +130,12 @@ class BuildingsNotifier extends StateNotifier<List<BuildingData>> {
   }
 
   Future<void> update(BuildingData b) async {
-    await _firestore.update(farmId: _farmId, collection: 'buildings', docId: b.id, data: b.toJson());
+    await _firestore.update(
+      farmId: _farmId,
+      collection: 'buildings',
+      docId: b.id,
+      data: b.toJson(),
+    );
     _log.log(
       action: LogAction.guncellendi,
       entityType: 'building',
@@ -130,9 +145,16 @@ class BuildingsNotifier extends StateNotifier<List<BuildingData>> {
   }
 
   Future<void> delete(String id) async {
-    final existing = state.firstWhere((b) => b.id == id, orElse: () => state.first);
+    final existing = state.firstWhere(
+      (b) => b.id == id,
+      orElse: () => state.first,
+    );
     final name = state.any((b) => b.id == id) ? existing.name : id;
-    await _firestore.delete(farmId: _farmId, collection: 'buildings', docId: id);
+    await _firestore.delete(
+      farmId: _farmId,
+      collection: 'buildings',
+      docId: id,
+    );
     _log.log(
       action: LogAction.silindi,
       entityType: 'building',
@@ -142,17 +164,21 @@ class BuildingsNotifier extends StateNotifier<List<BuildingData>> {
   }
 
   BuildingData? getById(String id) {
-    try { return state.firstWhere((b) => b.id == id); } catch (_) { return null; }
+    try {
+      return state.firstWhere((b) => b.id == id);
+    } catch (_) {
+      return null;
+    }
   }
 }
 
 final buildingsNotifierProvider =
     StateNotifierProvider<BuildingsNotifier, List<BuildingData>>((ref) {
-  final farmId = ref.watch(activeFarmIdProvider) ?? '';
-  final firestore = ref.watch(firestoreServiceProvider);
-  final log = ref.watch(activityLogServiceProvider);
-  return BuildingsNotifier(firestore, farmId, log);
-});
+      final farmId = ref.watch(activeFarmIdProvider) ?? '';
+      final firestore = ref.watch(firestoreServiceProvider);
+      final log = ref.watch(activityLogServiceProvider);
+      return BuildingsNotifier(firestore, farmId, log);
+    });
 
 final buildingsProvider = Provider<List<BuildingData>>(
   (ref) => ref.watch(buildingsNotifierProvider),

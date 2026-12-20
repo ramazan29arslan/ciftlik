@@ -33,17 +33,12 @@ class AppEmptyState extends StatelessWidget {
                 color: AppColors.primarySurface,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 36,
-                color: AppColors.primaryMedium,
-              ),
+              child: Icon(icon, size: 36, color: AppColors.primaryMedium),
             ),
             const SizedBox(height: 20),
             Text(
               title,
               style: const TextStyle(
-                
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -55,7 +50,6 @@ class AppEmptyState extends StatelessWidget {
               Text(
                 subtitle!,
                 style: const TextStyle(
-                  
                   fontSize: 14,
                   color: AppColors.textSecondary,
                   height: 1.5,
@@ -65,11 +59,7 @@ class AppEmptyState extends StatelessWidget {
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 24),
-              AppButton(
-                label: actionLabel!,
-                onPressed: onAction,
-                width: 200,
-              ),
+              AppButton(label: actionLabel!, onPressed: onAction, width: 200),
             ],
           ],
         ),
@@ -98,7 +88,6 @@ class AppLoadingState extends StatelessWidget {
             Text(
               message!,
               style: const TextStyle(
-                
                 fontSize: 14,
                 color: AppColors.textSecondary,
               ),
@@ -114,11 +103,7 @@ class AppErrorState extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
-  const AppErrorState({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const AppErrorState({super.key, required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +130,6 @@ class AppErrorState extends StatelessWidget {
             const Text(
               'Bir hata oluştu',
               style: TextStyle(
-                
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -155,7 +139,6 @@ class AppErrorState extends StatelessWidget {
             Text(
               message,
               style: const TextStyle(
-                
                 fontSize: 13,
                 color: AppColors.textSecondary,
               ),
@@ -163,11 +146,7 @@ class AppErrorState extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 20),
-              AppButton(
-                label: 'Tekrar Dene',
-                onPressed: onRetry,
-                width: 160,
-              ),
+              AppButton(label: 'Tekrar Dene', onPressed: onRetry, width: 160),
             ],
           ],
         ),

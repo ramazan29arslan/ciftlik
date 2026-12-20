@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/models/document_model.dart';
-import '../../../../core/services/firestore_service.dart' show FirestoreService, firestoreServiceProvider;
+import '../../../../core/services/firestore_service.dart'
+    show FirestoreService, firestoreServiceProvider;
 import '../../../farms/presentation/providers/farm_provider.dart';
 
 const _uuid = Uuid();
@@ -60,11 +61,8 @@ class DocumentsNotifier extends StateNotifier<List<EntityDocument>> {
     }
   }
 
-  Future<void> delete(String id) => _firestore.delete(
-    farmId: _farmId,
-    collection: 'documents',
-    docId: id,
-  );
+  Future<void> delete(String id) =>
+      _firestore.delete(farmId: _farmId, collection: 'documents', docId: id);
 
   List<EntityDocument> forEntity(String entityId) =>
       state.where((d) => d.entityId == entityId).toList();
@@ -72,17 +70,18 @@ class DocumentsNotifier extends StateNotifier<List<EntityDocument>> {
 
 final documentsNotifierProvider =
     StateNotifierProvider<DocumentsNotifier, List<EntityDocument>>((ref) {
-  final farmId = ref.watch(activeFarmIdProvider) ?? '';
-  final firestore = ref.watch(firestoreServiceProvider);
-  return DocumentsNotifier(firestore, farmId);
-});
+      final farmId = ref.watch(activeFarmIdProvider) ?? '';
+      final firestore = ref.watch(firestoreServiceProvider);
+      return DocumentsNotifier(firestore, farmId);
+    });
 
-final entityDocumentsProvider = Provider.family<List<EntityDocument>, String>(
-  (ref, entityId) {
-    final all = ref.watch(documentsNotifierProvider);
-    return all.where((d) => d.entityId == entityId).toList();
-  },
-);
+final entityDocumentsProvider = Provider.family<List<EntityDocument>, String>((
+  ref,
+  entityId,
+) {
+  final all = ref.watch(documentsNotifierProvider);
+  return all.where((d) => d.entityId == entityId).toList();
+});
 
 // Documents expiring within 10 days (for notifications)
 final expiringDocumentsProvider = Provider<List<EntityDocument>>((ref) {

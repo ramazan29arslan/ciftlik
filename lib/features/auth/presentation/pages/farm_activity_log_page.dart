@@ -10,7 +10,8 @@ class FarmActivityLogPage extends ConsumerStatefulWidget {
   const FarmActivityLogPage({super.key});
 
   @override
-  ConsumerState<FarmActivityLogPage> createState() => _FarmActivityLogPageState();
+  ConsumerState<FarmActivityLogPage> createState() =>
+      _FarmActivityLogPageState();
 }
 
 class _FarmActivityLogPageState extends ConsumerState<FarmActivityLogPage> {
@@ -59,8 +60,12 @@ class _FarmActivityLogPageState extends ConsumerState<FarmActivityLogPage> {
                       selectedColor: AppColors.primarySurface,
                       checkmarkColor: AppColors.primary,
                       labelStyle: TextStyle(
-                        color: selected ? AppColors.primary : AppColors.textSecondary,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   );
@@ -87,10 +92,7 @@ class _FilteredLogList extends StatelessWidget {
   final ActivityLogService logService;
   final String entityType;
 
-  const _FilteredLogList({
-    required this.logService,
-    required this.entityType,
-  });
+  const _FilteredLogList({required this.logService, required this.entityType});
 
   @override
   Widget build(BuildContext context) {
@@ -106,10 +108,16 @@ class _FilteredLogList extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.history_rounded, size: 48, color: AppColors.textTertiary),
+                Icon(
+                  Icons.history_rounded,
+                  size: 48,
+                  color: AppColors.textTertiary,
+                ),
                 const SizedBox(height: 8),
-                Text('Henüz kayıt yok',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                Text(
+                  'Henüz kayıt yok',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
               ],
             ),
           );
@@ -131,28 +139,41 @@ class _LogCard extends StatelessWidget {
 
   Color _actionColor(LogAction a) {
     switch (a) {
-      case LogAction.eklendi: return const Color(0xFF2E7D32);
-      case LogAction.guncellendi: return const Color(0xFFE65100);
-      case LogAction.silindi: return const Color(0xFFC62828);
+      case LogAction.eklendi:
+        return const Color(0xFF2E7D32);
+      case LogAction.guncellendi:
+        return const Color(0xFFE65100);
+      case LogAction.silindi:
+        return const Color(0xFFC62828);
     }
   }
 
   IconData _entityIcon(String type) {
     switch (type) {
-      case 'animal': return Icons.pets_rounded;
-      case 'vehicle': return Icons.agriculture_rounded;
-      case 'building': return Icons.home_work_rounded;
-      case 'vaccination': return Icons.vaccines_rounded;
-      case 'milkRecord': return Icons.water_drop_rounded;
-      case 'fuelRecord': return Icons.local_gas_station_rounded;
-      case 'maintenance': return Icons.build_rounded;
-      default: return Icons.history_rounded;
+      case 'animal':
+        return Icons.pets_rounded;
+      case 'vehicle':
+        return Icons.agriculture_rounded;
+      case 'building':
+        return Icons.home_work_rounded;
+      case 'vaccination':
+        return Icons.vaccines_rounded;
+      case 'milkRecord':
+        return Icons.water_drop_rounded;
+      case 'fuelRecord':
+        return Icons.local_gas_station_rounded;
+      case 'maintenance':
+        return Icons.build_rounded;
+      default:
+        return Icons.history_rounded;
     }
   }
 
   String _formatDate(DateTime dt) {
-    final d = '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${dt.year}';
-    final t = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final d =
+        '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${dt.year}';
+    final t =
+        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     return '$d $t';
   }
 
@@ -174,7 +195,8 @@ class _LogCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 36, height: 36,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
                 color: color.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(10),
@@ -189,37 +211,77 @@ class _LogCard extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: color.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(log.action.label,
-                            style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w700)),
+                        child: Text(
+                          log.action.label,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: color,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(log.entityName,
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          log.entityName,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
                   if (log.details != null) ...[
                     const SizedBox(height: 2),
-                    Text(log.details!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(
+                      log.details!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.person_outline_rounded, size: 12, color: AppColors.textTertiary),
+                      const Icon(
+                        Icons.person_outline_rounded,
+                        size: 12,
+                        color: AppColors.textTertiary,
+                      ),
                       const SizedBox(width: 3),
-                      Text(log.userName, style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                      Text(
+                        log.userName,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
                       const Spacer(),
-                      const Icon(Icons.access_time_rounded, size: 12, color: AppColors.textTertiary),
+                      const Icon(
+                        Icons.access_time_rounded,
+                        size: 12,
+                        color: AppColors.textTertiary,
+                      ),
                       const SizedBox(width: 3),
-                      Text(_formatDate(log.timestamp), style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                      Text(
+                        _formatDate(log.timestamp),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
                     ],
                   ),
                 ],

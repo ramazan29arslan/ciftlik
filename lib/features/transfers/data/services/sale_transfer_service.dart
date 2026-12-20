@@ -62,9 +62,11 @@ class SaleTransferService {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .handleError((_) {})
-        .map((s) => s.docs
-            .map((d) => SaleTransfer.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (s) => s.docs
+              .map((d) => SaleTransfer.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 
   /// Stream of transfers incoming to the current user (as buyer).
@@ -75,15 +77,19 @@ class SaleTransferService {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .handleError((_) {})
-        .map((s) => s.docs
-            .map((d) => SaleTransfer.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (s) => s.docs
+              .map((d) => SaleTransfer.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 
   /// Count of pending incoming transfers for badge display.
   Stream<int> pendingIncomingCount(String buyerEmail) {
-    return incomingTransfers(buyerEmail).map((list) =>
-        list.where((t) => t.status == SaleTransferStatus.pending).length);
+    return incomingTransfers(buyerEmail).map(
+      (list) =>
+          list.where((t) => t.status == SaleTransferStatus.pending).length,
+    );
   }
 
   /// Buyer accepts the transfer: copy entity to buyer's farm.

@@ -30,9 +30,14 @@ class StockItemModel extends StockItem {
       name: json['name'] as String,
       category: json['category'] as String,
       unit: json['unit'] as String,
-      currentQuantity: ((json['currentQuantity'] ?? json['current_quantity']) as num).toDouble(),
-      minimumQuantity: ((json['minimumQuantity'] ?? json['minimum_quantity']) as num).toDouble(),
-      unitPrice: ((json['unitPrice'] ?? json['unit_price']) as num?)?.toDouble(),
+      currentQuantity:
+          ((json['currentQuantity'] ?? json['current_quantity']) as num)
+              .toDouble(),
+      minimumQuantity:
+          ((json['minimumQuantity'] ?? json['minimum_quantity']) as num)
+              .toDouble(),
+      unitPrice: ((json['unitPrice'] ?? json['unit_price']) as num?)
+          ?.toDouble(),
       supplier: json['supplier'] as String?,
       notes: json['notes'] as String?,
       createdAt: _parseDate(json['createdAt'] ?? json['created_at']),
@@ -41,31 +46,43 @@ class StockItemModel extends StockItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'farmId': farmId,
-        'name': name,
-        'category': category,
-        'unit': unit,
-        'currentQuantity': currentQuantity,
-        'minimumQuantity': minimumQuantity,
-        'unitPrice': unitPrice,
-        'supplier': supplier,
-        'notes': notes,
-      };
+    'farmId': farmId,
+    'name': name,
+    'category': category,
+    'unit': unit,
+    'currentQuantity': currentQuantity,
+    'minimumQuantity': minimumQuantity,
+    'unitPrice': unitPrice,
+    'supplier': supplier,
+    'notes': notes,
+  };
 
   StockItemModel copyWith({
-    String? id, String? farmId, String? name, String? category,
-    String? unit, double? currentQuantity, double? minimumQuantity,
-    double? unitPrice, String? supplier, String? notes,
-    DateTime? createdAt, DateTime? updatedAt,
+    String? id,
+    String? farmId,
+    String? name,
+    String? category,
+    String? unit,
+    double? currentQuantity,
+    double? minimumQuantity,
+    double? unitPrice,
+    String? supplier,
+    String? notes,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) => StockItemModel(
-    id: id ?? this.id, farmId: farmId ?? this.farmId,
-    name: name ?? this.name, category: category ?? this.category,
+    id: id ?? this.id,
+    farmId: farmId ?? this.farmId,
+    name: name ?? this.name,
+    category: category ?? this.category,
     unit: unit ?? this.unit,
     currentQuantity: currentQuantity ?? this.currentQuantity,
     minimumQuantity: minimumQuantity ?? this.minimumQuantity,
     unitPrice: unitPrice ?? this.unitPrice,
-    supplier: supplier ?? this.supplier, notes: notes ?? this.notes,
-    createdAt: createdAt ?? this.createdAt, updatedAt: updatedAt ?? this.updatedAt,
+    supplier: supplier ?? this.supplier,
+    notes: notes ?? this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
 }
 
@@ -83,7 +100,10 @@ class StockMovementModel extends StockMovement {
     super.notes,
   });
 
-  factory StockMovementModel.fromFirestore(Map<String, dynamic> json, String id) {
+  factory StockMovementModel.fromFirestore(
+    Map<String, dynamic> json,
+    String id,
+  ) {
     return StockMovementModel(
       id: id,
       stockItemId: (json['stockItemId'] ?? json['stock_item_id']) as String,
@@ -92,8 +112,10 @@ class StockMovementModel extends StockMovement {
         orElse: () => StockMovementType.incoming,
       ),
       quantity: (json['quantity'] as num).toDouble(),
-      unitPrice: ((json['unitPrice'] ?? json['unit_price']) as num?)?.toDouble(),
-      totalCost: ((json['totalCost'] ?? json['total_cost']) as num?)?.toDouble(),
+      unitPrice: ((json['unitPrice'] ?? json['unit_price']) as num?)
+          ?.toDouble(),
+      totalCost: ((json['totalCost'] ?? json['total_cost']) as num?)
+          ?.toDouble(),
       reason: json['reason'] as String?,
       supplier: json['supplier'] as String?,
       date: _parseDate(json['date']),
@@ -102,14 +124,14 @@ class StockMovementModel extends StockMovement {
   }
 
   Map<String, dynamic> toJson() => {
-        'stockItemId': stockItemId,
-        'type': type.name,
-        'quantity': quantity,
-        'unitPrice': unitPrice,
-        'totalCost': totalCost,
-        'reason': reason,
-        'supplier': supplier,
-        'date': date.toIso8601String(),
-        'notes': notes,
-      };
+    'stockItemId': stockItemId,
+    'type': type.name,
+    'quantity': quantity,
+    'unitPrice': unitPrice,
+    'totalCost': totalCost,
+    'reason': reason,
+    'supplier': supplier,
+    'date': date.toIso8601String(),
+    'notes': notes,
+  };
 }

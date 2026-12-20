@@ -9,14 +9,22 @@ enum InseminationType { artificial, natural }
 // Gebelik süreleri (gün) - hayvan türüne göre
 int gestationDays(String animalType) {
   switch (animalType) {
-    case 'Sığır': return 283;
-    case 'Manda': return 310;
-    case 'Koyun': return 147;
-    case 'Keçi': return 150;
-    case 'At': return 337;
-    case 'Domuz': return 115;
-    case 'Deve': return 400;
-    default: return 280;
+    case 'Sığır':
+      return 283;
+    case 'Manda':
+      return 310;
+    case 'Koyun':
+      return 147;
+    case 'Keçi':
+      return 150;
+    case 'At':
+      return 337;
+    case 'Domuz':
+      return 115;
+    case 'Deve':
+      return 400;
+    default:
+      return 280;
   }
 }
 
@@ -38,14 +46,14 @@ class Animal extends Equatable {
   // Tohumlama
   final InseminationType? inseminationType;
   final DateTime? inseminationDate;
-  final String? inseminationMateId;   // Doğal: erkek hayvan id veya '__other__'
-  final String? inseminationVet;      // Suni: veteriner adı
-  final String? semenBrand;           // Suni: tohumun markası/kodu
-  final String? otherMateName;        // Doğal-Diğer: erkek hayvan adı
-  final String? otherMateAge;         // Doğal-Diğer: erkek hayvan yaşı
-  final String? otherMateOwner;       // Doğal-Diğer: sahibi
-  final String? buyerEmail;    // Satış: alıcının e-posta adresi (opsiyonel)
-  final DateTime? saleDate;    // Satış tarihi
+  final String? inseminationMateId; // Doğal: erkek hayvan id veya '__other__'
+  final String? inseminationVet; // Suni: veteriner adı
+  final String? semenBrand; // Suni: tohumun markası/kodu
+  final String? otherMateName; // Doğal-Diğer: erkek hayvan adı
+  final String? otherMateAge; // Doğal-Diğer: erkek hayvan yaşı
+  final String? otherMateOwner; // Doğal-Diğer: sahibi
+  final String? buyerEmail; // Satış: alıcının e-posta adresi (opsiyonel)
+  final DateTime? saleDate; // Satış tarihi
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -117,15 +125,33 @@ class Animal extends Equatable {
 
   @override
   List<Object?> get props => [
-        id, farmId, tagNumber, name, type, breed,
-        birthDate, gender, status, motherId, fatherId,
-        photoUrl, weight, notes,
-        inseminationType, inseminationDate, inseminationMateId,
-        inseminationVet, semenBrand,
-        otherMateName, otherMateAge, otherMateOwner,
-        buyerEmail, saleDate,
-        createdAt, updatedAt,
-      ];
+    id,
+    farmId,
+    tagNumber,
+    name,
+    type,
+    breed,
+    birthDate,
+    gender,
+    status,
+    motherId,
+    fatherId,
+    photoUrl,
+    weight,
+    notes,
+    inseminationType,
+    inseminationDate,
+    inseminationMateId,
+    inseminationVet,
+    semenBrand,
+    otherMateName,
+    otherMateAge,
+    otherMateOwner,
+    buyerEmail,
+    saleDate,
+    createdAt,
+    updatedAt,
+  ];
 }
 
 class AnimalVaccination extends Equatable {

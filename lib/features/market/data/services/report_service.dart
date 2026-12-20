@@ -10,8 +10,8 @@ import '../../domain/entities/report.dart';
 /// kimligi sikayet edilene sizmamali.
 class ReportService {
   ReportService({FirebaseFirestore? db, FirebaseAuth? auth})
-      : _db = db ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _db = db ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
@@ -36,7 +36,9 @@ class ReportService {
     final temizDetay = detail?.trim();
     if (reason.aciklamaZorunlu &&
         (temizDetay == null || temizDetay.length < 10)) {
-      throw ArgumentError('Bu sebep için en az 10 karakterlik açıklama gerekli.');
+      throw ArgumentError(
+        'Bu sebep için en az 10 karakterlik açıklama gerekli.',
+      );
     }
 
     final report = Report(

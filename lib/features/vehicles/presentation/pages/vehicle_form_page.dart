@@ -47,8 +47,9 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
   bool get _isEkipman => _selectedType == 'Traktör Ekipmanı';
 
   List<String> get _brands => VehicleBrands.getBrands(_selectedType);
-  List<String> get _models =>
-      (_selectedBrand != null) ? VehicleBrands.getModels(_selectedType, _selectedBrand!) : [];
+  List<String> get _models => (_selectedBrand != null)
+      ? VehicleBrands.getModels(_selectedType, _selectedBrand!)
+      : [];
   List<int> get _yearList {
     final range = VehicleBrands.getYearRange(_selectedModel);
     final end = range[1];
@@ -60,7 +61,10 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
   void initState() {
     super.initState();
     if (_isEditing) {
-      final v = ref.read(vehiclesNotifierProvider).where((v) => v.id == widget.vehicleId).firstOrNull;
+      final v = ref
+          .read(vehiclesNotifierProvider)
+          .where((v) => v.id == widget.vehicleId)
+          .firstOrNull;
       if (v != null) {
         _selectedType = v.type;
         _selectedBrand = v.brand;
@@ -82,16 +86,26 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
 
   @override
   void dispose() {
-    _plateCtrl.dispose(); _chassisCtrl.dispose(); _engineNoCtrl.dispose();
-    _enginePowerCtrl.dispose(); _engineCCCtrl.dispose();
-    _kmCtrl.dispose(); _hoursCtrl.dispose(); _notesCtrl.dispose();
+    _plateCtrl.dispose();
+    _chassisCtrl.dispose();
+    _engineNoCtrl.dispose();
+    _enginePowerCtrl.dispose();
+    _engineCCCtrl.dispose();
+    _kmCtrl.dispose();
+    _hoursCtrl.dispose();
+    _notesCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_isEkipman && _selectedBrand == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marka seçin'), backgroundColor: AppColors.error));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Marka seçin'),
+          backgroundColor: AppColors.error,
+        ),
+      );
       return;
     }
     setState(() => _isLoading = true);
@@ -105,8 +119,12 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
         model: _selectedModel ?? _selectedBrand ?? 'Diğer',
         year: _selectedYear,
         plate: _plateCtrl.text.trim().isEmpty ? null : _plateCtrl.text.trim(),
-        chassisNo: _chassisCtrl.text.trim().isEmpty ? null : _chassisCtrl.text.trim(),
-        engineNo: _engineNoCtrl.text.trim().isEmpty ? null : _engineNoCtrl.text.trim(),
+        chassisNo: _chassisCtrl.text.trim().isEmpty
+            ? null
+            : _chassisCtrl.text.trim(),
+        engineNo: _engineNoCtrl.text.trim().isEmpty
+            ? null
+            : _engineNoCtrl.text.trim(),
         enginePower: int.tryParse(_enginePowerCtrl.text),
         engineCC: int.tryParse(_engineCCCtrl.text),
         fuelType: _selectedFuelType,
@@ -124,12 +142,17 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
       } else {
         final newVehicle = createVehicle(
           userId: userId,
-          type: _selectedType, brand: _selectedBrand!,
+          type: _selectedType,
+          brand: _selectedBrand!,
           model: _selectedModel ?? _selectedBrand!,
           year: _selectedYear,
           plate: _plateCtrl.text.trim().isEmpty ? null : _plateCtrl.text.trim(),
-          chassisNo: _chassisCtrl.text.trim().isEmpty ? null : _chassisCtrl.text.trim(),
-          engineNo: _engineNoCtrl.text.trim().isEmpty ? null : _engineNoCtrl.text.trim(),
+          chassisNo: _chassisCtrl.text.trim().isEmpty
+              ? null
+              : _chassisCtrl.text.trim(),
+          engineNo: _engineNoCtrl.text.trim().isEmpty
+              ? null
+              : _engineNoCtrl.text.trim(),
           enginePower: int.tryParse(_enginePowerCtrl.text),
           engineCC: int.tryParse(_engineCCCtrl.text),
           fuelType: _selectedFuelType,
@@ -144,7 +167,10 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_isEditing ? 'Araç güncellendi' : 'Araç eklendi'), backgroundColor: AppColors.success),
+          SnackBar(
+            content: Text(_isEditing ? 'Araç güncellendi' : 'Araç eklendi'),
+            backgroundColor: AppColors.success,
+          ),
         );
         context.pop();
       }
@@ -197,22 +223,39 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                 child: GestureDetector(
                   onTap: () => _pickImage(context),
                   child: Container(
-                    width: 110, height: 110,
+                    width: 110,
+                    height: 110,
                     decoration: BoxDecoration(
                       color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.primaryPale, width: 2),
+                      border: Border.all(
+                        color: AppColors.primaryPale,
+                        width: 2,
+                      ),
                       image: _selectedImage != null
-                          ? DecorationImage(image: FileImage(File(_selectedImage!.path)), fit: BoxFit.cover)
+                          ? DecorationImage(
+                              image: FileImage(File(_selectedImage!.path)),
+                              fit: BoxFit.cover,
+                            )
                           : null,
                     ),
                     child: _selectedImage == null
                         ? const Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.add_a_photo_rounded, color: AppColors.primaryMedium, size: 28),
+                              Icon(
+                                Icons.add_a_photo_rounded,
+                                color: AppColors.primaryMedium,
+                                size: 28,
+                              ),
                               SizedBox(height: 4),
-                              Text('Fotoğraf', style: TextStyle(fontSize: 11, color: AppColors.primaryMedium)),
+                              Text(
+                                'Fotoğraf',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.primaryMedium,
+                                ),
+                              ),
                             ],
                           )
                         : null,
@@ -225,8 +268,13 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 value: _selectedType,
-                decoration: const InputDecoration(labelText: 'Araç Tipi *', prefixIcon: Icon(Icons.agriculture_rounded)),
-                items: VehicleBrands.getTypes().map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+                decoration: const InputDecoration(
+                  labelText: 'Araç Tipi *',
+                  prefixIcon: Icon(Icons.agriculture_rounded),
+                ),
+                items: VehicleBrands.getTypes()
+                    .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                    .toList(),
                 onChanged: (v) => setState(() {
                   _selectedType = v!;
                   _selectedBrand = null;
@@ -265,27 +313,44 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                     helperText: 'Bilinmiyorsa boş bırakın',
                     prefixIcon: Icon(Icons.branding_watermark_rounded),
                   ),
-                  items: _brands.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
+                  items: _brands
+                      .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                      .toList(),
                   onChanged: (v) => setState(() => _selectedBrand = v),
                 ),
                 const SizedBox(height: 12),
               ] else ...[
                 DropdownButtonFormField<String>(
                   value: _selectedBrand,
-                  decoration: const InputDecoration(labelText: 'Marka *', prefixIcon: Icon(Icons.branding_watermark_rounded)),
-                  items: _brands.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
-                  onChanged: (v) => setState(() { _selectedBrand = v; _selectedModel = null; }),
+                  decoration: const InputDecoration(
+                    labelText: 'Marka *',
+                    prefixIcon: Icon(Icons.branding_watermark_rounded),
+                  ),
+                  items: _brands
+                      .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                      .toList(),
+                  onChanged: (v) => setState(() {
+                    _selectedBrand = v;
+                    _selectedModel = null;
+                  }),
                   validator: (v) => v == null ? 'Marka seçin' : null,
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: _selectedModel,
-                  decoration: const InputDecoration(labelText: 'Model *', prefixIcon: Icon(Icons.directions_car_rounded)),
-                  items: _models.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-                  onChanged: _selectedBrand == null ? null : (v) => setState(() {
-                    _selectedModel = v;
-                    _selectedYear = null;
-                  }),
+                  decoration: const InputDecoration(
+                    labelText: 'Model *',
+                    prefixIcon: Icon(Icons.directions_car_rounded),
+                  ),
+                  items: _models
+                      .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                      .toList(),
+                  onChanged: _selectedBrand == null
+                      ? null
+                      : (v) => setState(() {
+                          _selectedModel = v;
+                          _selectedYear = null;
+                        }),
                   validator: (v) => v == null ? 'Model seçin' : null,
                 ),
                 const SizedBox(height: 12),
@@ -294,8 +359,16 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
               // Yıl — model seçilince o modelin üretim yılları gösterilir
               DropdownButtonFormField<int>(
                 value: _yearList.contains(_selectedYear) ? _selectedYear : null,
-                decoration: const InputDecoration(labelText: 'Yıl', prefixIcon: Icon(Icons.calendar_today_rounded)),
-                items: _yearList.map((y) => DropdownMenuItem(value: y, child: Text(y.toString()))).toList(),
+                decoration: const InputDecoration(
+                  labelText: 'Yıl',
+                  prefixIcon: Icon(Icons.calendar_today_rounded),
+                ),
+                items: _yearList
+                    .map(
+                      (y) =>
+                          DropdownMenuItem(value: y, child: Text(y.toString())),
+                    )
+                    .toList(),
                 onChanged: (v) => setState(() => _selectedYear = v),
               ),
               const SizedBox(height: 20),
@@ -306,8 +379,13 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
               // Yakıt tipi
               DropdownButtonFormField<String>(
                 value: _selectedFuelType,
-                decoration: const InputDecoration(labelText: 'Yakıt Tipi', prefixIcon: Icon(Icons.local_gas_station_rounded)),
-                items: kFuelTypes.map((f) => DropdownMenuItem(value: f, child: Text(f))).toList(),
+                decoration: const InputDecoration(
+                  labelText: 'Yakıt Tipi',
+                  prefixIcon: Icon(Icons.local_gas_station_rounded),
+                ),
+                items: kFuelTypes
+                    .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+                    .toList(),
                 onChanged: (v) => setState(() => _selectedFuelType = v),
               ),
               const SizedBox(height: 12),
@@ -318,7 +396,10 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                     child: TextFormField(
                       controller: _enginePowerCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Motor Gücü', suffixText: 'HP'),
+                      decoration: const InputDecoration(
+                        labelText: 'Motor Gücü',
+                        suffixText: 'HP',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -326,7 +407,10 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                     child: TextFormField(
                       controller: _engineCCCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Motor Hacmi', suffixText: 'cc'),
+                      decoration: const InputDecoration(
+                        labelText: 'Motor Hacmi',
+                        suffixText: 'cc',
+                      ),
                     ),
                   ),
                 ],
@@ -335,13 +419,19 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
 
               TextFormField(
                 controller: _engineNoCtrl,
-                decoration: const InputDecoration(labelText: 'Motor No', prefixIcon: Icon(Icons.settings_rounded)),
+                decoration: const InputDecoration(
+                  labelText: 'Motor No',
+                  prefixIcon: Icon(Icons.settings_rounded),
+                ),
               ),
               const SizedBox(height: 12),
 
               TextFormField(
                 controller: _chassisCtrl,
-                decoration: const InputDecoration(labelText: 'Şase No', prefixIcon: Icon(Icons.confirmation_number_rounded)),
+                decoration: const InputDecoration(
+                  labelText: 'Şase No',
+                  prefixIcon: Icon(Icons.confirmation_number_rounded),
+                ),
               ),
               const SizedBox(height: 20),
 
@@ -350,7 +440,10 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
 
               TextFormField(
                 controller: _plateCtrl,
-                decoration: const InputDecoration(labelText: 'Plaka', prefixIcon: Icon(Icons.credit_card_rounded)),
+                decoration: const InputDecoration(
+                  labelText: 'Plaka',
+                  prefixIcon: Icon(Icons.credit_card_rounded),
+                ),
                 textCapitalization: TextCapitalization.characters,
               ),
               const SizedBox(height: 12),
@@ -360,16 +453,26 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _kmCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Kilometre', suffixText: 'km'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Kilometre',
+                        suffixText: 'km',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: TextFormField(
                       controller: _hoursCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Çalışma Saati', suffixText: 'saat'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Çalışma Saati',
+                        suffixText: 'saat',
+                      ),
                     ),
                   ),
                 ],
@@ -386,13 +489,31 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
                   return GestureDetector(
                     onTap: () => setState(() => _selectedStatus = s),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: selected ? AppColors.primarySurface : AppColors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
                       ),
-                      child: Text(s.statusLabel, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: selected ? AppColors.primary : AppColors.textSecondary)),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AppColors.primarySurface
+                            : AppColors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.border,
+                        ),
+                      ),
+                      child: Text(
+                        s.statusLabel,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
+                      ),
                     ),
                   );
                 }).toList(),
@@ -402,11 +523,19 @@ class _VehicleFormPageState extends ConsumerState<VehicleFormPage> {
               TextFormField(
                 controller: _notesCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Notlar', alignLabelWithHint: true),
+                decoration: const InputDecoration(
+                  labelText: 'Notlar',
+                  alignLabelWithHint: true,
+                ),
               ),
               const SizedBox(height: 32),
 
-              AppButton(label: _isEditing ? 'Güncelle' : 'Kaydet', onPressed: _save, isLoading: _isLoading, icon: Icons.save_rounded),
+              AppButton(
+                label: _isEditing ? 'Güncelle' : 'Kaydet',
+                onPressed: _save,
+                isLoading: _isLoading,
+                icon: Icons.save_rounded,
+              ),
               const SizedBox(height: 32),
             ],
           ),
@@ -420,16 +549,27 @@ class _SectionLabel extends StatelessWidget {
   final String title;
   const _SectionLabel(this.title);
   @override
-  Widget build(BuildContext context) => Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary));
+  Widget build(BuildContext context) => Text(
+    title,
+    style: const TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textSecondary,
+    ),
+  );
 }
 
 extension on VehicleStatus {
   String get statusLabel {
     switch (this) {
-      case VehicleStatus.active: return 'Aktif';
-      case VehicleStatus.maintenance: return 'Bakımda';
-      case VehicleStatus.broken: return 'Arızalı';
-      case VehicleStatus.sold: return 'Satıldı';
+      case VehicleStatus.active:
+        return 'Aktif';
+      case VehicleStatus.maintenance:
+        return 'Bakımda';
+      case VehicleStatus.broken:
+        return 'Arızalı';
+      case VehicleStatus.sold:
+        return 'Satıldı';
     }
   }
 }

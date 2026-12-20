@@ -37,23 +37,33 @@ class _AnimalsListPageState extends ConsumerState<AnimalsListPage> {
       appBar: AppBar(
         title: const Text('Hayvanlar'),
         actions: [
-          Consumer(builder: (_, ref, __) {
-            final active = ref.watch(animalsFilterProvider).hasActiveFilters;
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(icon: const Icon(Icons.tune_rounded), onPressed: _showFilterSheet),
-                if (active)
-                  Positioned(
-                    top: 10, right: 10,
-                    child: Container(
-                      width: 8, height: 8,
-                      decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                    ),
+          Consumer(
+            builder: (_, ref, __) {
+              final active = ref.watch(animalsFilterProvider).hasActiveFilters;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.tune_rounded),
+                    onPressed: _showFilterSheet,
                   ),
-              ],
-            );
-          }),
+                  if (active)
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
@@ -67,8 +77,8 @@ class _AnimalsListPageState extends ConsumerState<AnimalsListPage> {
             child: AppSearchBar(
               hint: 'Küpe no, isim veya tür ara...',
               onChanged: (q) {
-                ref.read(animalsFilterProvider.notifier).state =
-                    filter.copyWith(searchQuery: q);
+                ref.read(animalsFilterProvider.notifier).state = filter
+                    .copyWith(searchQuery: q);
               },
             ),
           ),
@@ -80,27 +90,75 @@ class _AnimalsListPageState extends ConsumerState<AnimalsListPage> {
                 child: Row(
                   children: [
                     if (filter.type != null) ...[
-                      _FilterChip(label: filter.type!, onRemove: () {
-                        ref.read(animalsFilterProvider.notifier).update((f) => AnimalsFilter(status: f.status, gender: f.gender, ageRange: f.ageRange, searchQuery: f.searchQuery));
-                      }),
+                      _FilterChip(
+                        label: filter.type!,
+                        onRemove: () {
+                          ref
+                              .read(animalsFilterProvider.notifier)
+                              .update(
+                                (f) => AnimalsFilter(
+                                  status: f.status,
+                                  gender: f.gender,
+                                  ageRange: f.ageRange,
+                                  searchQuery: f.searchQuery,
+                                ),
+                              );
+                        },
+                      ),
                       const SizedBox(width: 8),
                     ],
                     if (filter.status != null) ...[
-                      _FilterChip(label: filter.status!.statusLabel, onRemove: () {
-                        ref.read(animalsFilterProvider.notifier).update((f) => AnimalsFilter(type: f.type, gender: f.gender, ageRange: f.ageRange, searchQuery: f.searchQuery));
-                      }),
+                      _FilterChip(
+                        label: filter.status!.statusLabel,
+                        onRemove: () {
+                          ref
+                              .read(animalsFilterProvider.notifier)
+                              .update(
+                                (f) => AnimalsFilter(
+                                  type: f.type,
+                                  gender: f.gender,
+                                  ageRange: f.ageRange,
+                                  searchQuery: f.searchQuery,
+                                ),
+                              );
+                        },
+                      ),
                       const SizedBox(width: 8),
                     ],
                     if (filter.gender != null) ...[
-                      _FilterChip(label: filter.gender!.label, onRemove: () {
-                        ref.read(animalsFilterProvider.notifier).update((f) => AnimalsFilter(type: f.type, status: f.status, ageRange: f.ageRange, searchQuery: f.searchQuery));
-                      }),
+                      _FilterChip(
+                        label: filter.gender!.label,
+                        onRemove: () {
+                          ref
+                              .read(animalsFilterProvider.notifier)
+                              .update(
+                                (f) => AnimalsFilter(
+                                  type: f.type,
+                                  status: f.status,
+                                  ageRange: f.ageRange,
+                                  searchQuery: f.searchQuery,
+                                ),
+                              );
+                        },
+                      ),
                       const SizedBox(width: 8),
                     ],
                     if (filter.ageRange != null)
-                      _FilterChip(label: '${filter.ageRange} yaş', onRemove: () {
-                        ref.read(animalsFilterProvider.notifier).update((f) => AnimalsFilter(type: f.type, status: f.status, gender: f.gender, searchQuery: f.searchQuery));
-                      }),
+                      _FilterChip(
+                        label: '${filter.ageRange} yaş',
+                        onRemove: () {
+                          ref
+                              .read(animalsFilterProvider.notifier)
+                              .update(
+                                (f) => AnimalsFilter(
+                                  type: f.type,
+                                  status: f.status,
+                                  gender: f.gender,
+                                  searchQuery: f.searchQuery,
+                                ),
+                              );
+                        },
+                      ),
                   ],
                 ),
               ),
@@ -123,7 +181,8 @@ class _AnimalsListPageState extends ConsumerState<AnimalsListPage> {
                       return _AnimalCard(
                         animal: animal,
                         onTap: () => context.go('/animals/detail/${animal.id}'),
-                        onDelete: () => _confirmDelete(animal.id, animal.displayName),
+                        onDelete: () =>
+                            _confirmDelete(animal.id, animal.displayName),
                       );
                     },
                   ),
@@ -140,18 +199,26 @@ class _AnimalsListPageState extends ConsumerState<AnimalsListPage> {
         title: const Text('Hayvanı Sil'),
         content: Text('$name silinecek. Emin misiniz?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('İptal'),
+          ),
           TextButton(
             onPressed: () {
               // Hayvanı sil
               ref.read(animalsNotifierProvider.notifier).delete(id);
               // İlgili aşı kayıtlarını sil
-              ref.read(vaccinationsNotifierProvider.notifier).deleteByAnimal(id);
+              ref
+                  .read(vaccinationsNotifierProvider.notifier)
+                  .deleteByAnimal(id);
               // İlgili süt kayıtlarını sil
               ref.read(milkRecordsNotifierProvider.notifier).deleteByAnimal(id);
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$name silindi'), backgroundColor: AppColors.error),
+                SnackBar(
+                  content: Text('$name silindi'),
+                  backgroundColor: AppColors.error,
+                ),
               );
             },
             child: const Text('Sil', style: TextStyle(color: AppColors.error)),
@@ -172,7 +239,9 @@ class _AnimalsListPageState extends ConsumerState<AnimalsListPage> {
       builder: (ctx) => _AnimalFilterSheet(
         initialFilter: current,
         onApply: (filter) {
-          ref.read(animalsFilterProvider.notifier).state = filter.copyWith(searchQuery: current.searchQuery);
+          ref.read(animalsFilterProvider.notifier).state = filter.copyWith(
+            searchQuery: current.searchQuery,
+          );
           Navigator.pop(ctx);
         },
       ),
@@ -185,14 +254,22 @@ class _AnimalCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
-  const _AnimalCard({required this.animal, required this.onTap, required this.onDelete});
+  const _AnimalCard({
+    required this.animal,
+    required this.onTap,
+    required this.onDelete,
+  });
 
   Color get _statusColor {
     switch (animal.status as AnimalStatus) {
-      case AnimalStatus.active: return AppColors.success;
-      case AnimalStatus.sold: return AppColors.info;
-      case AnimalStatus.dead: return AppColors.error;
-      case AnimalStatus.transferred: return AppColors.info;
+      case AnimalStatus.active:
+        return AppColors.success;
+      case AnimalStatus.sold:
+        return AppColors.info;
+      case AnimalStatus.dead:
+        return AppColors.error;
+      case AnimalStatus.transferred:
+        return AppColors.info;
     }
   }
 
@@ -206,10 +283,13 @@ class _AnimalCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              width: 52, height: 52,
+              width: 52,
+              height: 52,
               color: animal.photoUrl != null
                   ? AppColors.primarySurface
-                  : AnimalIconHelper.getColor(animal.type as String).withOpacity(0.15),
+                  : AnimalIconHelper.getColor(
+                      animal.type as String,
+                    ).withOpacity(0.15),
               child: animal.photoUrl != null
                   ? _AnimalPhoto(photoUrl: animal.photoUrl!)
                   : Center(
@@ -221,7 +301,9 @@ class _AnimalCard extends StatelessWidget {
                         ),
                         yedek: AnimalIconHelper.getIcon(animal.type as String),
                         size: 42,
-                        yedekRenk: AnimalIconHelper.getColor(animal.type as String),
+                        yedekRenk: AnimalIconHelper.getColor(
+                          animal.type as String,
+                        ),
                       ),
                     ),
             ),
@@ -233,23 +315,62 @@ class _AnimalCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(animal.displayName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
-                    AppBadge(label: animal.statusLabel, color: _statusColor.withOpacity(0.12), textColor: _statusColor),
+                    Expanded(
+                      child: Text(
+                        animal.displayName,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    AppBadge(
+                      label: animal.statusLabel,
+                      color: _statusColor.withOpacity(0.12),
+                      textColor: _statusColor,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text('${animal.type}${animal.breed != null ? ' • ${animal.breed}' : ''}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text(
+                  '${animal.type}${animal.breed != null ? ' • ${animal.breed}' : ''}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.tag_rounded, size: 12, color: AppColors.textTertiary),
+                    const Icon(
+                      Icons.tag_rounded,
+                      size: 12,
+                      color: AppColors.textTertiary,
+                    ),
                     const SizedBox(width: 3),
-                    Text(animal.tagNumber, style: const TextStyle(fontSize: 12, color: AppColors.textTertiary)),
+                    Text(
+                      animal.tagNumber,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
                     if (animal.birthDate != null) ...[
                       const SizedBox(width: 10),
-                      const Icon(Icons.cake_rounded, size: 12, color: AppColors.textTertiary),
+                      const Icon(
+                        Icons.cake_rounded,
+                        size: 12,
+                        color: AppColors.textTertiary,
+                      ),
                       const SizedBox(width: 3),
-                      Text(AppDateUtils.formatAge(animal.birthDate!), style: const TextStyle(fontSize: 12, color: AppColors.textTertiary)),
+                      Text(
+                        AppDateUtils.formatAge(animal.birthDate!),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -257,14 +378,40 @@ class _AnimalCard extends StatelessWidget {
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textTertiary, size: 20),
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              color: AppColors.textTertiary,
+              size: 20,
+            ),
             onSelected: (v) {
               if (v == 'edit') context.go('/animals/edit/${animal.id}');
               if (v == 'delete') onDelete();
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_rounded, size: 18), SizedBox(width: 8), Text('Düzenle')])),
-              const PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_rounded, size: 18, color: AppColors.error), SizedBox(width: 8), Text('Sil', style: TextStyle(color: AppColors.error))])),
+              const PopupMenuItem(
+                value: 'edit',
+                child: Row(
+                  children: [
+                    Icon(Icons.edit_rounded, size: 18),
+                    SizedBox(width: 8),
+                    Text('Düzenle'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete_rounded,
+                      size: 18,
+                      color: AppColors.error,
+                    ),
+                    SizedBox(width: 8),
+                    Text('Sil', style: TextStyle(color: AppColors.error)),
+                  ],
+                ),
+              ),
             ],
           ),
         ],
@@ -284,13 +431,21 @@ class _AnimalPhoto extends StatelessWidget {
       return Image.file(
         File(photoUrl.replaceFirst('file://', '')),
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const Icon(Icons.pets_rounded, color: AppColors.primaryMedium, size: 26),
+        errorBuilder: (_, __, ___) => const Icon(
+          Icons.pets_rounded,
+          color: AppColors.primaryMedium,
+          size: 26,
+        ),
       );
     }
     return Image.network(
       photoUrl,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => const Icon(Icons.pets_rounded, color: AppColors.primaryMedium, size: 26),
+      errorBuilder: (_, __, ___) => const Icon(
+        Icons.pets_rounded,
+        color: AppColors.primaryMedium,
+        size: 26,
+      ),
     );
   }
 }
@@ -304,13 +459,31 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: AppColors.primarySurface, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.primaryPale)),
+      decoration: BoxDecoration(
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.primaryPale),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.primary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.primary,
+            ),
+          ),
           const SizedBox(width: 6),
-          GestureDetector(onTap: onRemove, child: const Icon(Icons.close_rounded, size: 14, color: AppColors.primary)),
+          GestureDetector(
+            onTap: onRemove,
+            child: const Icon(
+              Icons.close_rounded,
+              size: 14,
+              color: AppColors.primary,
+            ),
+          ),
         ],
       ),
     );
@@ -320,7 +493,10 @@ class _FilterChip extends StatelessWidget {
 class _AnimalFilterSheet extends StatefulWidget {
   final AnimalsFilter initialFilter;
   final Function(AnimalsFilter) onApply;
-  const _AnimalFilterSheet({required this.initialFilter, required this.onApply});
+  const _AnimalFilterSheet({
+    required this.initialFilter,
+    required this.onApply,
+  });
 
   @override
   State<_AnimalFilterSheet> createState() => _AnimalFilterSheetState();
@@ -339,80 +515,138 @@ class _AnimalFilterSheetState extends State<_AnimalFilterSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedType   = widget.initialFilter.type;
+    _selectedType = widget.initialFilter.type;
     _selectedStatus = widget.initialFilter.status;
     _selectedGender = widget.initialFilter.gender;
-    _selectedAge    = widget.initialFilter.ageRange;
+    _selectedAge = widget.initialFilter.ageRange;
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(context).viewInsets.bottom + 24),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        24,
+        24,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              const Text('Filtrele', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              const Spacer(),
-              TextButton(
-                onPressed: () => setState(() { _selectedType = null; _selectedStatus = null; _selectedGender = null; _selectedAge = null; }),
-                child: const Text('Temizle'),
-              ),
-            ]),
+            Row(
+              children: [
+                const Text(
+                  'Filtrele',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _selectedType = null;
+                    _selectedStatus = null;
+                    _selectedGender = null;
+                    _selectedAge = null;
+                  }),
+                  child: const Text('Temizle'),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
 
             // Tür
             _SectionLabel('Tür'),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: _types.map((t) => _Chip(
-              label: t,
-              selected: _selectedType == t,
-              onTap: () => setState(() => _selectedType = _selectedType == t ? null : t),
-            )).toList()),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _types
+                  .map(
+                    (t) => _Chip(
+                      label: t,
+                      selected: _selectedType == t,
+                      onTap: () => setState(
+                        () => _selectedType = _selectedType == t ? null : t,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
             const SizedBox(height: 16),
 
             // Cinsiyet
             _SectionLabel('Cinsiyet'),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, children: AnimalGender.values.map((g) => _Chip(
-              label: g.label,
-              selected: _selectedGender == g,
-              onTap: () => setState(() => _selectedGender = _selectedGender == g ? null : g),
-            )).toList()),
+            Wrap(
+              spacing: 8,
+              children: AnimalGender.values
+                  .map(
+                    (g) => _Chip(
+                      label: g.label,
+                      selected: _selectedGender == g,
+                      onTap: () => setState(
+                        () => _selectedGender = _selectedGender == g ? null : g,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
             const SizedBox(height: 16),
 
             // Yaş
             _SectionLabel('Yaş'),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: List.generate(_ageRanges.length, (i) => _Chip(
-              label: _ageLabels[i],
-              selected: _selectedAge == _ageRanges[i],
-              onTap: () => setState(() => _selectedAge = _selectedAge == _ageRanges[i] ? null : _ageRanges[i]),
-            ))),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: List.generate(
+                _ageRanges.length,
+                (i) => _Chip(
+                  label: _ageLabels[i],
+                  selected: _selectedAge == _ageRanges[i],
+                  onTap: () => setState(
+                    () => _selectedAge = _selectedAge == _ageRanges[i]
+                        ? null
+                        : _ageRanges[i],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
 
             // Durum
             _SectionLabel('Durum'),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: AnimalStatus.values.map((s) => _Chip(
-              label: s.statusLabel,
-              selected: _selectedStatus == s,
-              onTap: () => setState(() => _selectedStatus = _selectedStatus == s ? null : s),
-            )).toList()),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: AnimalStatus.values
+                  .map(
+                    (s) => _Chip(
+                      label: s.statusLabel,
+                      selected: _selectedStatus == s,
+                      onTap: () => setState(
+                        () => _selectedStatus = _selectedStatus == s ? null : s,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
             const SizedBox(height: 24),
 
             SizedBox(
-              width: double.infinity, height: 48,
+              width: double.infinity,
+              height: 48,
               child: ElevatedButton(
-                onPressed: () => widget.onApply(AnimalsFilter(
-                  type: _selectedType,
-                  status: _selectedStatus,
-                  gender: _selectedGender,
-                  ageRange: _selectedAge,
-                )),
+                onPressed: () => widget.onApply(
+                  AnimalsFilter(
+                    type: _selectedType,
+                    status: _selectedStatus,
+                    gender: _selectedGender,
+                    ageRange: _selectedAge,
+                  ),
+                ),
                 child: const Text('Uygula'),
               ),
             ),
@@ -429,7 +663,11 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+    style: const TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textSecondary,
+    ),
   );
 }
 
@@ -437,7 +675,11 @@ class _Chip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _Chip({required this.label, required this.selected, required this.onTap});
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -453,7 +695,15 @@ class _Chip extends StatelessWidget {
             color: selected ? AppColors.primary : AppColors.border,
             width: selected ? 1.5 : 1,
           ),
-          boxShadow: selected ? [BoxShadow(color: AppColors.primary.withOpacity(0.2), blurRadius: 6, offset: const Offset(0, 2))] : null,
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -480,10 +730,14 @@ class _Chip extends StatelessWidget {
 extension on AnimalStatus {
   String get statusLabel {
     switch (this) {
-      case AnimalStatus.active: return 'Aktif';
-      case AnimalStatus.sold: return 'Satıldı';
-      case AnimalStatus.dead: return 'Öldü';
-      case AnimalStatus.transferred: return 'Satıldı';
+      case AnimalStatus.active:
+        return 'Aktif';
+      case AnimalStatus.sold:
+        return 'Satıldı';
+      case AnimalStatus.dead:
+        return 'Öldü';
+      case AnimalStatus.transferred:
+        return 'Satıldı';
     }
   }
 }

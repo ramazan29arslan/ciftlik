@@ -63,17 +63,26 @@ class _ReportsPageState extends ConsumerState<ReportsPage>
                     child: GestureDetector(
                       onTap: () => setState(() => _selectedPeriod = p),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: selected ? AppColors.primary : AppColors.surfaceVariant,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.surfaceVariant,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(p,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: selected ? AppColors.white : AppColors.textSecondary,
-                            )),
+                        child: Text(
+                          p,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: selected
+                                ? AppColors.white
+                                : AppColors.textSecondary,
+                          ),
+                        ),
                       ),
                     ),
                   );
@@ -109,9 +118,15 @@ class _AnimalReport extends ConsumerWidget {
     final vaccinations = ref.watch(vaccinationsNotifierProvider);
     final milkRecords = ref.watch(milkRecordsNotifierProvider);
 
-    final activeAnimals = animals.where((a) => a.status == AnimalStatus.active).toList();
-    final soldAnimals = animals.where((a) => a.status == AnimalStatus.sold).toList();
-    final deadAnimals = animals.where((a) => a.status == AnimalStatus.dead).toList();
+    final activeAnimals = animals
+        .where((a) => a.status == AnimalStatus.active)
+        .toList();
+    final soldAnimals = animals
+        .where((a) => a.status == AnimalStatus.sold)
+        .toList();
+    final deadAnimals = animals
+        .where((a) => a.status == AnimalStatus.dead)
+        .toList();
 
     // Tür dağılımı
     final typeMap = <String, int>{};
@@ -133,8 +148,12 @@ class _AnimalReport extends ConsumerWidget {
     }).length;
 
     final typeColors = [
-      AppColors.animalColor, AppColors.vehicleColor, AppColors.stockColor,
-      AppColors.warning, AppColors.info, AppColors.secondary,
+      AppColors.animalColor,
+      AppColors.vehicleColor,
+      AppColors.stockColor,
+      AppColors.warning,
+      AppColors.info,
+      AppColors.secondary,
     ];
 
     return SingleChildScrollView(
@@ -144,21 +163,63 @@ class _AnimalReport extends ConsumerWidget {
           // Özet kartlar
           Row(
             children: [
-              Expanded(child: _SummaryCard(label: 'Toplam', value: animals.length.toString(), icon: Icons.pets_rounded, color: AppColors.animalColor)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Toplam',
+                  value: animals.length.toString(),
+                  icon: Icons.pets_rounded,
+                  color: AppColors.animalColor,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Aktif', value: activeAnimals.length.toString(), icon: Icons.check_circle_rounded, color: AppColors.success)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Aktif',
+                  value: activeAnimals.length.toString(),
+                  icon: Icons.check_circle_rounded,
+                  color: AppColors.success,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Satılan', value: soldAnimals.length.toString(), icon: Icons.sell_rounded, color: AppColors.info)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Satılan',
+                  value: soldAnimals.length.toString(),
+                  icon: Icons.sell_rounded,
+                  color: AppColors.info,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _SummaryCard(label: 'Aylık Süt', value: '${monthlyMilk.toStringAsFixed(0)} L', icon: Icons.water_drop_rounded, color: AppColors.info)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Aylık Süt',
+                  value: '${monthlyMilk.toStringAsFixed(0)} L',
+                  icon: Icons.water_drop_rounded,
+                  color: AppColors.info,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Yaklaşan Aşı', value: upcomingVax.toString(), icon: Icons.vaccines_rounded, color: AppColors.warning)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Yaklaşan Aşı',
+                  value: upcomingVax.toString(),
+                  icon: Icons.vaccines_rounded,
+                  color: AppColors.warning,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Kayıp', value: deadAnimals.length.toString(), icon: Icons.remove_circle_rounded, color: AppColors.error)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Kayıp',
+                  value: deadAnimals.length.toString(),
+                  icon: Icons.remove_circle_rounded,
+                  color: AppColors.error,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -170,25 +231,37 @@ class _AnimalReport extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Tür Dağılımı', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Tür Dağılımı',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 16),
                   if (activeAnimals.isNotEmpty)
                     SizedBox(
                       height: 160,
                       child: PieChart(
                         PieChartData(
-                          sections: typeMap.entries.toList().asMap().entries.map((entry) {
-                            final i = entry.key;
-                            final e = entry.value;
-                            final pct = e.value / activeAnimals.length;
-                            return PieChartSectionData(
-                              value: e.value.toDouble(),
-                              color: typeColors[i % typeColors.length],
-                              title: '${(pct * 100).toStringAsFixed(0)}%',
-                              radius: 65,
-                              titleStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
-                            );
-                          }).toList(),
+                          sections: typeMap.entries
+                              .toList()
+                              .asMap()
+                              .entries
+                              .map((entry) {
+                                final i = entry.key;
+                                final e = entry.value;
+                                final pct = e.value / activeAnimals.length;
+                                return PieChartSectionData(
+                                  value: e.value.toDouble(),
+                                  color: typeColors[i % typeColors.length],
+                                  title: '${(pct * 100).toStringAsFixed(0)}%',
+                                  radius: 65,
+                                  titleStyle: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                );
+                              })
+                              .toList(),
                           sectionsSpace: 2,
                           centerSpaceRadius: 0,
                         ),
@@ -222,7 +295,10 @@ class _AnimalReport extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Cinsiyet Dağılımı', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                const Text(
+                  'Cinsiyet Dağılımı',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 12),
                 _GenderRow(animals: activeAnimals),
               ],
@@ -245,17 +321,36 @@ class _GenderRow extends StatelessWidget {
     final female = animals.where((a) => a.gender?.name == 'female').length;
     final unknown = animals.length - male - female;
     final total = animals.length;
-    if (total == 0) return const Text('Veri yok', style: TextStyle(color: AppColors.textTertiary));
+    if (total == 0)
+      return const Text(
+        'Veri yok',
+        style: TextStyle(color: AppColors.textTertiary),
+      );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _BreedRow(label: 'Dişi', count: female, total: total, color: Colors.pink),
+        _BreedRow(
+          label: 'Dişi',
+          count: female,
+          total: total,
+          color: Colors.pink,
+        ),
         const SizedBox(height: 8),
-        _BreedRow(label: 'Erkek', count: male, total: total, color: AppColors.vehicleColor),
+        _BreedRow(
+          label: 'Erkek',
+          count: male,
+          total: total,
+          color: AppColors.vehicleColor,
+        ),
         if (unknown > 0) ...[
           const SizedBox(height: 8),
-          _BreedRow(label: 'Belirsiz', count: unknown, total: total, color: AppColors.textTertiary),
+          _BreedRow(
+            label: 'Belirsiz',
+            count: unknown,
+            total: total,
+            color: AppColors.textTertiary,
+          ),
         ],
       ],
     );
@@ -276,7 +371,10 @@ class _VehicleReport extends ConsumerWidget {
     final now = DateTime.now();
     final totalFuelCost = fuelRecords.fold(0.0, (sum, f) => sum + f.totalCost);
     final totalFuelLiters = fuelRecords.fold(0.0, (sum, f) => sum + f.liters);
-    final totalMaintenanceCost = maintenanceRecords.fold(0.0, (sum, m) => sum + (m.cost ?? 0));
+    final totalMaintenanceCost = maintenanceRecords.fold(
+      0.0,
+      (sum, m) => sum + (m.cost ?? 0),
+    );
 
     final monthlyFuel = fuelRecords
         .where((f) => f.date.year == now.year && f.date.month == now.month)
@@ -285,7 +383,8 @@ class _VehicleReport extends ConsumerWidget {
     // Araç bazlı yakıt
     final vehicleFuelMap = <String, double>{};
     for (final f in fuelRecords) {
-      vehicleFuelMap[f.vehicleId] = (vehicleFuelMap[f.vehicleId] ?? 0) + f.totalCost;
+      vehicleFuelMap[f.vehicleId] =
+          (vehicleFuelMap[f.vehicleId] ?? 0) + f.totalCost;
     }
 
     // Durum dağılımı
@@ -300,21 +399,63 @@ class _VehicleReport extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Expanded(child: _SummaryCard(label: 'Toplam Araç', value: vehicles.length.toString(), icon: Icons.agriculture_rounded, color: AppColors.vehicleColor)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Toplam Araç',
+                  value: vehicles.length.toString(),
+                  icon: Icons.agriculture_rounded,
+                  color: AppColors.vehicleColor,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Aylık Yakıt', value: CurrencyUtils.formatCompact(monthlyFuel), icon: Icons.local_gas_station_rounded, color: AppColors.warning)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Aylık Yakıt',
+                  value: CurrencyUtils.formatCompact(monthlyFuel),
+                  icon: Icons.local_gas_station_rounded,
+                  color: AppColors.warning,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Toplam Bakım', value: CurrencyUtils.formatCompact(totalMaintenanceCost), icon: Icons.build_rounded, color: AppColors.secondary)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Toplam Bakım',
+                  value: CurrencyUtils.formatCompact(totalMaintenanceCost),
+                  icon: Icons.build_rounded,
+                  color: AppColors.secondary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _SummaryCard(label: 'Toplam Yakıt', value: CurrencyUtils.formatCompact(totalFuelCost), icon: Icons.payments_rounded, color: AppColors.error)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Toplam Yakıt',
+                  value: CurrencyUtils.formatCompact(totalFuelCost),
+                  icon: Icons.payments_rounded,
+                  color: AppColors.error,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Toplam Litre', value: '${totalFuelLiters.toStringAsFixed(0)} L', icon: Icons.opacity_rounded, color: AppColors.info)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Toplam Litre',
+                  value: '${totalFuelLiters.toStringAsFixed(0)} L',
+                  icon: Icons.opacity_rounded,
+                  color: AppColors.info,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Bakım Sayısı', value: maintenanceRecords.length.toString(), icon: Icons.engineering_rounded, color: AppColors.primaryMedium)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Bakım Sayısı',
+                  value: maintenanceRecords.length.toString(),
+                  icon: Icons.engineering_rounded,
+                  color: AppColors.primaryMedium,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -326,10 +467,15 @@ class _VehicleReport extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Araç Bazlı Yakıt Gideri', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Araç Bazlı Yakıt Gideri',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 12),
                   ...vehicleFuelMap.entries.map((entry) {
-                    final vehicle = vehicles.where((v) => v.id == entry.key).firstOrNull;
+                    final vehicle = vehicles
+                        .where((v) => v.id == entry.key)
+                        .firstOrNull;
                     final label = vehicle?.displayName ?? entry.key;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -354,24 +500,53 @@ class _VehicleReport extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Araç Durumu', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Araç Durumu',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 12),
                   ...statusMap.entries.map((e) {
                     Color color;
                     switch (e.key) {
-                      case 'Aktif': color = AppColors.success; break;
-                      case 'Bakımda': color = AppColors.warning; break;
-                      case 'Arızalı': color = AppColors.error; break;
-                      default: color = AppColors.textSecondary;
+                      case 'Aktif':
+                        color = AppColors.success;
+                        break;
+                      case 'Bakımda':
+                        color = AppColors.warning;
+                        break;
+                      case 'Arızalı':
+                        color = AppColors.error;
+                        break;
+                      default:
+                        color = AppColors.textSecondary;
                     }
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
-                          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(e.key, style: const TextStyle(fontSize: 13))),
-                          Text('${e.value} araç', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+                          Expanded(
+                            child: Text(
+                              e.key,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          Text(
+                            '${e.value} araç',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: color,
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -418,8 +593,13 @@ class _StockReport extends ConsumerWidget {
     final lastMovements = recentMovements.take(5).toList();
 
     final categoryColors = [
-      AppColors.animalColor, AppColors.vehicleColor, AppColors.stockColor,
-      AppColors.warning, AppColors.info, AppColors.secondary, AppColors.error,
+      AppColors.animalColor,
+      AppColors.vehicleColor,
+      AppColors.stockColor,
+      AppColors.warning,
+      AppColors.info,
+      AppColors.secondary,
+      AppColors.error,
     ];
 
     return SingleChildScrollView(
@@ -428,11 +608,32 @@ class _StockReport extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Expanded(child: _SummaryCard(label: 'Toplam Kalem', value: items.length.toString(), icon: Icons.inventory_2_rounded, color: AppColors.stockColor)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Toplam Kalem',
+                  value: items.length.toString(),
+                  icon: Icons.inventory_2_rounded,
+                  color: AppColors.stockColor,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Düşük Stok', value: lowStock.length.toString(), icon: Icons.warning_rounded, color: AppColors.warning)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Düşük Stok',
+                  value: lowStock.length.toString(),
+                  icon: Icons.warning_rounded,
+                  color: AppColors.warning,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _SummaryCard(label: 'Tükenen', value: outOfStock.length.toString(), icon: Icons.remove_shopping_cart_rounded, color: AppColors.error)),
+              Expanded(
+                child: _SummaryCard(
+                  label: 'Tükenen',
+                  value: outOfStock.length.toString(),
+                  icon: Icons.remove_shopping_cart_rounded,
+                  color: AppColors.error,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -440,13 +641,29 @@ class _StockReport extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Icon(Icons.account_balance_wallet_rounded, color: AppColors.primary),
+                const Icon(
+                  Icons.account_balance_wallet_rounded,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 10),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Toplam Stok Değeri', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    Text(CurrencyUtils.format(totalValue), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    const Text(
+                      'Toplam Stok Değeri',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      CurrencyUtils.format(totalValue),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -461,7 +678,10 @@ class _StockReport extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Kategori Dağılımı', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Kategori Dağılımı',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 12),
                   ...categoryMap.entries.toList().asMap().entries.map((entry) {
                     final i = entry.key;
@@ -490,22 +710,50 @@ class _StockReport extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.warning_rounded, color: AppColors.warning, size: 18),
+                      const Icon(
+                        Icons.warning_rounded,
+                        color: AppColors.warning,
+                        size: 18,
+                      ),
                       const SizedBox(width: 6),
-                      const Text('Düşük Stok Uyarıları', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      const Text(
+                        'Düşük Stok Uyarıları',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  ...lowStock.map((item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(item.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
-                        Text('${item.currentQuantity} / ${item.minimumQuantity} ${item.unit}',
-                            style: TextStyle(fontSize: 12, color: item.isOutOfStock ? AppColors.error : AppColors.warning, fontWeight: FontWeight.w600)),
-                      ],
+                  ...lowStock.map(
+                    (item) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.name,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${item.currentQuantity} / ${item.minimumQuantity} ${item.unit}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: item.isOutOfStock
+                                  ? AppColors.error
+                                  : AppColors.warning,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  )),
+                  ),
                 ],
               ),
             ),
@@ -518,22 +766,42 @@ class _StockReport extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Son Hareketler', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Son Hareketler',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 12),
                   ...lastMovements.map((m) {
-                    final item = items.where((s) => s.id == m.stockItemId).firstOrNull;
+                    final item = items
+                        .where((s) => s.id == m.stockItemId)
+                        .firstOrNull;
                     final isIn = m.type.name == 'incoming';
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
-                          Icon(isIn ? Icons.add_circle_rounded : Icons.remove_circle_rounded,
-                              color: isIn ? AppColors.success : AppColors.error, size: 18),
+                          Icon(
+                            isIn
+                                ? Icons.add_circle_rounded
+                                : Icons.remove_circle_rounded,
+                            color: isIn ? AppColors.success : AppColors.error,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(item?.name ?? '-', style: const TextStyle(fontSize: 13))),
-                          Text('${isIn ? '+' : '-'}${m.quantity} ${item?.unit ?? ''}',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600,
-                                  color: isIn ? AppColors.success : AppColors.error)),
+                          Expanded(
+                            child: Text(
+                              item?.name ?? '-',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          Text(
+                            '${isIn ? '+' : '-'}${m.quantity} ${item?.unit ?? ''}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isIn ? AppColors.success : AppColors.error,
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -553,7 +821,12 @@ class _SummaryCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color color;
-  const _SummaryCard({required this.label, required this.value, required this.icon, required this.color});
+  const _SummaryCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -563,13 +836,34 @@ class _SummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 32, height: 32,
-            decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: Icon(icon, color: color, size: 16),
           ),
           const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(label, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 10,
+              color: AppColors.textSecondary,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
@@ -582,7 +876,13 @@ class _BreedRow extends StatelessWidget {
   final int total;
   final Color color;
   final bool isCurrency;
-  const _BreedRow({required this.label, required this.count, required this.total, required this.color, this.isCurrency = false});
+  const _BreedRow({
+    required this.label,
+    required this.count,
+    required this.total,
+    required this.color,
+    this.isCurrency = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -593,12 +893,30 @@ class _BreedRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
             Text(
-              isCurrency ? CurrencyUtils.format(count.toDouble()) : count.toString(),
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+              isCurrency
+                  ? CurrencyUtils.format(count.toDouble())
+                  : count.toString(),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
             ),
           ],
         ),

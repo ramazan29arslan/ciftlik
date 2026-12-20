@@ -27,10 +27,19 @@ class SuperAdminPage extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle_rounded, size: 64, color: AppColors.success),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 64,
+                      color: AppColors.success,
+                    ),
                     SizedBox(height: 12),
-                    Text('Bekleyen istek yok',
-                        style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+                    Text(
+                      'Bekleyen istek yok',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               )
@@ -41,7 +50,9 @@ class SuperAdminPage extends ConsumerWidget {
                 itemBuilder: (ctx, i) => _RequestCard(
                   request: requests[i],
                   onApprove: () async {
-                    await ref.read(farmServiceProvider).approveMultiFarmRequest(requests[i].id);
+                    await ref
+                        .read(farmServiceProvider)
+                        .approveMultiFarmRequest(requests[i].id);
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -52,7 +63,9 @@ class SuperAdminPage extends ConsumerWidget {
                     }
                   },
                   onReject: () async {
-                    await ref.read(farmServiceProvider).rejectMultiFarmRequest(requests[i].id);
+                    await ref
+                        .read(farmServiceProvider)
+                        .rejectMultiFarmRequest(requests[i].id);
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('İstek reddedildi')),
@@ -84,27 +97,52 @@ class _RequestCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: AppColors.primarySurface,
-              child: Text(
-                (request.userName.isNotEmpty ? request.userName[0] : '?').toUpperCase(),
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 18),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: AppColors.primarySurface,
+                child: Text(
+                  (request.userName.isNotEmpty ? request.userName[0] : '?')
+                      .toUpperCase(),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(request.userName,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                Text(request.userEmail,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              ]),
-            ),
-            Text(_timeAgo(request.requestedAt),
-                style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
-          ]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      request.userName,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      request.userEmail,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                _timeAgo(request.requestedAt),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
@@ -112,36 +150,61 @@ class _RequestCard extends StatelessWidget {
               color: AppColors.primarySurface,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Row(children: [
-              const Icon(Icons.agriculture_rounded, size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(request.farmName.isNotEmpty ? request.farmName : request.farmId,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  Text('Rol: ${request.role.label}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                ]),
-              ),
-            ]),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.agriculture_rounded,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        request.farmName.isNotEmpty
+                            ? request.farmName
+                            : request.farmId,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Rol: ${request.role.label}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: onReject,
-                style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
-                child: const Text('Reddet'),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onReject,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                  ),
+                  child: const Text('Reddet'),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: onApprove,
-                child: const Text('Onayla'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: onApprove,
+                  child: const Text('Onayla'),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ],
       ),
     );

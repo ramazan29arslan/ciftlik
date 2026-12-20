@@ -35,16 +35,16 @@ class YieldEntry {
   });
 
   factory YieldEntry.fromJson(Map<String, dynamic> json) => YieldEntry(
-        productName: json['productName'] as String? ?? '',
-        amount: (json['amount'] as num?)?.toDouble() ?? 0,
-        unit: json['unit'] as String? ?? 'kg',
-      );
+    productName: json['productName'] as String? ?? '',
+    amount: (json['amount'] as num?)?.toDouble() ?? 0,
+    unit: json['unit'] as String? ?? 'kg',
+  );
 
   Map<String, dynamic> toJson() => {
-        'productName': productName,
-        'amount': amount,
-        'unit': unit,
-      };
+    'productName': productName,
+    'amount': amount,
+    'unit': unit,
+  };
 
   YieldEntry copyWith({String? productName, double? amount, String? unit}) =>
       YieldEntry(
@@ -65,8 +65,10 @@ class CropRecord {
   final String cropName;
   final DateTime plantedDate;
   final DateTime? harvestDate;
+
   /// Yeni çoklu verim listesi
   final List<YieldEntry> yields;
+
   /// Geriye dönük uyumluluk için eski alan
   final double? harvestAmount;
   final String harvestUnit;
@@ -99,7 +101,7 @@ class CropRecord {
           productName: json['cropName'] as String? ?? 'Ürün',
           amount: (json['harvestAmount'] as num).toDouble(),
           unit: json['harvestUnit'] as String? ?? 'kg',
-        )
+        ),
       ];
     }
     return CropRecord(
@@ -115,15 +117,15 @@ class CropRecord {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'cropName': cropName,
-        'plantedDate': plantedDate.toIso8601String(),
-        'harvestDate': harvestDate?.toIso8601String(),
-        'yields': yields.map((y) => y.toJson()).toList(),
-        'harvestAmount': harvestAmount,
-        'harvestUnit': harvestUnit,
-        'notes': notes,
-      };
+    'id': id,
+    'cropName': cropName,
+    'plantedDate': plantedDate.toIso8601String(),
+    'harvestDate': harvestDate?.toIso8601String(),
+    'yields': yields.map((y) => y.toJson()).toList(),
+    'harvestAmount': harvestAmount,
+    'harvestUnit': harvestUnit,
+    'notes': notes,
+  };
 
   CropRecord copyWith({
     String? cropName,
@@ -134,17 +136,16 @@ class CropRecord {
     String? harvestUnit,
     String? notes,
     bool clearHarvestDate = false,
-  }) =>
-      CropRecord(
-        id: id,
-        cropName: cropName ?? this.cropName,
-        plantedDate: plantedDate ?? this.plantedDate,
-        harvestDate: clearHarvestDate ? null : (harvestDate ?? this.harvestDate),
-        yields: yields ?? this.yields,
-        harvestAmount: harvestAmount ?? this.harvestAmount,
-        harvestUnit: harvestUnit ?? this.harvestUnit,
-        notes: notes ?? this.notes,
-      );
+  }) => CropRecord(
+    id: id,
+    cropName: cropName ?? this.cropName,
+    plantedDate: plantedDate ?? this.plantedDate,
+    harvestDate: clearHarvestDate ? null : (harvestDate ?? this.harvestDate),
+    yields: yields ?? this.yields,
+    harvestAmount: harvestAmount ?? this.harvestAmount,
+    harvestUnit: harvestUnit ?? this.harvestUnit,
+    notes: notes ?? this.notes,
+  );
 
   /// Toplam ürün özetini döndürür
   String get yieldSummary {
@@ -230,17 +231,17 @@ class FieldData {
   }
 
   Map<String, dynamic> toJson() => {
-        'farmId': farmId,
-        'name': name,
-        'location': location,
-        'areaM2': areaM2,
-        'tapuNo': tapuNo,
-        'isPlanted': isPlanted,
-        'currentCropName': currentCropName,
-        'currentPlantDate': currentPlantDate?.toIso8601String(),
-        'cropHistory': cropHistory.map((r) => r.toJson()).toList(),
-        'notes': notes,
-      };
+    'farmId': farmId,
+    'name': name,
+    'location': location,
+    'areaM2': areaM2,
+    'tapuNo': tapuNo,
+    'isPlanted': isPlanted,
+    'currentCropName': currentCropName,
+    'currentPlantDate': currentPlantDate?.toIso8601String(),
+    'cropHistory': cropHistory.map((r) => r.toJson()).toList(),
+    'notes': notes,
+  };
 
   FieldData copyWith({
     String? name,
@@ -258,22 +259,25 @@ class FieldData {
     bool clearCurrentCropName = false,
     bool clearCurrentPlantDate = false,
     bool clearNotes = false,
-  }) =>
-      FieldData(
-        id: id,
-        farmId: farmId,
-        name: name ?? this.name,
-        location: clearLocation ? null : (location ?? this.location),
-        areaM2: clearAreaM2 ? null : (areaM2 ?? this.areaM2),
-        tapuNo: clearTapuNo ? null : (tapuNo ?? this.tapuNo),
-        isPlanted: isPlanted ?? this.isPlanted,
-        currentCropName: clearCurrentCropName ? null : (currentCropName ?? this.currentCropName),
-        currentPlantDate: clearCurrentPlantDate ? null : (currentPlantDate ?? this.currentPlantDate),
-        cropHistory: cropHistory ?? this.cropHistory,
-        notes: clearNotes ? null : (notes ?? this.notes),
-        createdAt: createdAt,
-        updatedAt: DateTime.now(),
-      );
+  }) => FieldData(
+    id: id,
+    farmId: farmId,
+    name: name ?? this.name,
+    location: clearLocation ? null : (location ?? this.location),
+    areaM2: clearAreaM2 ? null : (areaM2 ?? this.areaM2),
+    tapuNo: clearTapuNo ? null : (tapuNo ?? this.tapuNo),
+    isPlanted: isPlanted ?? this.isPlanted,
+    currentCropName: clearCurrentCropName
+        ? null
+        : (currentCropName ?? this.currentCropName),
+    currentPlantDate: clearCurrentPlantDate
+        ? null
+        : (currentPlantDate ?? this.currentPlantDate),
+    cropHistory: cropHistory ?? this.cropHistory,
+    notes: clearNotes ? null : (notes ?? this.notes),
+    createdAt: createdAt,
+    updatedAt: DateTime.now(),
+  );
 }
 
 class FieldsNotifier extends StateNotifier<List<FieldData>> {
@@ -352,11 +356,11 @@ class FieldsNotifier extends StateNotifier<List<FieldData>> {
 
 final fieldsNotifierProvider =
     StateNotifierProvider<FieldsNotifier, List<FieldData>>((ref) {
-  final farmId = ref.watch(activeFarmIdProvider) ?? '';
-  final firestore = ref.watch(firestoreServiceProvider);
-  final log = ref.watch(activityLogServiceProvider);
-  return FieldsNotifier(firestore, farmId, log);
-});
+      final farmId = ref.watch(activeFarmIdProvider) ?? '';
+      final firestore = ref.watch(firestoreServiceProvider);
+      final log = ref.watch(activityLogServiceProvider);
+      return FieldsNotifier(firestore, farmId, log);
+    });
 
 final fieldsProvider = Provider<List<FieldData>>(
   (ref) => ref.watch(fieldsNotifierProvider),
@@ -369,15 +373,14 @@ FieldData createField({
   double? areaM2,
   String? tapuNo,
   String? notes,
-}) =>
-    FieldData(
-      id: _uuid.v4(),
-      farmId: farmId,
-      name: name,
-      location: location,
-      areaM2: areaM2,
-      tapuNo: tapuNo,
-      notes: notes,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
+}) => FieldData(
+  id: _uuid.v4(),
+  farmId: farmId,
+  name: name,
+  location: location,
+  areaM2: areaM2,
+  tapuNo: tapuNo,
+  notes: notes,
+  createdAt: DateTime.now(),
+  updatedAt: DateTime.now(),
+);

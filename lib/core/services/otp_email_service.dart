@@ -31,11 +31,10 @@ class OtpEmailService {
     required String toEmail,
     required String toName,
   }) async {
-    return _istek(
-      _uc('gonder'),
-      {'email': toEmail, 'ad': toName},
-      'Kod gönderilemedi.',
-    );
+    return _istek(_uc('gonder'), {
+      'email': toEmail,
+      'ad': toName,
+    }, 'Kod gönderilemedi.');
   }
 
   /// Kullanıcının girdiği kodu panele doğrulatır.
@@ -43,11 +42,10 @@ class OtpEmailService {
     required String email,
     required String code,
   }) async {
-    return _istek(
-      _uc('dogrula'),
-      {'email': email, 'kod': code},
-      'Doğrulanamadı.',
-    );
+    return _istek(_uc('dogrula'), {
+      'email': email,
+      'kod': code,
+    }, 'Doğrulanamadı.');
   }
 
   static Future<bool> _istek(

@@ -48,8 +48,9 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
   void initState() {
     super.initState();
     if (_isEditing) {
-      final f =
-          ref.read(fieldsNotifierProvider.notifier).getById(widget.fieldId!);
+      final f = ref
+          .read(fieldsNotifierProvider.notifier)
+          .getById(widget.fieldId!);
       if (f != null) {
         _nameController.text = f.name;
         _locationController.text = f.location ?? '';
@@ -105,10 +106,13 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
           : _notesController.text.trim();
 
       if (_isEditing) {
-        final existing =
-            ref.read(fieldsNotifierProvider.notifier).getById(widget.fieldId!);
+        final existing = ref
+            .read(fieldsNotifierProvider.notifier)
+            .getById(widget.fieldId!);
         if (existing != null) {
-          await ref.read(fieldsNotifierProvider.notifier).update(
+          await ref
+              .read(fieldsNotifierProvider.notifier)
+              .update(
                 existing.copyWith(
                   name: name,
                   location: location,
@@ -123,7 +127,10 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
               );
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Tarla güncellendi'), backgroundColor: AppColors.success),
+              const SnackBar(
+                content: Text('Tarla güncellendi'),
+                backgroundColor: AppColors.success,
+              ),
             );
             context.pop();
           }
@@ -144,7 +151,8 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
           // Tapu belgesi eklemek ister misiniz? (opsiyonel)
           // Sayfa kapanınca form sayfasından da çıkılır.
           showDocumentAddForm(
-            context, ref,
+            context,
+            ref,
             entityId: field.id,
             entityType: EntityType.field,
             entityName: name,
@@ -157,7 +165,10 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
             onDismissed: () {
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Tarla eklendi'), backgroundColor: AppColors.success),
+                  const SnackBar(
+                    content: Text('Tarla eklendi'),
+                    backgroundColor: AppColors.success,
+                  ),
                 );
                 context.pop();
               }
@@ -222,7 +233,9 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                     const Text(
                       'Birim seçin:',
                       style: TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary),
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -231,12 +244,12 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: InkWell(
-                              onTap: () =>
-                                  setState(() => _selectedUnit = unit),
+                              onTap: () => setState(() => _selectedUnit = unit),
                               borderRadius: BorderRadius.circular(8),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    vertical: 10),
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
                                   color: _selectedUnit == unit
                                       ? AppColors.primarySurface
@@ -270,7 +283,8 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                     TextFormField(
                       controller: _areaController,
                       keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true),
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
                         labelText: 'Alan',
                         prefixIcon: const Icon(Icons.square_foot_rounded),
@@ -279,8 +293,9 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                     ),
                     const SizedBox(height: 8),
                     _AreaConversionHint(
-                        areaText: _areaController.text,
-                        unit: _selectedUnit),
+                      areaText: _areaController.text,
+                      unit: _selectedUnit,
+                    ),
                   ],
                 ),
               ),
@@ -357,15 +372,19 @@ class _AreaConversionHint extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.swap_horiz_rounded,
-            size: 14, color: AppColors.textTertiary),
+        const Icon(
+          Icons.swap_horiz_rounded,
+          size: 14,
+          color: AppColors.textTertiary,
+        ),
         const SizedBox(width: 6),
         Text(
           parts.join('  •  '),
           style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textTertiary,
-              fontStyle: FontStyle.italic),
+            fontSize: 11,
+            color: AppColors.textTertiary,
+            fontStyle: FontStyle.italic,
+          ),
         ),
       ],
     );

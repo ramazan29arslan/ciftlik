@@ -16,7 +16,8 @@ Future<List<CitySuggestion>> fetchCitySuggestions(String query) async {
   if (query.trim().length < 2) return [];
   try {
     final url = Uri.parse(
-        'https://geocoding-api.open-meteo.com/v1/search?name=${Uri.encodeComponent(query.trim())}&count=8&language=tr&format=json');
+      'https://geocoding-api.open-meteo.com/v1/search?name=${Uri.encodeComponent(query.trim())}&count=8&language=tr&format=json',
+    );
     final response = await http.get(url).timeout(const Duration(seconds: 5));
     if (response.statusCode != 200) return [];
     final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -26,8 +27,9 @@ Future<List<CitySuggestion>> fetchCitySuggestions(String query) async {
       final name = map['name'] as String? ?? '';
       final country = map['country'] as String? ?? '';
       final admin1 = map['admin1'] as String? ?? '';
-      final display =
-          admin1.isNotEmpty ? '$name, $admin1, $country' : '$name, $country';
+      final display = admin1.isNotEmpty
+          ? '$name, $admin1, $country'
+          : '$name, $country';
       return CitySuggestion(name: name, displayName: display);
     }).toList();
   } catch (_) {
@@ -40,8 +42,47 @@ String _emojiForCode(int weatherCode) {
   if (weatherCode == 116) return '⛅';
   if (weatherCode == 119 || weatherCode == 122) return '☁️';
   if ([143, 248, 260].contains(weatherCode)) return '🌫️';
-  if ([176, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 317, 320, 353, 356, 359, 362, 365, 374, 377].contains(weatherCode)) return '🌧️';
-  if ([179, 182, 185, 323, 326, 329, 332, 335, 338, 350, 368, 371, 395].contains(weatherCode)) return '❄️';
+  if ([
+    176,
+    263,
+    266,
+    281,
+    284,
+    293,
+    296,
+    299,
+    302,
+    305,
+    308,
+    311,
+    314,
+    317,
+    320,
+    353,
+    356,
+    359,
+    362,
+    365,
+    374,
+    377,
+  ].contains(weatherCode))
+    return '🌧️';
+  if ([
+    179,
+    182,
+    185,
+    323,
+    326,
+    329,
+    332,
+    335,
+    338,
+    350,
+    368,
+    371,
+    395,
+  ].contains(weatherCode))
+    return '❄️';
   if ([200, 386, 389, 392].contains(weatherCode)) return '⛈️';
   return '🌤️';
 }
@@ -89,7 +130,9 @@ class DayForecast {
   String get dayName {
     const days = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
     final now = DateTime.now();
-    if (date.year == now.year && date.month == now.month && date.day == now.day) {
+    if (date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day) {
       return 'Bugün';
     }
     return days[date.weekday % 7];
@@ -191,7 +234,9 @@ class WeatherNotifier extends StateNotifier<AsyncValue<WeatherData?>> {
 
       state = const AsyncValue.loading();
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+        ),
       ).timeout(const Duration(seconds: 15));
 
       final lat = position.latitude.toStringAsFixed(4);
@@ -218,12 +263,15 @@ class WeatherNotifier extends StateNotifier<AsyncValue<WeatherData?>> {
 
   WeatherData _parse(String body, String fallbackCity) {
     final json = jsonDecode(body) as Map<String, dynamic>;
-    final current = (json['current_condition'] as List).first as Map<String, dynamic>;
+    final current =
+        (json['current_condition'] as List).first as Map<String, dynamic>;
 
     final temp = double.tryParse(current['temp_C'] as String? ?? '0') ?? 0;
     final humidity = int.tryParse(current['humidity'] as String? ?? '0') ?? 0;
-    final windSpeed = double.tryParse(current['windspeedKmph'] as String? ?? '0') ?? 0;
-    final weatherCode = int.tryParse(current['weatherCode'] as String? ?? '113') ?? 113;
+    final windSpeed =
+        double.tryParse(current['windspeedKmph'] as String? ?? '0') ?? 0;
+    final weatherCode =
+        int.tryParse(current['weatherCode'] as String? ?? '113') ?? 113;
 
     final descList = current['lang_tr'] as List?;
     final description = descList != null && descList.isNotEmpty
@@ -231,8 +279,10 @@ class WeatherNotifier extends StateNotifier<AsyncValue<WeatherData?>> {
         : '';
 
     // Gerçek yer adını API'den al, koordinat gösterme
-    final nearest = (json['nearest_area'] as List?)?.firstOrNull as Map<String, dynamic>?;
-    final areaName = (nearest?['areaName'] as List?)?.firstOrNull as Map<String, dynamic>?;
+    final nearest =
+        (json['nearest_area'] as List?)?.firstOrNull as Map<String, dynamic>?;
+    final areaName =
+        (nearest?['areaName'] as List?)?.firstOrNull as Map<String, dynamic>?;
     final regionList = nearest?['region'] as List?;
     final region = regionList?.firstOrNull as Map<String, dynamic>?;
     final nearestName = areaName?['value'] as String?;
@@ -250,8 +300,16 @@ class WeatherNotifier extends StateNotifier<AsyncValue<WeatherData?>> {
           ? weatherList[i % weatherList.length] as Map<String, dynamic>
           : <String, dynamic>{};
 
-      final maxC = double.tryParse(dayData['maxtempC'] as String? ?? '${temp.round()}') ?? temp;
-      final minC = double.tryParse(dayData['mintempC'] as String? ?? '${(temp - 5).round()}') ?? (temp - 5);
+      final maxC =
+          double.tryParse(
+            dayData['maxtempC'] as String? ?? '${temp.round()}',
+          ) ??
+          temp;
+      final minC =
+          double.tryParse(
+            dayData['mintempC'] as String? ?? '${(temp - 5).round()}',
+          ) ??
+          (temp - 5);
 
       final hourlyRaw = dayData['hourly'] as List?;
       int dayCode = weatherCode;
@@ -262,33 +320,47 @@ class WeatherNotifier extends StateNotifier<AsyncValue<WeatherData?>> {
       if (hourlyRaw != null && hourlyRaw.isNotEmpty) {
         final noon = hourlyRaw.length > 3 ? hourlyRaw[3] : hourlyRaw.first;
         final noonMap = noon as Map<String, dynamic>;
-        dayCode = int.tryParse(noonMap['weatherCode'] as String? ?? '$weatherCode') ?? weatherCode;
-        rainChance = double.tryParse(noonMap['chanceofrain'] as String? ?? '0') ?? 0;
-        dayWind = double.tryParse(noonMap['windspeedKmph'] as String? ?? '$windSpeed') ?? windSpeed;
+        dayCode =
+            int.tryParse(noonMap['weatherCode'] as String? ?? '$weatherCode') ??
+            weatherCode;
+        rainChance =
+            double.tryParse(noonMap['chanceofrain'] as String? ?? '0') ?? 0;
+        dayWind =
+            double.tryParse(
+              noonMap['windspeedKmph'] as String? ?? '$windSpeed',
+            ) ??
+            windSpeed;
 
         for (final h in hourlyRaw) {
           final hMap = h as Map<String, dynamic>;
           final timeStr = hMap['time'] as String? ?? '0';
           final hr = (int.tryParse(timeStr) ?? 0) ~/ 100;
-          hourlyList.add(HourlyForecast(
-            hour: hr,
-            temp: double.tryParse(hMap['tempC'] as String? ?? '0') ?? 0,
-            weatherCode: int.tryParse(hMap['weatherCode'] as String? ?? '113') ?? 113,
-            chanceOfRain: double.tryParse(hMap['chanceofrain'] as String? ?? '0') ?? 0,
-            windSpeedKmph: double.tryParse(hMap['windspeedKmph'] as String? ?? '0') ?? 0,
-          ));
+          hourlyList.add(
+            HourlyForecast(
+              hour: hr,
+              temp: double.tryParse(hMap['tempC'] as String? ?? '0') ?? 0,
+              weatherCode:
+                  int.tryParse(hMap['weatherCode'] as String? ?? '113') ?? 113,
+              chanceOfRain:
+                  double.tryParse(hMap['chanceofrain'] as String? ?? '0') ?? 0,
+              windSpeedKmph:
+                  double.tryParse(hMap['windspeedKmph'] as String? ?? '0') ?? 0,
+            ),
+          );
         }
       }
 
-      forecast.add(DayForecast(
-        date: today.add(Duration(days: i)),
-        maxTemp: i == 0 ? temp : maxC,
-        minTemp: minC,
-        weatherCode: i == 0 ? weatherCode : dayCode,
-        chanceOfRain: rainChance,
-        windSpeedKmph: i == 0 ? windSpeed : dayWind,
-        hourly: hourlyList,
-      ));
+      forecast.add(
+        DayForecast(
+          date: today.add(Duration(days: i)),
+          maxTemp: i == 0 ? temp : maxC,
+          minTemp: minC,
+          weatherCode: i == 0 ? weatherCode : dayCode,
+          chanceOfRain: rainChance,
+          windSpeedKmph: i == 0 ? windSpeed : dayWind,
+          hourly: hourlyList,
+        ),
+      );
     }
 
     return WeatherData(
@@ -305,5 +377,5 @@ class WeatherNotifier extends StateNotifier<AsyncValue<WeatherData?>> {
 
 final weatherProvider =
     StateNotifierProvider<WeatherNotifier, AsyncValue<WeatherData?>>(
-  (ref) => WeatherNotifier(),
-);
+      (ref) => WeatherNotifier(),
+    );

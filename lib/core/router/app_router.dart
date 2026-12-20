@@ -131,9 +131,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'detail/:id',
-            builder: (context, state) => MarketDetailPage(
-              listingId: state.pathParameters['id']!,
-            ),
+            builder: (context, state) =>
+                MarketDetailPage(listingId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'add',
@@ -144,9 +143,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: 'edit/:id',
-            builder: (context, state) => MarketFormPage(
-              listingId: state.pathParameters['id'],
-            ),
+            builder: (context, state) =>
+                MarketFormPage(listingId: state.pathParameters['id']),
           ),
           GoRoute(
             path: 'mine',
@@ -168,9 +166,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'detail/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => AnimalDetailPage(
-                  animalId: state.pathParameters['id']!,
-                ),
+                builder: (context, state) =>
+                    AnimalDetailPage(animalId: state.pathParameters['id']!),
               ),
               GoRoute(
                 path: 'add',
@@ -184,9 +181,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'edit/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => AnimalFormPage(
-                  animalId: state.pathParameters['id'],
-                ),
+                builder: (context, state) =>
+                    AnimalFormPage(animalId: state.pathParameters['id']),
               ),
             ],
           ),
@@ -197,9 +193,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'detail/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => VehicleDetailPage(
-                  vehicleId: state.pathParameters['id']!,
-                ),
+                builder: (context, state) =>
+                    VehicleDetailPage(vehicleId: state.pathParameters['id']!),
               ),
               GoRoute(
                 path: 'add',
@@ -209,9 +204,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'edit/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => VehicleFormPage(
-                  vehicleId: state.pathParameters['id'],
-                ),
+                builder: (context, state) =>
+                    VehicleFormPage(vehicleId: state.pathParameters['id']),
               ),
             ],
           ),
@@ -222,9 +216,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'detail/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => BuildingDetailPage(
-                  buildingId: state.pathParameters['id']!,
-                ),
+                builder: (context, state) =>
+                    BuildingDetailPage(buildingId: state.pathParameters['id']!),
               ),
               GoRoute(
                 path: 'add',
@@ -234,9 +227,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'edit/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => BuildingFormPage(
-                  buildingId: state.pathParameters['id'],
-                ),
+                builder: (context, state) =>
+                    BuildingFormPage(buildingId: state.pathParameters['id']),
               ),
             ],
           ),
@@ -247,9 +239,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'detail/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => StockDetailPage(
-                  stockId: state.pathParameters['id']!,
-                ),
+                builder: (context, state) =>
+                    StockDetailPage(stockId: state.pathParameters['id']!),
               ),
             ],
           ),
@@ -260,9 +251,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'detail/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => FieldDetailPage(
-                  fieldId: state.pathParameters['id']!,
-                ),
+                builder: (context, state) =>
+                    FieldDetailPage(fieldId: state.pathParameters['id']!),
               ),
               GoRoute(
                 path: 'add',
@@ -272,9 +262,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'edit/:id',
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) => FieldFormPage(
-                  fieldId: state.pathParameters['id'],
-                ),
+                builder: (context, state) =>
+                    FieldFormPage(fieldId: state.pathParameters['id']),
               ),
             ],
           ),
@@ -293,16 +282,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(
-        child: Text('Sayfa bulunamadı: ${state.error}'),
-      ),
-    ),
+    errorBuilder: (context, state) =>
+        Scaffold(body: Center(child: Text('Sayfa bulunamadı: ${state.error}'))),
   );
 
   return router;
 });
-
 
 class AppRoutes {
   AppRoutes._();

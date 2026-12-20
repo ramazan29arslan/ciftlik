@@ -12,15 +12,17 @@ class FeedbackService {
     required String message,
   }) async {
     final doc = _col.doc();
-    await doc.set(FeedbackModel(
-      id: doc.id,
-      userId: userId,
-      userEmail: userEmail,
-      userName: userName,
-      type: type,
-      message: message,
-      createdAt: DateTime.now(),
-    ).toJson());
+    await doc.set(
+      FeedbackModel(
+        id: doc.id,
+        userId: userId,
+        userEmail: userEmail,
+        userName: userName,
+        type: type,
+        message: message,
+        createdAt: DateTime.now(),
+      ).toJson(),
+    );
   }
 
   /// Kullanıcının kendi gönderimlerini dinle
@@ -29,9 +31,11 @@ class FeedbackService {
         .where('userId', isEqualTo: userId)
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => FeedbackModel.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => FeedbackModel.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 
   /// Admin: tüm geri bildirimleri dinle
@@ -39,9 +43,11 @@ class FeedbackService {
     return _col
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => FeedbackModel.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => FeedbackModel.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 
   /// Admin: yanıt gönder

@@ -31,15 +31,20 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
   Future<void> _createFarm() async {
     final name = _createCtrl.text.trim();
     if (name.isEmpty) return;
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final user = ref.read(currentUserProvider)!;
-      await ref.read(farmServiceProvider).createFarm(
-        name: name,
-        ownerId: user.uid,
-        ownerEmail: user.email ?? '',
-        ownerName: user.displayName ?? user.email ?? 'Kullanıcı',
-      );
+      await ref
+          .read(farmServiceProvider)
+          .createFarm(
+            name: name,
+            ownerId: user.uid,
+            ownerEmail: user.email ?? '',
+            ownerName: user.displayName ?? user.email ?? 'Kullanıcı',
+          );
       // Profil stream'ini yenile — çiftlik hemen görünsün
       ref.invalidate(userProfileStreamProvider);
     } catch (e) {
@@ -52,15 +57,20 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
   Future<void> _joinFarm() async {
     final code = _joinCtrl.text.trim().toUpperCase();
     if (code.isEmpty) return;
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final user = ref.read(currentUserProvider)!;
-      await ref.read(farmServiceProvider).joinWithCode(
-        code: code,
-        userId: user.uid,
-        userEmail: user.email ?? '',
-        displayName: user.displayName ?? user.email ?? 'Kullanıcı',
-      );
+      await ref
+          .read(farmServiceProvider)
+          .joinWithCode(
+            code: code,
+            userId: user.uid,
+            userEmail: user.email ?? '',
+            displayName: user.displayName ?? user.email ?? 'Kullanıcı',
+          );
     } on MultiFarmRequestedException catch (e) {
       if (mounted) {
         setState(() => _loading = false);
@@ -89,18 +99,24 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
     );
   }
 
-  Future<void> _generateInvite(String farmId, String farmName, FarmRole role) async {
+  Future<void> _generateInvite(
+    String farmId,
+    String farmName,
+    FarmRole role,
+  ) async {
     setState(() => _generatingCode = true);
     try {
       final userId = ref.read(currentUserIdProvider)!;
-      final code = await ref.read(farmServiceProvider).createInviteCode(
-        farmId: farmId,
-        farmName: farmName,
-        createdBy: userId,
-        role: role,
-        maxUses: 10,
-        expiresAt: DateTime.now().add(const Duration(days: 7)),
-      );
+      final code = await ref
+          .read(farmServiceProvider)
+          .createInviteCode(
+            farmId: farmId,
+            farmName: farmName,
+            createdBy: userId,
+            role: role,
+            maxUses: 10,
+            expiresAt: DateTime.now().add(const Duration(days: 7)),
+          );
       if (mounted) _showCodeDialog(code);
     } catch (e) {
       if (mounted) {
@@ -127,26 +143,31 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
                 color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(code,
-                  style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 4,
-                      color: AppColors.primary)),
+              child: Text(
+                code,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 4,
+                  color: AppColors.primary,
+                ),
+              ),
             ),
             const SizedBox(height: 12),
-            const Text('7 gün geçerli, 10 kullanım hakkı var.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                textAlign: TextAlign.center),
+            const Text(
+              '7 gün geçerli, 10 kullanım hakkı var.',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
         actions: [
           TextButton.icon(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code));
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Kod kopyalandı')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Kod kopyalandı')));
             },
             icon: const Icon(Icons.copy_rounded, size: 16),
             label: const Text('Kopyala'),
@@ -171,26 +192,35 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
             mainAxisSize: MainAxisSize.min,
             children: FarmRole.values
                 .where((r) => r != FarmRole.owner)
-                .map((r) => RadioListTile<FarmRole>(
-                      title: Text(r.label),
-                      value: r,
-                      groupValue: selected,
-                      onChanged: member.role == FarmRole.owner
-                          ? null
-                          : (v) => setS(() => selected = v),
-                    ))
+                .map(
+                  (r) => RadioListTile<FarmRole>(
+                    title: Text(r.label),
+                    value: r,
+                    groupValue: selected,
+                    onChanged: member.role == FarmRole.owner
+                        ? null
+                        : (v) => setS(() => selected = v),
+                  ),
+                )
                 .toList(),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('İptal')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('İptal'),
+            ),
             ElevatedButton(
               onPressed: () async {
                 Navigator.pop(ctx);
                 if (selected != null && selected != member.role) {
-                  await ref.read(farmServiceProvider).updateMemberRole(farmId, member.userId, selected!);
+                  await ref
+                      .read(farmServiceProvider)
+                      .updateMemberRole(farmId, member.userId, selected!);
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${member.displayName} rolü güncellendi')),
+                      SnackBar(
+                        content: Text('${member.displayName} rolü güncellendi'),
+                      ),
                     );
                   }
                 }
@@ -208,9 +238,14 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Çiftlikten Ayrıl'),
-        content: const Text('Bu çiftlikten ayrılmak istediğinizden emin misiniz? Yeniden katılmak için davet kodu gerekecek.'),
+        content: const Text(
+          'Bu çiftlikten ayrılmak istediğinizden emin misiniz? Yeniden katılmak için davet kodu gerekecek.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
@@ -224,13 +259,19 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
         await ref.read(farmServiceProvider).leaveFarm(userId, farmId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Çiftlikten ayrıldınız'), backgroundColor: AppColors.success),
+            const SnackBar(
+              content: Text('Çiftlikten ayrıldınız'),
+              backgroundColor: AppColors.success,
+            ),
           );
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Hata: $e'), backgroundColor: AppColors.error),
+            SnackBar(
+              content: Text('Hata: $e'),
+              backgroundColor: AppColors.error,
+            ),
           );
         }
       }
@@ -319,7 +360,10 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
                     text: farmName,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const TextSpan(text: '" çiftliğini kalıcı olarak silmek istediğinizden emin misiniz?'),
+                  const TextSpan(
+                    text:
+                        '" çiftliğini kalıcı olarak silmek istediğinizden emin misiniz?',
+                  ),
                 ],
               ),
             ),
@@ -333,22 +377,39 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 16),
-                    SizedBox(width: 6),
-                    Text('Bu işlem geri alınamaz!',
-                        style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.error, fontSize: 13)),
-                  ]),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        color: AppColors.error,
+                        size: 16,
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        'Bu işlem geri alınamaz!',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.error,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
                   SizedBox(height: 4),
-                  Text('• Tüm üyeler çiftlikten çıkarılır\n• Tüm davet kodları silinir\n• Bu veriler kurtarılamaz',
-                      style: TextStyle(fontSize: 12, color: AppColors.error)),
+                  Text(
+                    '• Tüm üyeler çiftlikten çıkarılır\n• Tüm davet kodları silinir\n• Bu veriler kurtarılamaz',
+                    style: TextStyle(fontSize: 12, color: AppColors.error),
+                  ),
                 ],
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
@@ -370,11 +431,21 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Onaylamak için çiftlik adını yazın:',
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              Text(
+                'Onaylamak için çiftlik adını yazın:',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text('"$farmName"',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              Text(
+                '"$farmName"',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: nameCtrl,
@@ -388,7 +459,10 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('İptal'),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: nameCtrl.text.trim() == farmName.trim()
@@ -431,9 +505,14 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Üyeyi Çıkar'),
-        content: Text('${member.displayName} çiftlikten çıkarılacak. Emin misiniz?'),
+        content: Text(
+          '${member.displayName} çiftlikten çıkarılacak. Emin misiniz?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
@@ -471,10 +550,17 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 48),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: AppColors.error,
+                  size: 48,
+                ),
                 const SizedBox(height: 12),
-                Text('Hata: $e', textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.error)),
+                Text(
+                  'Hata: $e',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.error),
+                ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: () => ref.invalidate(activeFarmProvider),
@@ -496,51 +582,83 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Container(
-                        width: 48, height: 48,
-                        decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.agriculture_rounded, color: AppColors.primary),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Text(farm.name,
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                              ),
-                              if (myRole == FarmRole.owner)
-                                GestureDetector(
-                                  onTap: () => _renameFarm(farm.id, farm.name),
-                                  child: const Padding(
-                                    padding: EdgeInsets.only(left: 6),
-                                    child: Icon(Icons.edit_rounded,
-                                        size: 16, color: AppColors.textSecondary),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          Text('ID: ${farm.id.substring(0, 8)}...',
-                              style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
-                        ]),
-                      ),
-                      if (myRole != null)
+                    Row(
+                      children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          width: 48,
+                          height: 48,
                           decoration: BoxDecoration(
                             color: AppColors.primarySurface,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Text(myRole.label,
-                              style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                          child: const Icon(
+                            Icons.agriculture_rounded,
+                            color: AppColors.primary,
+                          ),
                         ),
-                    ]),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      farm.name,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  if (myRole == FarmRole.owner)
+                                    GestureDetector(
+                                      onTap: () =>
+                                          _renameFarm(farm.id, farm.name),
+                                      child: const Padding(
+                                        padding: EdgeInsets.only(left: 6),
+                                        child: Icon(
+                                          Icons.edit_rounded,
+                                          size: 16,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              Text(
+                                'ID: ${farm.id.substring(0, 8)}...',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textTertiary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (myRole != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primarySurface,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              myRole.label,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                     // Sahip ise çiftliği sil butonu
                     if (myRole == FarmRole.owner) ...[
                       const SizedBox(height: 12),
@@ -549,10 +667,21 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: _loading ? null : () => _deleteFarm(farm.id, farm.name),
-                          icon: const Icon(Icons.delete_forever_rounded, size: 18, color: AppColors.error),
-                          label: const Text('Çiftliği Sil',
-                              style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+                          onPressed: _loading
+                              ? null
+                              : () => _deleteFarm(farm.id, farm.name),
+                          icon: const Icon(
+                            Icons.delete_forever_rounded,
+                            size: 18,
+                            color: AppColors.error,
+                          ),
+                          label: const Text(
+                            'Çiftliği Sil',
+                            style: TextStyle(
+                              color: AppColors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: AppColors.error),
                             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -566,19 +695,23 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
               const SizedBox(height: 20),
 
               // ── Üyeler ────────────────────────────────
-              Row(children: [
-                const Text('Üyeler',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                const Spacer(),
-                if (canManage)
-                  TextButton.icon(
-                    onPressed: _generatingCode
-                        ? null
-                        : () => _showInviteOptions(farm.id, farm.name),
-                    icon: const Icon(Icons.person_add_rounded, size: 18),
-                    label: const Text('Davet Et'),
+              Row(
+                children: [
+                  const Text(
+                    'Üyeler',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
-              ]),
+                  const Spacer(),
+                  if (canManage)
+                    TextButton.icon(
+                      onPressed: _generatingCode
+                          ? null
+                          : () => _showInviteOptions(farm.id, farm.name),
+                      icon: const Icon(Icons.person_add_rounded, size: 18),
+                      label: const Text('Davet Et'),
+                    ),
+                ],
+              ),
               const SizedBox(height: 8),
               membersAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -588,7 +721,10 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Hata: $e', style: const TextStyle(color: AppColors.error)),
+                        Text(
+                          'Hata: $e',
+                          style: const TextStyle(color: AppColors.error),
+                        ),
                         const SizedBox(height: 8),
                         TextButton.icon(
                           onPressed: () => ref.invalidate(farmMembersProvider),
@@ -600,16 +736,22 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
                   ),
                 ),
                 data: (members) => Column(
-                  children: members.map((m) => _MemberTile(
-                    member: m,
-                    isMe: m.userId == currentUserId,
-                    canManage: canManage && m.role != FarmRole.owner,
-                    onChangeRole: () => _showChangeRoleDialog(farm.id, m),
-                    onRemove: () => _removeMember(farm.id, m),
-                    onLeave: (m.userId == currentUserId && m.role != FarmRole.owner)
-                        ? () => _leaveFarm(farm.id, m.userId)
-                        : null,
-                  )).toList(),
+                  children: members
+                      .map(
+                        (m) => _MemberTile(
+                          member: m,
+                          isMe: m.userId == currentUserId,
+                          canManage: canManage && m.role != FarmRole.owner,
+                          onChangeRole: () => _showChangeRoleDialog(farm.id, m),
+                          onRemove: () => _removeMember(farm.id, m),
+                          onLeave:
+                              (m.userId == currentUserId &&
+                                  m.role != FarmRole.owner)
+                              ? () => _leaveFarm(farm.id, m.userId)
+                              : null,
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
 
@@ -617,22 +759,35 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
 
               // ── Aktif Davet Kodları ────────────────────
               if (canManage) ...[
-                const Text('Aktif Davet Kodları',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                const Text(
+                  'Aktif Davet Kodları',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 8),
                 invitesAsync.when(
                   loading: () => const SizedBox.shrink(),
                   error: (_, __) => const SizedBox.shrink(),
                   data: (invites) => invites.isEmpty
-                      ? const Text('Aktif davet kodu yok.',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13))
+                      ? const Text(
+                          'Aktif davet kodu yok.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        )
                       : Column(
-                          children: invites.map((inv) => _InviteTile(
-                            invite: inv,
-                            onDeactivate: () async {
-                              await ref.read(farmServiceProvider).deactivateInvite(inv.code);
-                            },
-                          )).toList(),
+                          children: invites
+                              .map(
+                                (inv) => _InviteTile(
+                                  invite: inv,
+                                  onDeactivate: () async {
+                                    await ref
+                                        .read(farmServiceProvider)
+                                        .deactivateInvite(inv.code);
+                                  },
+                                ),
+                              )
+                              .toList(),
                         ),
                 ),
               ],
@@ -651,22 +806,48 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
         children: [
           AppCard(
             padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              const Icon(Icons.person_rounded, color: AppColors.primary, size: 28),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Kişisel Mod', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                  Text('Şu an verileriniz yalnızca size özel.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                ]),
-              ),
-            ]),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.person_rounded,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kişisel Mod',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'Şu an verileriniz yalnızca size özel.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 28),
-          const Text('Grup Çiftliği Oluştur', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const Text(
+            'Grup Çiftliği Oluştur',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
-          const Text('Diğer kullanıcıları davet edeceğiniz bir çiftlik grubu oluşturun.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          const Text(
+            'Diğer kullanıcıları davet edeceğiniz bir çiftlik grubu oluşturun.',
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _createCtrl,
@@ -680,11 +861,19 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            width: double.infinity, height: 48,
+            width: double.infinity,
+            height: 48,
             child: ElevatedButton.icon(
               onPressed: _loading ? null : _createFarm,
               icon: _loading
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Icon(Icons.add_rounded),
               label: const Text('Çiftlik Oluştur'),
             ),
@@ -692,10 +881,15 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
           const SizedBox(height: 32),
           const Divider(),
           const SizedBox(height: 24),
-          const Text('Mevcut Çiftliğe Katıl', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const Text(
+            'Mevcut Çiftliğe Katıl',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
-          const Text('Davet kodunuz varsa buraya girin.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          const Text(
+            'Davet kodunuz varsa buraya girin.',
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _joinCtrl,
@@ -709,11 +903,19 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            width: double.infinity, height: 48,
+            width: double.infinity,
+            height: 48,
             child: ElevatedButton.icon(
               onPressed: _loading ? null : _joinFarm,
               icon: _loading
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Icon(Icons.login_rounded),
               label: const Text('Çiftliğe Katıl'),
             ),
@@ -726,11 +928,25 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
                 color: AppColors.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Row(children: [
-                const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 18),
-                const SizedBox(width: 8),
-                Expanded(child: Text(_error!, style: const TextStyle(fontSize: 13, color: AppColors.error))),
-              ]),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.error,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ],
@@ -744,7 +960,8 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
       context: context,
       backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
@@ -752,24 +969,34 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Davet Kodu Oluştur',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const Text(
+                'Davet Kodu Oluştur',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 16),
               const Text('Rol:', style: TextStyle(fontWeight: FontWeight.w600)),
               ...FarmRole.values
                   .where((r) => r != FarmRole.owner)
-                  .map((r) => RadioListTile<FarmRole>(
-                        title: Text(r.label),
-                        subtitle: Text(_roleDesc(r),
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                        value: r,
-                        groupValue: selectedRole,
-                        onChanged: (v) => setS(() => selectedRole = v!),
-                        dense: true,
-                      )),
+                  .map(
+                    (r) => RadioListTile<FarmRole>(
+                      title: Text(r.label),
+                      subtitle: Text(
+                        _roleDesc(r),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      value: r,
+                      groupValue: selectedRole,
+                      onChanged: (v) => setS(() => selectedRole = v!),
+                      dense: true,
+                    ),
+                  ),
               const SizedBox(height: 12),
               SizedBox(
-                width: double.infinity, height: 48,
+                width: double.infinity,
+                height: 48,
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.pop(ctx);
@@ -788,10 +1015,14 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
 
   String _roleDesc(FarmRole r) {
     switch (r) {
-      case FarmRole.admin: return 'Tüm verilere erişim + üye yönetimi';
-      case FarmRole.member: return 'Tüm verileri okuyabilir ve yazabilir';
-      case FarmRole.viewer: return 'Yalnızca görüntüleyebilir';
-      default: return '';
+      case FarmRole.admin:
+        return 'Tüm verilere erişim + üye yönetimi';
+      case FarmRole.member:
+        return 'Tüm verileri okuyabilir ve yazabilir';
+      case FarmRole.viewer:
+        return 'Yalnızca görüntüleyebilir';
+      default:
+        return '';
     }
   }
 }
@@ -817,80 +1048,135 @@ class _MemberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(children: [
-        CircleAvatar(
-          radius: 20,
-          backgroundColor: AppColors.primarySurface,
-          child: Text(
-            (member.displayName.isNotEmpty ? member.displayName[0] : '?').toUpperCase(),
-            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.primarySurface,
+            child: Text(
+              (member.displayName.isNotEmpty ? member.displayName[0] : '?')
+                  .toUpperCase(),
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Text(member.displayName.isNotEmpty ? member.displayName : member.email,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              if (isMe) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: BorderRadius.circular(8),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      member.displayName.isNotEmpty
+                          ? member.displayName
+                          : member.email,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (isMe) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySurface,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'Ben',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                Text(
+                  member.email,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
                   ),
-                  child: const Text('Ben', style: TextStyle(fontSize: 10, color: AppColors.primary)),
                 ),
               ],
-            ]),
-            Text(member.email,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          ]),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: _roleColor(member.role).withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
+            ),
           ),
-          child: Text(member.role.label,
-              style: TextStyle(fontSize: 11, color: _roleColor(member.role), fontWeight: FontWeight.w600)),
-        ),
-        if (onLeave != null) ...[
-          const SizedBox(width: 4),
-          TextButton(
-            onPressed: onLeave,
-            style: TextButton.styleFrom(foregroundColor: AppColors.error, padding: const EdgeInsets.symmetric(horizontal: 8)),
-            child: const Text('Ayrıl', style: TextStyle(fontSize: 13)),
-          ),
-        ] else if (canManage) ...[
-          const SizedBox(width: 4),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.textTertiary),
-            onSelected: (v) {
-              if (v == 'role') onChangeRole();
-              if (v == 'remove') onRemove();
-            },
-            itemBuilder: (_) => [
-              const PopupMenuItem(value: 'role', child: Text('Rolü Değiştir')),
-              const PopupMenuItem(
-                value: 'remove',
-                child: Text('Çıkar', style: TextStyle(color: AppColors.error)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: _roleColor(member.role).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              member.role.label,
+              style: TextStyle(
+                fontSize: 11,
+                color: _roleColor(member.role),
+                fontWeight: FontWeight.w600,
               ),
-            ],
+            ),
           ),
+          if (onLeave != null) ...[
+            const SizedBox(width: 4),
+            TextButton(
+              onPressed: onLeave,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.error,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: const Text('Ayrıl', style: TextStyle(fontSize: 13)),
+            ),
+          ] else if (canManage) ...[
+            const SizedBox(width: 4),
+            PopupMenuButton<String>(
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                size: 20,
+                color: AppColors.textTertiary,
+              ),
+              onSelected: (v) {
+                if (v == 'role') onChangeRole();
+                if (v == 'remove') onRemove();
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'role',
+                  child: Text('Rolü Değiştir'),
+                ),
+                const PopupMenuItem(
+                  value: 'remove',
+                  child: Text(
+                    'Çıkar',
+                    style: TextStyle(color: AppColors.error),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
   Color _roleColor(FarmRole r) {
     switch (r) {
-      case FarmRole.owner: return AppColors.primary;
-      case FarmRole.admin: return AppColors.warning;
-      case FarmRole.member: return AppColors.success;
-      case FarmRole.viewer: return AppColors.textSecondary;
+      case FarmRole.owner:
+        return AppColors.primary;
+      case FarmRole.admin:
+        return AppColors.warning;
+      case FarmRole.member:
+        return AppColors.success;
+      case FarmRole.viewer:
+        return AppColors.textSecondary;
     }
   }
 }
@@ -904,32 +1190,51 @@ class _InviteTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(children: [
-        const Icon(Icons.key_rounded, color: AppColors.primary, size: 20),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(invite.code,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 2)),
-            Text('${invite.role.label} · ${invite.usedCount}/${invite.maxUses ?? '∞'} kullanım',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          ]),
-        ),
-        IconButton(
-          icon: const Icon(Icons.copy_rounded, size: 18),
-          onPressed: () {
-            Clipboard.setData(ClipboardData(text: invite.code));
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Kod kopyalandı')),
-            );
-          },
-        ),
-        IconButton(
-          icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.error),
-          onPressed: onDeactivate,
-        ),
-      ]),
+      child: Row(
+        children: [
+          const Icon(Icons.key_rounded, color: AppColors.primary, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  invite.code,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2,
+                  ),
+                ),
+                Text(
+                  '${invite.role.label} · ${invite.usedCount}/${invite.maxUses ?? '∞'} kullanım',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.copy_rounded, size: 18),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: invite.code));
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Kod kopyalandı')));
+            },
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 18,
+              color: AppColors.error,
+            ),
+            onPressed: onDeactivate,
+          ),
+        ],
+      ),
     );
   }
 }

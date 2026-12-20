@@ -40,7 +40,8 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
 
   @override
   Widget build(BuildContext context) {
-    final building = ref.watch(buildingsNotifierProvider)
+    final building = ref
+        .watch(buildingsNotifierProvider)
         .where((b) => b.id == widget.buildingId)
         .firstOrNull;
     final devices = building?.devices ?? const [];
@@ -63,7 +64,8 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
             actions: [
               IconButton(
                 icon: const Icon(Icons.edit_rounded, color: Colors.white),
-                onPressed: () => context.go('/buildings/edit/${widget.buildingId}'),
+                onPressed: () =>
+                    context.go('/buildings/edit/${widget.buildingId}'),
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
@@ -92,8 +94,12 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black.withOpacity(0.55)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withOpacity(0.55),
+                        ],
                         stops: const [0.55, 1.0],
                       ),
                     ),
@@ -105,16 +111,23 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                              Text(
-                                building?.name ?? 'Yapı',
-                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
-                              ),
-                              Text(
-                                building?.area != null
-                                    ? '${building!.type} • ${building.area} m²'
-                                    : (building?.type ?? ''),
-                                style: const TextStyle(fontSize: 13, color: Colors.white70),
-                              ),
+                          Text(
+                            building?.name ?? 'Yapı',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            building?.area != null
+                                ? '${building!.type} • ${building.area} m²'
+                                : (building?.type ?? ''),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.white70,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -145,10 +158,15 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
               devices: devices,
               electricityRate: _electricityRate,
               onDelete: (index) async {
-                final b = ref.read(buildingsNotifierProvider.notifier).getById(widget.buildingId);
+                final b = ref
+                    .read(buildingsNotifierProvider.notifier)
+                    .getById(widget.buildingId);
                 if (b != null) {
-                  final updated = List<Map<String, dynamic>>.from(b.devices)..removeAt(index);
-                  await ref.read(buildingsNotifierProvider.notifier).update(b.copyWith(devices: updated));
+                  final updated = List<Map<String, dynamic>>.from(b.devices)
+                    ..removeAt(index);
+                  await ref
+                      .read(buildingsNotifierProvider.notifier)
+                      .update(b.copyWith(devices: updated));
                 }
               },
             ),
@@ -188,13 +206,19 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Ekle', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const Text(
+              'Ekle',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 16),
             _SheetItem(
               icon: Icons.electrical_services_rounded,
               label: 'Cihaz Ekle',
               color: AppColors.energyColor,
-              onTap: () { Navigator.pop(ctx); _showAddDeviceSheet(context); },
+              onTap: () {
+                Navigator.pop(ctx);
+                _showAddDeviceSheet(context);
+              },
             ),
             _SheetItem(
               icon: Icons.description_rounded,
@@ -203,7 +227,8 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
               onTap: () {
                 Navigator.pop(ctx);
                 showDocumentAddForm(
-                  rootNavigatorKey.currentContext ?? context, ref,
+                  rootNavigatorKey.currentContext ?? context,
+                  ref,
                   entityId: building?.id ?? '',
                   entityType: EntityType.building,
                   entityName: building?.name ?? '',
@@ -233,25 +258,65 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Cihaz Ekle', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const Text(
+                'Cihaz Ekle',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 16),
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Cihaz Adı *', prefixIcon: Icon(Icons.devices_rounded))),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Cihaz Adı *',
+                  prefixIcon: Icon(Icons.devices_rounded),
+                ),
+              ),
               const SizedBox(height: 12),
-              TextField(controller: wattCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Güç (Watt) *', suffixText: 'W', prefixIcon: Icon(Icons.bolt_rounded))),
+              TextField(
+                controller: wattCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Güç (Watt) *',
+                  suffixText: 'W',
+                  prefixIcon: Icon(Icons.bolt_rounded),
+                ),
+              ),
               const SizedBox(height: 12),
-              TextField(controller: hoursCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Günlük Kullanım *', suffixText: 'saat', prefixIcon: Icon(Icons.timer_rounded))),
+              TextField(
+                controller: hoursCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Günlük Kullanım *',
+                  suffixText: 'saat',
+                  prefixIcon: Icon(Icons.timer_rounded),
+                ),
+              ),
               const SizedBox(height: 12),
-              TextField(controller: daysCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Aylık Çalışma Günü', suffixText: 'gün', prefixIcon: Icon(Icons.calendar_month_rounded))),
+              TextField(
+                controller: daysCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Aylık Çalışma Günü',
+                  suffixText: 'gün',
+                  prefixIcon: Icon(Icons.calendar_month_rounded),
+                ),
+              ),
               const SizedBox(height: 20),
               SizedBox(
-                width: double.infinity, height: 52,
+                width: double.infinity,
+                height: 52,
                 child: ElevatedButton(
                   onPressed: () async {
                     if (nameCtrl.text.trim().isEmpty) return;
                     final watt = double.tryParse(wattCtrl.text);
                     final hours = double.tryParse(hoursCtrl.text);
                     if (watt == null || hours == null) return;
-                    final b = ref.read(buildingsNotifierProvider.notifier).getById(widget.buildingId);
+                    final b = ref
+                        .read(buildingsNotifierProvider.notifier)
+                        .getById(widget.buildingId);
                     if (b != null) {
                       final newDevice = {
                         'name': nameCtrl.text.trim(),
@@ -259,14 +324,19 @@ class _BuildingDetailPageState extends ConsumerState<BuildingDetailPage>
                         'hours': hours,
                         'days': int.tryParse(daysCtrl.text) ?? 30,
                       };
-                      await ref.read(buildingsNotifierProvider.notifier).update(
-                        b.copyWith(devices: [...b.devices, newDevice]),
-                      );
+                      await ref
+                          .read(buildingsNotifierProvider.notifier)
+                          .update(
+                            b.copyWith(devices: [...b.devices, newDevice]),
+                          );
                     }
                     if (ctx.mounted) Navigator.pop(ctx);
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('${nameCtrl.text.trim()} eklendi'), backgroundColor: AppColors.success),
+                        SnackBar(
+                          content: Text('${nameCtrl.text.trim()} eklendi'),
+                          backgroundColor: AppColors.success,
+                        ),
                       );
                     }
                   },
@@ -298,7 +368,11 @@ class _DevicesTab extends StatelessWidget {
   final double electricityRate;
   final void Function(int) onDelete;
 
-  const _DevicesTab({required this.devices, required this.electricityRate, required this.onDelete});
+  const _DevicesTab({
+    required this.devices,
+    required this.electricityRate,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -324,18 +398,61 @@ class _DevicesTab extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(width: 44, height: 44, decoration: BoxDecoration(color: AppColors.energyColor.withOpacity(0.12), borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.electrical_services_rounded, color: AppColors.energyColor, size: 22)),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.energyColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.electrical_services_rounded,
+                  color: AppColors.energyColor,
+                  size: 22,
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(d['name'] as String, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  Text('${watt.toStringAsFixed(0)}W • ${hours}h/gün • $days gün/ay', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      d['name'] as String,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      '${watt.toStringAsFixed(0)}W • ${hours}h/gün • $days gün/ay',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('${monthlyKwh.toStringAsFixed(1)} kWh', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.energyColor)),
-                Text(CurrencyUtils.format(monthlyBill), style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-              ]),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${monthlyKwh.toStringAsFixed(1)} kWh',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.energyColor,
+                    ),
+                  ),
+                  Text(
+                    CurrencyUtils.format(monthlyBill),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(width: 4),
               GestureDetector(
                 onTap: () => showDialog(
@@ -344,12 +461,28 @@ class _DevicesTab extends StatelessWidget {
                     title: const Text('Cihazı Sil'),
                     content: Text('${d['name']} silinecek?'),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('İptal')),
-                      TextButton(onPressed: () { onDelete(index); Navigator.pop(ctx); }, child: const Text('Sil', style: TextStyle(color: AppColors.error))),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: const Text('İptal'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          onDelete(index);
+                          Navigator.pop(ctx);
+                        },
+                        child: const Text(
+                          'Sil',
+                          style: TextStyle(color: AppColors.error),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                child: const Icon(Icons.delete_outline_rounded, color: AppColors.textTertiary, size: 18),
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.textTertiary,
+                  size: 18,
+                ),
               ),
             ],
           ),
@@ -365,12 +498,21 @@ class _EnergyTab extends StatelessWidget {
   final double estimatedBill;
   final double electricityRate;
 
-  const _EnergyTab({required this.devices, required this.totalKwh, required this.estimatedBill, required this.electricityRate});
+  const _EnergyTab({
+    required this.devices,
+    required this.totalKwh,
+    required this.estimatedBill,
+    required this.electricityRate,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (devices.isEmpty) {
-      return const AppEmptyState(icon: Icons.bolt_rounded, title: 'Cihaz yok', subtitle: 'Enerji hesabı için önce cihaz ekleyin');
+      return const AppEmptyState(
+        icon: Icons.bolt_rounded,
+        title: 'Cihaz yok',
+        subtitle: 'Enerji hesabı için önce cihaz ekleyin',
+      );
     }
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -378,29 +520,98 @@ class _EnergyTab extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: AppCard(padding: const EdgeInsets.all(16), child: Column(children: [
-                const Icon(Icons.bolt_rounded, color: AppColors.energyColor, size: 28),
-                const SizedBox(height: 8),
-                Text('${totalKwh.toStringAsFixed(0)} kWh', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.energyColor)),
-                const Text('Aylık Tüketim', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              ]))),
+              Expanded(
+                child: AppCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.bolt_rounded,
+                        color: AppColors.energyColor,
+                        size: 28,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${totalKwh.toStringAsFixed(0)} kWh',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.energyColor,
+                        ),
+                      ),
+                      const Text(
+                        'Aylık Tüketim',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: AppCard(padding: const EdgeInsets.all(16), child: Column(children: [
-                const Icon(Icons.receipt_rounded, color: AppColors.warning, size: 28),
-                const SizedBox(height: 8),
-                Text(CurrencyUtils.format(estimatedBill), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.warning)),
-                const Text('Tahmini Fatura', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              ]))),
+              Expanded(
+                child: AppCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.receipt_rounded,
+                        color: AppColors.warning,
+                        size: 28,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        CurrencyUtils.format(estimatedBill),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.warning,
+                        ),
+                      ),
+                      const Text(
+                        'Tahmini Fatura',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          AppCard(padding: const EdgeInsets.all(14), child: Row(children: [
-            const Icon(Icons.info_outline_rounded, color: AppColors.info, size: 18),
-            const SizedBox(width: 10),
-            Text('Birim fiyat: ₺$electricityRate/kWh', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-          ])),
+          AppCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  color: AppColors.info,
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Birim fiyat: ₺$electricityRate/kWh',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
-          const Align(alignment: Alignment.centerLeft, child: Text('Cihaz Bazlı Tüketim', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Cihaz Bazlı Tüketim',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+          ),
           const SizedBox(height: 12),
           ...devices.map((d) {
             final watt = d['watt'] as double;
@@ -410,16 +621,55 @@ class _EnergyTab extends StatelessWidget {
             final pct = totalKwh > 0 ? monthlyKwh / totalKwh : 0.0;
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: AppCard(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text(d['name'] as String, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
-                  Text('${monthlyKwh.toStringAsFixed(1)} kWh', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.energyColor)),
-                ]),
-                const SizedBox(height: 8),
-                ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: pct.clamp(0.0, 1.0), backgroundColor: AppColors.borderLight, valueColor: const AlwaysStoppedAnimation<Color>(AppColors.energyColor), minHeight: 6)),
-                const SizedBox(height: 4),
-                Text('${(pct * 100).toStringAsFixed(1)}% toplam tüketim', style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
-              ])),
+              child: AppCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            d['name'] as String,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${monthlyKwh.toStringAsFixed(1)} kWh',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.energyColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: pct.clamp(0.0, 1.0),
+                        backgroundColor: AppColors.borderLight,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.energyColor,
+                        ),
+                        minHeight: 6,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${(pct * 100).toStringAsFixed(1)}% toplam tüketim',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             );
           }),
         ],
@@ -444,18 +694,31 @@ class _InfoTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (building == null) return const AppEmptyState(icon: Icons.home_work_rounded, title: 'Bilgi yok');
+    if (building == null)
+      return const AppEmptyState(
+        icon: Icons.home_work_rounded,
+        title: 'Bilgi yok',
+      );
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
           AppCard(
-            child: Column(children: [
-              _Row(label: 'Yapı Adı', value: building.name),
-              _Row(label: 'Tür', value: building.type),
-              _Row(label: 'Alan', value: building.area != null ? '${building.area} m²' : '-'),
-              _Row(label: 'Notlar', value: building.notes ?? '-', isLast: true),
-            ]),
+            child: Column(
+              children: [
+                _Row(label: 'Yapı Adı', value: building.name),
+                _Row(label: 'Tür', value: building.type),
+                _Row(
+                  label: 'Alan',
+                  value: building.area != null ? '${building.area} m²' : '-',
+                ),
+                _Row(
+                  label: 'Notlar',
+                  value: building.notes ?? '-',
+                  isLast: true,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           AppCard(
@@ -474,32 +737,79 @@ class _InfoTab extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  final String label; final String value; final bool isLast;
+  final String label;
+  final String value;
+  final bool isLast;
   const _Row({required this.label, required this.value, this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(children: [
-          SizedBox(width: 100, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary), textAlign: TextAlign.right)),
-        ]),
-      ),
-      if (!isLast) const Divider(height: 1, color: AppColors.divider),
-    ]);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 100,
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!isLast) const Divider(height: 1, color: AppColors.divider),
+      ],
+    );
   }
 }
 
 class _SheetItem extends StatelessWidget {
-  final IconData icon; final String label; final Color color; final VoidCallback onTap;
-  const _SheetItem({required this.icon, required this.label, required this.color, required this.onTap});
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  const _SheetItem({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)), child: Icon(icon, color: color, size: 20)),
-    title: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+    leading: Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, color: color, size: 20),
+    ),
+    title: Text(
+      label,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+    ),
+    trailing: const Icon(
+      Icons.chevron_right_rounded,
+      color: AppColors.textTertiary,
+    ),
     onTap: onTap,
   );
 }

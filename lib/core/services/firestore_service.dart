@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  CollectionReference<Map<String, dynamic>> col(String farmId, String collection) =>
-      _db.collection('farms').doc(farmId).collection(collection);
+  CollectionReference<Map<String, dynamic>> col(
+    String farmId,
+    String collection,
+  ) => _db.collection('farms').doc(farmId).collection(collection);
 
   Stream<List<T>> stream<T>({
     required String farmId,
@@ -21,9 +23,10 @@ class FirestoreService {
         q = q.where(w[0] as String, isEqualTo: w[1]);
       }
     }
-    return q.orderBy(orderBy, descending: descending).snapshots().map(
-          (s) => s.docs.map((d) => fromFirestore(d.data(), d.id)).toList(),
-        );
+    return q
+        .orderBy(orderBy, descending: descending)
+        .snapshots()
+        .map((s) => s.docs.map((d) => fromFirestore(d.data(), d.id)).toList());
   }
 
   Future<String> add({

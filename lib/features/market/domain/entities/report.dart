@@ -73,16 +73,16 @@ class Report {
   });
 
   Map<String, dynamic> toFirestore() => {
-        'targetType': targetType.name,
-        'targetId': targetId,
-        'targetOwnerId': targetOwnerId,
-        'reason': reason.name,
-        'reasonLabel': reason.label,
-        'detail': detail,
-        'reporterId': reporterId,
-        'reporterEmail': reporterEmail,
-        'reporterName': reporterName,
-        'status': 'pending',
-        'createdAt': DateTime.now().toUtc(),
-      };
+    'targetType': targetType.name,
+    'targetId': targetId,
+    'targetOwnerId': targetOwnerId,
+    'reason': reason.name,
+    'reasonLabel': reason.label,
+    'detail': detail,
+    'reporterId': reporterId,
+    'reporterEmail': reporterEmail,
+    'reporterName': reporterName,
+    'status': 'pending',
+    'createdAt': DateTime.now().toUtc(),
+  };
 }

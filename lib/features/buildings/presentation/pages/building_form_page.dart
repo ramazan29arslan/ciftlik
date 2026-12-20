@@ -31,7 +31,9 @@ class _BuildingFormPageState extends ConsumerState<BuildingFormPage> {
   void initState() {
     super.initState();
     if (_isEditing) {
-      final b = ref.read(buildingsNotifierProvider.notifier).getById(widget.buildingId!);
+      final b = ref
+          .read(buildingsNotifierProvider.notifier)
+          .getById(widget.buildingId!);
       if (b != null) {
         _nameController.text = b.name;
         _areaController.text = b.area?.toString() ?? '';
@@ -81,24 +83,32 @@ class _BuildingFormPageState extends ConsumerState<BuildingFormPage> {
     setState(() => _isLoading = true);
     try {
       if (_isEditing) {
-        final existing = ref.read(buildingsNotifierProvider.notifier).getById(widget.buildingId!);
+        final existing = ref
+            .read(buildingsNotifierProvider.notifier)
+            .getById(widget.buildingId!);
         if (existing != null) {
-          ref.read(buildingsNotifierProvider.notifier).update(
-            existing.copyWith(
-              name: _nameController.text.trim(),
-              type: _selectedType,
-              area: double.tryParse(_areaController.text),
-              notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-              photoUrl: _selectedImage?.path ?? existing.photoUrl,
-            ),
-          );
+          ref
+              .read(buildingsNotifierProvider.notifier)
+              .update(
+                existing.copyWith(
+                  name: _nameController.text.trim(),
+                  type: _selectedType,
+                  area: double.tryParse(_areaController.text),
+                  notes: _notesController.text.trim().isEmpty
+                      ? null
+                      : _notesController.text.trim(),
+                  photoUrl: _selectedImage?.path ?? existing.photoUrl,
+                ),
+              );
         }
       } else {
         final building = createBuilding(
           name: _nameController.text.trim(),
           type: _selectedType,
           area: double.tryParse(_areaController.text),
-          notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+          notes: _notesController.text.trim().isEmpty
+              ? null
+              : _notesController.text.trim(),
           photoUrl: _selectedImage?.path,
         );
         ref.read(buildingsNotifierProvider.notifier).add(building);
@@ -133,22 +143,39 @@ class _BuildingFormPageState extends ConsumerState<BuildingFormPage> {
                 child: GestureDetector(
                   onTap: () => _pickImage(context),
                   child: Container(
-                    width: 110, height: 110,
+                    width: 110,
+                    height: 110,
                     decoration: BoxDecoration(
                       color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.primaryPale, width: 2),
+                      border: Border.all(
+                        color: AppColors.primaryPale,
+                        width: 2,
+                      ),
                       image: _selectedImage != null
-                          ? DecorationImage(image: FileImage(File(_selectedImage!.path)), fit: BoxFit.cover)
+                          ? DecorationImage(
+                              image: FileImage(File(_selectedImage!.path)),
+                              fit: BoxFit.cover,
+                            )
                           : null,
                     ),
                     child: _selectedImage == null
                         ? const Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.add_a_photo_rounded, color: AppColors.primaryMedium, size: 28),
+                              Icon(
+                                Icons.add_a_photo_rounded,
+                                color: AppColors.primaryMedium,
+                                size: 28,
+                              ),
                               SizedBox(height: 4),
-                              Text('Fotoğraf', style: TextStyle(fontSize: 11, color: AppColors.primaryMedium)),
+                              Text(
+                                'Fotoğraf',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.primaryMedium,
+                                ),
+                              ),
                             ],
                           )
                         : null,
@@ -179,7 +206,9 @@ class _BuildingFormPageState extends ConsumerState<BuildingFormPage> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _areaController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Alan (m²)',
                   prefixIcon: Icon(Icons.square_foot_rounded),

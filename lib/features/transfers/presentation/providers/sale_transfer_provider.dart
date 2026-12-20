@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/services/sale_transfer_service.dart';
 import '../../domain/entities/sale_transfer.dart';
 
-final saleTransferServiceProvider = Provider<SaleTransferService>((_) => SaleTransferService());
+final saleTransferServiceProvider = Provider<SaleTransferService>(
+  (_) => SaleTransferService(),
+);
 
 final outgoingTransfersProvider = StreamProvider<List<SaleTransfer>>((ref) {
   final userId = FirebaseAuth.instance.currentUser?.uid ?? '';

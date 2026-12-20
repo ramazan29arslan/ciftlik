@@ -4,7 +4,10 @@ class AppDateUtils {
   AppDateUtils._();
 
   static final DateFormat _dateFormat = DateFormat('dd.MM.yyyy', 'tr_TR');
-  static final DateFormat _dateTimeFormat = DateFormat('dd.MM.yyyy HH:mm', 'tr_TR');
+  static final DateFormat _dateTimeFormat = DateFormat(
+    'dd.MM.yyyy HH:mm',
+    'tr_TR',
+  );
   static final DateFormat _monthYearFormat = DateFormat('MMMM yyyy', 'tr_TR');
   static final DateFormat _shortMonthFormat = DateFormat('MMM', 'tr_TR');
   static final DateFormat _dayMonthFormat = DateFormat('dd MMM', 'tr_TR');

@@ -21,12 +21,14 @@ class _SplashPageState extends State<SplashPage>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _scaleAnimation = Tween<double>(
+      begin: 0.8,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
     _controller.forward();
     // Router'ın redirect'i Firebase auth durumuna göre yönlendirmeyi halleder
   }
@@ -66,7 +68,6 @@ class _SplashPageState extends State<SplashPage>
                 const Text(
                   'Çiftlik Yönetim',
                   style: TextStyle(
-                    
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
                     color: AppColors.white,
@@ -77,7 +78,6 @@ class _SplashPageState extends State<SplashPage>
                 Text(
                   'Çiftliğinizi tek yerden yönetin',
                   style: TextStyle(
-                    
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                     color: AppColors.white.withOpacity(0.75),

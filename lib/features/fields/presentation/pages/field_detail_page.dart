@@ -15,16 +15,17 @@ import '../../../../core/utils/farm_icons.dart';
 
 // ── Birim tanımları ───────────────────────────────────────
 const Map<String, List<String>> kProductUnits = {
-  'Tahıl':   ['kg', 'ton', 'teneke', 'çuval'],
-  'Saman':   ['römork', 'balya', 'ton', 'kg'],
-  'Diğer':   ['kg', 'ton', 'adet', 'litre', 'balya', 'römork'],
+  'Tahıl': ['kg', 'ton', 'teneke', 'çuval'],
+  'Saman': ['römork', 'balya', 'ton', 'kg'],
+  'Diğer': ['kg', 'ton', 'adet', 'litre', 'balya', 'römork'],
 };
 
 const List<String> kProductTypes = ['Tahıl', 'Saman', 'Diğer'];
 
 List<String> unitsFor(String productName) {
   for (final key in kProductUnits.keys) {
-    if (productName.startsWith(key) || productName == key) return kProductUnits[key]!;
+    if (productName.startsWith(key) || productName == key)
+      return kProductUnits[key]!;
   }
   return kProductUnits['Diğer']!;
 }
@@ -76,7 +77,8 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                 tooltip: 'Pazara koy',
                 icon: const Icon(Icons.sell_rounded, color: Colors.white),
                 onPressed: () => context.push(
-                    '/market/add?sourceType=field&sourceId=${widget.fieldId}'),
+                  '/market/add?sourceType=field&sourceId=${widget.fieldId}',
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.edit_rounded, color: Colors.white),
@@ -109,8 +111,12 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black.withOpacity(0.55)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withOpacity(0.55),
+                        ],
                         stops: const [0.55, 1.0],
                       ),
                     ),
@@ -122,11 +128,23 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                              Text(field?.name ?? 'Tarla',
-                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
-                              if (field?.location != null && field!.location!.isNotEmpty)
-                                Text(field.location!,
-                                    style: const TextStyle(fontSize: 13, color: Colors.white70)),
+                          Text(
+                            field?.name ?? 'Tarla',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          if (field?.location != null &&
+                              field!.location!.isNotEmpty)
+                            Text(
+                              field.location!,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.white70,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -175,26 +193,44 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2))),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.divider,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             const SizedBox(height: 16),
-            const Text('Kayıt Ekle', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const Text(
+              'Kayıt Ekle',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 12),
             _SheetItem(
               icon: Icons.grass_rounded,
-              label: field?.isPlanted == true ? 'Ekim Kaydı (Tarla Ekili)' : 'Ekim Kaydı',
-              color: field?.isPlanted == true ? AppColors.textTertiary : AppColors.success,
+              label: field?.isPlanted == true
+                  ? 'Ekim Kaydı (Tarla Ekili)'
+                  : 'Ekim Kaydı',
+              color: field?.isPlanted == true
+                  ? AppColors.textTertiary
+                  : AppColors.success,
               onTap: () {
                 Navigator.pop(ctx);
                 if (field?.isPlanted == true) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Tarla zaten ekili. Önce hasat kaydı girin.'),
+                      content: Text(
+                        'Tarla zaten ekili. Önce hasat kaydı girin.',
+                      ),
                       backgroundColor: AppColors.error,
                     ),
                   );
@@ -203,10 +239,15 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                 Future.microtask(() => _showPlantingSheet(field));
               },
             ),
-            _SheetItem(icon: Icons.agriculture_rounded, label: 'Hasat Kaydı', color: AppColors.warning, onTap: () {
-              Navigator.pop(ctx);
-              Future.microtask(() => _showHarvestSheet(field));
-            }),
+            _SheetItem(
+              icon: Icons.agriculture_rounded,
+              label: 'Hasat Kaydı',
+              color: AppColors.warning,
+              onTap: () {
+                Navigator.pop(ctx);
+                Future.microtask(() => _showHarvestSheet(field));
+              },
+            ),
           ],
         ),
       ),
@@ -217,7 +258,7 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
   void _showPlantingSheet(FieldData? field) {
     if (field == null) return;
     // cropCtrl yalnizca "Diger" secildiginde kullanilir.
-    final cropCtrl  = TextEditingController();
+    final cropCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
     DateTime selectedDate = DateTime.now();
     String? selectedCategory;
@@ -226,31 +267,52 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
     // Formda secili olana gore kaydedilecek urun adi.
     String effectiveCrop() =>
         (selectedProduct == null || selectedProduct == CropCatalog.other)
-            ? cropCtrl.text.trim()
-            : selectedProduct!;
+        ? cropCtrl.text.trim()
+        : selectedProduct!;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2)))),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
-                const Center(child: Text('Ekim Kaydı', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                const Center(
+                  child: Text(
+                    'Ekim Kaydı',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 DropdownButtonFormField<String>(
                   initialValue: selectedCategory,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Ürün Cinsi *', prefixIcon: Icon(Icons.category_rounded)),
+                  decoration: const InputDecoration(
+                    labelText: 'Ürün Cinsi *',
+                    prefixIcon: Icon(Icons.category_rounded),
+                  ),
                   items: [
                     for (final c in CropCatalog.categories)
                       DropdownMenuItem(value: c, child: Text(c)),
@@ -258,14 +320,19 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                   onChanged: (v) => setS(() {
                     selectedCategory = v;
                     // Cins degisince onceki urun secimi gecersiz kalir.
-                    selectedProduct = v == CropCatalog.other ? CropCatalog.other : null;
+                    selectedProduct = v == CropCatalog.other
+                        ? CropCatalog.other
+                        : null;
                   }),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: selectedProduct,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Ürün *', prefixIcon: Icon(Icons.grass_rounded)),
+                  decoration: const InputDecoration(
+                    labelText: 'Ürün *',
+                    prefixIcon: Icon(Icons.grass_rounded),
+                  ),
                   items: [
                     for (final p in CropCatalog.productsOf(selectedCategory))
                       DropdownMenuItem(value: p, child: Text(p)),
@@ -289,29 +356,68 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                 const SizedBox(height: 12),
                 GestureDetector(
                   onTap: () async {
-                    final d = await showDatePicker(context: ctx, initialDate: selectedDate, firstDate: DateTime(2000), lastDate: DateTime.now());
+                    final d = await showDatePicker(
+                      context: ctx,
+                      initialDate: selectedDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                    );
                     if (d != null) setS(() => selectedDate = d);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
-                    child: Row(children: [
-                      const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 20),
-                      const SizedBox(width: 12),
-                      Text('Ekim Tarihi: ${selectedDate.day}.${selectedDate.month}.${selectedDate.year}',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                      const Spacer(),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
-                    ]),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.divider),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_rounded,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Ekim Tarihi: ${selectedDate.day}.${selectedDate.month}.${selectedDate.year}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textTertiary,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(controller: notesCtrl, maxLines: 2, decoration: const InputDecoration(labelText: 'Notlar', alignLabelWithHint: true)),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Notlar',
+                    alignLabelWithHint: true,
+                  ),
+                ),
                 const SizedBox(height: 20),
                 SizedBox(
-                  width: double.infinity, height: 52,
+                  width: double.infinity,
+                  height: 52,
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.success, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                     onPressed: () {
                       final crop = effectiveCrop();
                       if (crop.isEmpty) return;
@@ -319,22 +425,32 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                         id: DateTime.now().millisecondsSinceEpoch.toString(),
                         cropName: crop,
                         plantedDate: selectedDate,
-                        notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                        notes: notesCtrl.text.trim().isEmpty
+                            ? null
+                            : notesCtrl.text.trim(),
                       );
-                      ref.read(fieldsNotifierProvider.notifier).update(
-                        field.copyWith(
-                          isPlanted: true,
-                          currentCropName: crop,
-                          currentPlantDate: selectedDate,
-                          cropHistory: [...field.cropHistory, newRecord],
-                        ),
-                      );
+                      ref
+                          .read(fieldsNotifierProvider.notifier)
+                          .update(
+                            field.copyWith(
+                              isPlanted: true,
+                              currentCropName: crop,
+                              currentPlantDate: selectedDate,
+                              cropHistory: [...field.cropHistory, newRecord],
+                            ),
+                          );
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Ekim kaydı eklendi'), backgroundColor: AppColors.success),
+                        const SnackBar(
+                          content: Text('Ekim kaydı eklendi'),
+                          backgroundColor: AppColors.success,
+                        ),
                       );
                     },
-                    child: const Text('Kaydet', style: TextStyle(color: Colors.white, fontSize: 16)),
+                    child: const Text(
+                      'Kaydet',
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
                   ),
                 ),
               ],
@@ -365,9 +481,12 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
       if (name.isEmpty) continue;
 
       // Aynı isimde stok var mı? (büyük/küçük harf duyarsız)
-      final existing = stockItems.where(
-        (s) => s.name.toLowerCase() == name.toLowerCase() && s.unit == y.unit,
-      ).firstOrNull;
+      final existing = stockItems
+          .where(
+            (s) =>
+                s.name.toLowerCase() == name.toLowerCase() && s.unit == y.unit,
+          )
+          .firstOrNull;
 
       if (existing != null) {
         // Mevcut stoğa ekle
@@ -401,7 +520,7 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
   // ── Ekim kaydı düzenleme ──────────────────────────────────
   void _showPlantingEditSheet(FieldData? field, CropRecord record) {
     if (field == null) return;
-    final cropCtrl  = TextEditingController(text: record.cropName);
+    final cropCtrl = TextEditingController(text: record.cropName);
     final notesCtrl = TextEditingController(text: record.notes ?? '');
     DateTime selectedDate = record.plantedDate;
 
@@ -409,50 +528,111 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2)))),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
-                const Center(child: Text('Ekim Kaydını Düzenle', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                const Center(
+                  child: Text(
+                    'Ekim Kaydını Düzenle',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 TextField(
                   controller: cropCtrl,
-                  decoration: const InputDecoration(labelText: 'Ürün Adı *', hintText: 'Buğday, Arpa, Mısır...', prefixIcon: Icon(Icons.grass_rounded)),
+                  decoration: const InputDecoration(
+                    labelText: 'Ürün Adı *',
+                    hintText: 'Buğday, Arpa, Mısır...',
+                    prefixIcon: Icon(Icons.grass_rounded),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 GestureDetector(
                   onTap: () async {
-                    final d = await showDatePicker(context: ctx, initialDate: selectedDate, firstDate: DateTime(2000), lastDate: DateTime.now());
+                    final d = await showDatePicker(
+                      context: ctx,
+                      initialDate: selectedDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                    );
                     if (d != null) setS(() => selectedDate = d);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
-                    child: Row(children: [
-                      const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 20),
-                      const SizedBox(width: 12),
-                      Text('Ekim Tarihi: ${selectedDate.day}.${selectedDate.month}.${selectedDate.year}',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                      const Spacer(),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
-                    ]),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.divider),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_rounded,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Ekim Tarihi: ${selectedDate.day}.${selectedDate.month}.${selectedDate.year}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textTertiary,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(controller: notesCtrl, maxLines: 2, decoration: const InputDecoration(labelText: 'Notlar', alignLabelWithHint: true)),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Notlar',
+                    alignLabelWithHint: true,
+                  ),
+                ),
                 const SizedBox(height: 20),
                 SizedBox(
-                  width: double.infinity, height: 52,
+                  width: double.infinity,
+                  height: 52,
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.success, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                     onPressed: () {
                       final crop = cropCtrl.text.trim();
                       if (crop.isEmpty) return;
@@ -462,24 +642,37 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                         return r.copyWith(
                           cropName: crop,
                           plantedDate: selectedDate,
-                          notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                          notes: notesCtrl.text.trim().isEmpty
+                              ? null
+                              : notesCtrl.text.trim(),
                         );
                       }).toList();
                       // Eğer bu mevcut ekili ürünse, FieldData'yı da güncelle
-                      final isCurrentCrop = field.isPlanted && record.harvestDate == null;
-                      ref.read(fieldsNotifierProvider.notifier).update(
-                        field.copyWith(
-                          currentCropName: isCurrentCrop ? crop : null,
-                          currentPlantDate: isCurrentCrop ? selectedDate : null,
-                          cropHistory: updatedHistory,
-                        ),
-                      );
+                      final isCurrentCrop =
+                          field.isPlanted && record.harvestDate == null;
+                      ref
+                          .read(fieldsNotifierProvider.notifier)
+                          .update(
+                            field.copyWith(
+                              currentCropName: isCurrentCrop ? crop : null,
+                              currentPlantDate: isCurrentCrop
+                                  ? selectedDate
+                                  : null,
+                              cropHistory: updatedHistory,
+                            ),
+                          );
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Ekim kaydı güncellendi'), backgroundColor: AppColors.success),
+                        const SnackBar(
+                          content: Text('Ekim kaydı güncellendi'),
+                          backgroundColor: AppColors.success,
+                        ),
                       );
                     },
-                    child: const Text('Güncelle', style: TextStyle(color: Colors.white, fontSize: 16)),
+                    child: const Text(
+                      'Güncelle',
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
                   ),
                 ),
               ],
@@ -493,7 +686,11 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
     });
   }
 
-  void _openHarvestForm(FieldData field, {CropRecord? existingRecord, bool isEdit = false}) {
+  void _openHarvestForm(
+    FieldData field, {
+    CropRecord? existingRecord,
+    bool isEdit = false,
+  }) {
     DateTime selectedDate = existingRecord?.harvestDate ?? DateTime.now();
     final notesCtrl = TextEditingController(text: existingRecord?.notes ?? '');
 
@@ -501,92 +698,162 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
     final yieldRows = <_YieldRow>[];
     if (existingRecord != null && existingRecord.yields.isNotEmpty) {
       for (final y in existingRecord.yields) {
-        yieldRows.add(_YieldRow(
-          nameCtrl: TextEditingController(text: y.productName),
-          amountCtrl: TextEditingController(text: _fmtAmount(y.amount)),
-          unit: y.unit,
-          productType: _guessType(y.productName),
-        ));
+        yieldRows.add(
+          _YieldRow(
+            nameCtrl: TextEditingController(text: y.productName),
+            amountCtrl: TextEditingController(text: _fmtAmount(y.amount)),
+            unit: y.unit,
+            productType: _guessType(y.productName),
+          ),
+        );
       }
     } else if (existingRecord?.harvestAmount != null) {
-      yieldRows.add(_YieldRow(
-        nameCtrl: TextEditingController(text: existingRecord!.cropName),
-        amountCtrl: TextEditingController(text: _fmtAmount(existingRecord.harvestAmount!)),
-        unit: existingRecord.harvestUnit,
-        productType: 'Tahıl',
-      ));
+      yieldRows.add(
+        _YieldRow(
+          nameCtrl: TextEditingController(text: existingRecord!.cropName),
+          amountCtrl: TextEditingController(
+            text: _fmtAmount(existingRecord.harvestAmount!),
+          ),
+          unit: existingRecord.harvestUnit,
+          productType: 'Tahıl',
+        ),
+      );
     } else {
       // Varsayılan: Tahıl + Saman satırları (bir hasatta ikisi birden olabilir)
-      yieldRows.add(_YieldRow(
-        nameCtrl: TextEditingController(text: existingRecord?.cropName ?? field.currentCropName ?? ''),
-        amountCtrl: TextEditingController(),
-        unit: 'kg',
-        productType: 'Tahıl',
-      ));
-      yieldRows.add(_YieldRow(
-        nameCtrl: TextEditingController(text: 'Saman'),
-        amountCtrl: TextEditingController(),
-        unit: 'römork',
-        productType: 'Saman',
-      ));
+      yieldRows.add(
+        _YieldRow(
+          nameCtrl: TextEditingController(
+            text: existingRecord?.cropName ?? field.currentCropName ?? '',
+          ),
+          amountCtrl: TextEditingController(),
+          unit: 'kg',
+          productType: 'Tahıl',
+        ),
+      );
+      yieldRows.add(
+        _YieldRow(
+          nameCtrl: TextEditingController(text: 'Saman'),
+          amountCtrl: TextEditingController(),
+          unit: 'römork',
+          productType: 'Saman',
+        ),
+      );
     }
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2)))),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
-                Center(child: Text(isEdit ? 'Hasat Kaydını Düzenle' : 'Hasat Kaydı',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                Center(
+                  child: Text(
+                    isEdit ? 'Hasat Kaydını Düzenle' : 'Hasat Kaydı',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 20),
 
                 // ── Hasat tarihi ─────────────────────────
                 GestureDetector(
                   onTap: () async {
-                    final d = await showDatePicker(context: ctx, initialDate: selectedDate, firstDate: DateTime(2000), lastDate: DateTime.now());
+                    final d = await showDatePicker(
+                      context: ctx,
+                      initialDate: selectedDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                    );
                     if (d != null) setS(() => selectedDate = d);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
-                    child: Row(children: [
-                      const Icon(Icons.calendar_today_rounded, color: AppColors.warning, size: 20),
-                      const SizedBox(width: 12),
-                      Text('Hasat Tarihi: ${selectedDate.day}.${selectedDate.month}.${selectedDate.year}',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                      const Spacer(),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
-                    ]),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.divider),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_rounded,
+                          color: AppColors.warning,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Hasat Tarihi: ${selectedDate.day}.${selectedDate.month}.${selectedDate.year}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textTertiary,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
 
                 // ── Ürün kalemleri ───────────────────────
-                Row(children: [
-                  const Text('Verim Kalemleri', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: () => setS(() => yieldRows.add(_YieldRow(
-                      nameCtrl: TextEditingController(),
-                      amountCtrl: TextEditingController(),
-                      unit: 'kg',
-                      productType: 'Tahıl',
-                    ))),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Ekle'),
-                  ),
-                ]),
+                Row(
+                  children: [
+                    const Text(
+                      'Verim Kalemleri',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: () => setS(
+                        () => yieldRows.add(
+                          _YieldRow(
+                            nameCtrl: TextEditingController(),
+                            amountCtrl: TextEditingController(),
+                            unit: 'kg',
+                            productType: 'Tahıl',
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Ekle'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
 
                 ...List.generate(yieldRows.length, (i) {
@@ -602,137 +869,213 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(children: [
-                          // Ürün tipi seçimi
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: row.productType,
-                              decoration: const InputDecoration(labelText: 'Ürün Tipi', isDense: true),
-                              items: kProductTypes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                              onChanged: (v) => setS(() {
-                                row.productType = v!;
-                                row.unit = kProductUnits[v]!.first;
-                                if (v != 'Diğer') row.nameCtrl.text = v;
-                              }),
+                        Row(
+                          children: [
+                            // Ürün tipi seçimi
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                value: row.productType,
+                                decoration: const InputDecoration(
+                                  labelText: 'Ürün Tipi',
+                                  isDense: true,
+                                ),
+                                items: kProductTypes
+                                    .map(
+                                      (t) => DropdownMenuItem(
+                                        value: t,
+                                        child: Text(t),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (v) => setS(() {
+                                  row.productType = v!;
+                                  row.unit = kProductUnits[v]!.first;
+                                  if (v != 'Diğer') row.nameCtrl.text = v;
+                                }),
+                              ),
                             ),
-                          ),
-                          if (yieldRows.length > 1) ...[
-                            const SizedBox(width: 8),
-                            IconButton(
-                              icon: const Icon(Icons.remove_circle_rounded, color: AppColors.error, size: 20),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              onPressed: () => setS(() => yieldRows.removeAt(i)),
-                            ),
+                            if (yieldRows.length > 1) ...[
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.remove_circle_rounded,
+                                  color: AppColors.error,
+                                  size: 20,
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () =>
+                                    setS(() => yieldRows.removeAt(i)),
+                              ),
+                            ],
                           ],
-                        ]),
+                        ),
                         const SizedBox(height: 8),
                         // Ürün adı (tipi Diğer ise özel giriş)
                         TextField(
                           controller: row.nameCtrl,
                           decoration: InputDecoration(
-                            labelText: row.productType == 'Diğer' ? 'Ürün Adı' : 'Ürün Adı (opsiyonel)',
+                            labelText: row.productType == 'Diğer'
+                                ? 'Ürün Adı'
+                                : 'Ürün Adı (opsiyonel)',
                             isDense: true,
-                            hintText: row.productType == 'Diğer' ? 'Örn: Nohut, Mercimek...' : row.productType,
+                            hintText: row.productType == 'Diğer'
+                                ? 'Örn: Nohut, Mercimek...'
+                                : row.productType,
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Row(children: [
-                          // Miktar
-                          Expanded(
-                            child: TextField(
-                              controller: row.amountCtrl,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              decoration: const InputDecoration(labelText: 'Miktar *', isDense: true),
+                        Row(
+                          children: [
+                            // Miktar
+                            Expanded(
+                              child: TextField(
+                                controller: row.amountCtrl,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: const InputDecoration(
+                                  labelText: 'Miktar *',
+                                  isDense: true,
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          // Birim dropdown
-                          SizedBox(
-                            width: 110,
-                            child: DropdownButtonFormField<String>(
-                              value: kProductUnits[row.productType]!.contains(row.unit)
-                                  ? row.unit
-                                  : kProductUnits[row.productType]!.first,
-                              decoration: const InputDecoration(labelText: 'Birim', isDense: true),
-                              items: kProductUnits[row.productType]!
-                                  .map((u) => DropdownMenuItem(value: u, child: Text(u)))
-                                  .toList(),
-                              onChanged: (v) => setS(() => row.unit = v!),
+                            const SizedBox(width: 10),
+                            // Birim dropdown
+                            SizedBox(
+                              width: 110,
+                              child: DropdownButtonFormField<String>(
+                                value:
+                                    kProductUnits[row.productType]!.contains(
+                                      row.unit,
+                                    )
+                                    ? row.unit
+                                    : kProductUnits[row.productType]!.first,
+                                decoration: const InputDecoration(
+                                  labelText: 'Birim',
+                                  isDense: true,
+                                ),
+                                items: kProductUnits[row.productType]!
+                                    .map(
+                                      (u) => DropdownMenuItem(
+                                        value: u,
+                                        child: Text(u),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (v) => setS(() => row.unit = v!),
+                              ),
                             ),
-                          ),
-                        ]),
+                          ],
+                        ),
                       ],
                     ),
                   );
                 }),
 
                 const SizedBox(height: 12),
-                TextField(controller: notesCtrl, maxLines: 2, decoration: const InputDecoration(labelText: 'Notlar', alignLabelWithHint: true)),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Notlar',
+                    alignLabelWithHint: true,
+                  ),
+                ),
                 const SizedBox(height: 20),
 
                 SizedBox(
-                  width: double.infinity, height: 52,
+                  width: double.infinity,
+                  height: 52,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.warning,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     onPressed: () {
                       // Dolu kalemleri topla
-                      final yields = yieldRows.where((r) => r.amountCtrl.text.trim().isNotEmpty).map((r) {
-                        final name = r.nameCtrl.text.trim().isEmpty ? r.productType : r.nameCtrl.text.trim();
-                        return YieldEntry(
-                          productName: name,
-                          amount: double.tryParse(r.amountCtrl.text.trim()) ?? 0,
-                          unit: r.unit,
-                        );
-                      }).toList();
+                      final yields = yieldRows
+                          .where((r) => r.amountCtrl.text.trim().isNotEmpty)
+                          .map((r) {
+                            final name = r.nameCtrl.text.trim().isEmpty
+                                ? r.productType
+                                : r.nameCtrl.text.trim();
+                            return YieldEntry(
+                              productName: name,
+                              amount:
+                                  double.tryParse(r.amountCtrl.text.trim()) ??
+                                  0,
+                              unit: r.unit,
+                            );
+                          })
+                          .toList();
 
-                      final updatedHistory = List<CropRecord>.from(field.cropHistory);
+                      final updatedHistory = List<CropRecord>.from(
+                        field.cropHistory,
+                      );
 
                       if (isEdit && existingRecord != null) {
                         // Mevcut kaydı güncelle
-                        final idx = updatedHistory.indexWhere((r) => r.id == existingRecord.id);
+                        final idx = updatedHistory.indexWhere(
+                          (r) => r.id == existingRecord.id,
+                        );
                         if (idx != -1) {
                           updatedHistory[idx] = updatedHistory[idx].copyWith(
                             harvestDate: selectedDate,
                             yields: yields,
-                            notes: notesCtrl.text.trim().isEmpty ? updatedHistory[idx].notes : notesCtrl.text.trim(),
+                            notes: notesCtrl.text.trim().isEmpty
+                                ? updatedHistory[idx].notes
+                                : notesCtrl.text.trim(),
                           );
                         }
                       } else {
                         // Mevcut ekilmiş kayda hasat bilgisi ekle
-                        final lastIdx = updatedHistory.lastIndexWhere((r) => r.harvestDate == null);
+                        final lastIdx = updatedHistory.lastIndexWhere(
+                          (r) => r.harvestDate == null,
+                        );
                         if (lastIdx != -1) {
-                          updatedHistory[lastIdx] = updatedHistory[lastIdx].copyWith(
-                            harvestDate: selectedDate,
-                            yields: yields,
-                            notes: notesCtrl.text.trim().isEmpty ? updatedHistory[lastIdx].notes : notesCtrl.text.trim(),
-                          );
+                          updatedHistory[lastIdx] = updatedHistory[lastIdx]
+                              .copyWith(
+                                harvestDate: selectedDate,
+                                yields: yields,
+                                notes: notesCtrl.text.trim().isEmpty
+                                    ? updatedHistory[lastIdx].notes
+                                    : notesCtrl.text.trim(),
+                              );
                         } else {
                           // Bağımsız hasat kaydı (ekim kaydı olmadan)
-                          updatedHistory.add(CropRecord(
-                            id: DateTime.now().millisecondsSinceEpoch.toString(),
-                            cropName: yieldRows.first.nameCtrl.text.trim().isEmpty
-                                ? (field.currentCropName ?? 'Ürün')
-                                : yieldRows.first.nameCtrl.text.trim(),
-                            plantedDate: selectedDate,
-                            harvestDate: selectedDate,
-                            yields: yields,
-                            notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
-                          ));
+                          updatedHistory.add(
+                            CropRecord(
+                              id: DateTime.now().millisecondsSinceEpoch
+                                  .toString(),
+                              cropName:
+                                  yieldRows.first.nameCtrl.text.trim().isEmpty
+                                  ? (field.currentCropName ?? 'Ürün')
+                                  : yieldRows.first.nameCtrl.text.trim(),
+                              plantedDate: selectedDate,
+                              harvestDate: selectedDate,
+                              yields: yields,
+                              notes: notesCtrl.text.trim().isEmpty
+                                  ? null
+                                  : notesCtrl.text.trim(),
+                            ),
+                          );
                         }
                       }
 
-                      ref.read(fieldsNotifierProvider.notifier).update(
-                        field.copyWith(
-                          isPlanted: false,
-                          clearCurrentCropName: true,
-                          clearCurrentPlantDate: true,
-                          cropHistory: updatedHistory,
-                        ),
-                      );
+                      ref
+                          .read(fieldsNotifierProvider.notifier)
+                          .update(
+                            field.copyWith(
+                              isPlanted: false,
+                              clearCurrentCropName: true,
+                              clearCurrentPlantDate: true,
+                              cropHistory: updatedHistory,
+                            ),
+                          );
 
                       // ── Hasat ürünlerini stoğa otomatik ekle ──
                       if (!isEdit && yields.isNotEmpty) {
@@ -741,10 +1084,16 @@ class _FieldDetailPageState extends ConsumerState<FieldDetailPage>
 
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Hasat kaydedildi ve stoğa eklendi'), backgroundColor: AppColors.warning),
+                        const SnackBar(
+                          content: Text('Hasat kaydedildi ve stoğa eklendi'),
+                          backgroundColor: AppColors.warning,
+                        ),
                       );
                     },
-                    child: const Text('Kaydet', style: TextStyle(color: Colors.white, fontSize: 16)),
+                    child: const Text(
+                      'Kaydet',
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
                   ),
                 ),
               ],
@@ -768,16 +1117,33 @@ class _YieldRow {
   TextEditingController amountCtrl;
   String unit;
   String productType;
-  _YieldRow({required this.nameCtrl, required this.amountCtrl, required this.unit, required this.productType});
+  _YieldRow({
+    required this.nameCtrl,
+    required this.amountCtrl,
+    required this.unit,
+    required this.productType,
+  });
 }
 
-String _fmtAmount(double v) => v == v.truncateToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+String _fmtAmount(double v) =>
+    v == v.truncateToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 
 String _guessType(String name) {
   final n = name.toLowerCase();
-  if (n.contains('saman') || n.contains('ot') || n.contains('kuru')) return 'Saman';
+  if (n.contains('saman') || n.contains('ot') || n.contains('kuru'))
+    return 'Saman';
   if (n.contains('sap')) return 'Sap';
-  if (['tahıl','buğday','arpa','mısır','çavdar','yulaf','tritikale','pirinç'].any((t) => n.contains(t))) return 'Tahıl';
+  if ([
+    'tahıl',
+    'buğday',
+    'arpa',
+    'mısır',
+    'çavdar',
+    'yulaf',
+    'tritikale',
+    'pirinç',
+  ].any((t) => n.contains(t)))
+    return 'Tahıl';
   return 'Diğer';
 }
 
@@ -789,7 +1155,10 @@ class _GeneralTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (field == null) {
-      return const AppEmptyState(icon: Icons.crop_landscape_rounded, title: 'Tarla bulunamadı');
+      return const AppEmptyState(
+        icon: Icons.crop_landscape_rounded,
+        title: 'Tarla bulunamadı',
+      );
     }
     final f = field!;
 
@@ -802,10 +1171,28 @@ class _GeneralTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _CardHeader(icon: Icons.square_foot_rounded, title: 'Alan Bilgileri', color: AppColors.primary),
-                  _InfoRow(label: 'Metrekare', value: '${f.areaM2!.toStringAsFixed(0)} m²'),
-                  _InfoRow(label: 'Dönüm', value: f.areaDonum != null ? '${f.areaDonum!.toStringAsFixed(3)} dönüm' : '-'),
-                  _InfoRow(label: 'Hektar', value: f.areaHektar != null ? '${f.areaHektar!.toStringAsFixed(4)} ha' : '-', isLast: true),
+                  _CardHeader(
+                    icon: Icons.square_foot_rounded,
+                    title: 'Alan Bilgileri',
+                    color: AppColors.primary,
+                  ),
+                  _InfoRow(
+                    label: 'Metrekare',
+                    value: '${f.areaM2!.toStringAsFixed(0)} m²',
+                  ),
+                  _InfoRow(
+                    label: 'Dönüm',
+                    value: f.areaDonum != null
+                        ? '${f.areaDonum!.toStringAsFixed(3)} dönüm'
+                        : '-',
+                  ),
+                  _InfoRow(
+                    label: 'Hektar',
+                    value: f.areaHektar != null
+                        ? '${f.areaHektar!.toStringAsFixed(4)} ha'
+                        : '-',
+                    isLast: true,
+                  ),
                 ],
               ),
             ),
@@ -815,7 +1202,11 @@ class _GeneralTab extends StatelessWidget {
             AppCard(
               child: Column(
                 children: [
-                  _CardHeader(icon: Icons.description_rounded, title: 'Tapu Bilgisi', color: AppColors.info),
+                  _CardHeader(
+                    icon: Icons.description_rounded,
+                    title: 'Tapu Bilgisi',
+                    color: AppColors.info,
+                  ),
                   _InfoRow(label: 'Parsel No', value: f.tapuNo!, isLast: true),
                 ],
               ),
@@ -828,14 +1219,19 @@ class _GeneralTab extends StatelessWidget {
                 _CardHeader(
                   icon: Icons.grass_rounded,
                   title: 'Ekim Durumu',
-                  color: f.isPlanted ? AppColors.success : AppColors.textTertiary,
+                  color: f.isPlanted
+                      ? AppColors.success
+                      : AppColors.textTertiary,
                   trailing: _PlantedBadge(isPlanted: f.isPlanted),
                 ),
                 _InfoRow(label: 'Durum', value: f.isPlanted ? 'Ekili' : 'Boş'),
-                if (f.currentCropName != null) _InfoRow(label: 'Ürün', value: f.currentCropName!),
+                if (f.currentCropName != null)
+                  _InfoRow(label: 'Ürün', value: f.currentCropName!),
                 _InfoRow(
                   label: 'Ekim Tarihi',
-                  value: f.currentPlantDate != null ? AppDateUtils.formatDate(f.currentPlantDate) : '-',
+                  value: f.currentPlantDate != null
+                      ? AppDateUtils.formatDate(f.currentPlantDate)
+                      : '-',
                   isLast: true,
                 ),
               ],
@@ -846,22 +1242,37 @@ class _GeneralTab extends StatelessWidget {
             AppCard(
               child: Column(
                 children: [
-                  _CardHeader(icon: Icons.agriculture_rounded, title: 'Son Hasat', color: AppColors.warning),
+                  _CardHeader(
+                    icon: Icons.agriculture_rounded,
+                    title: 'Son Hasat',
+                    color: AppColors.warning,
+                  ),
                   _InfoRow(label: 'Ürün', value: f.lastHarvested!.cropName),
                   _InfoRow(
                     label: 'Hasat Tarihi',
-                    value: AppDateUtils.formatDate(f.lastHarvested!.harvestDate),
-                    isLast: f.lastHarvested!.yields.isEmpty && f.lastHarvested!.harvestAmount == null,
+                    value: AppDateUtils.formatDate(
+                      f.lastHarvested!.harvestDate,
+                    ),
+                    isLast:
+                        f.lastHarvested!.yields.isEmpty &&
+                        f.lastHarvested!.harvestAmount == null,
                   ),
                   // Verim kalemleri
                   if (f.lastHarvested!.yields.isNotEmpty) ...[
-                    ...f.lastHarvested!.yields.asMap().entries.map((e) => _InfoRow(
-                      label: e.value.productName,
-                      value: '${_fmtAmount(e.value.amount)} ${e.value.unit}',
-                      isLast: e.key == f.lastHarvested!.yields.length - 1,
-                    )),
+                    ...f.lastHarvested!.yields.asMap().entries.map(
+                      (e) => _InfoRow(
+                        label: e.value.productName,
+                        value: '${_fmtAmount(e.value.amount)} ${e.value.unit}',
+                        isLast: e.key == f.lastHarvested!.yields.length - 1,
+                      ),
+                    ),
                   ] else if (f.lastHarvested!.harvestAmount != null)
-                    _InfoRow(label: 'Miktar', value: '${f.lastHarvested!.harvestAmount} ${f.lastHarvested!.harvestUnit}', isLast: true),
+                    _InfoRow(
+                      label: 'Miktar',
+                      value:
+                          '${f.lastHarvested!.harvestAmount} ${f.lastHarvested!.harvestUnit}',
+                      isLast: true,
+                    ),
                 ],
               ),
             ),
@@ -871,11 +1282,24 @@ class _GeneralTab extends StatelessWidget {
             AppCard(
               child: Column(
                 children: [
-                  _CardHeader(icon: Icons.notes_rounded, title: 'Notlar', color: AppColors.textSecondary),
+                  _CardHeader(
+                    icon: Icons.notes_rounded,
+                    title: 'Notlar',
+                    color: AppColors.textSecondary,
+                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Align(alignment: Alignment.centerLeft,
-                        child: Text(f.notes!, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.5))),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        f.notes!,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -908,12 +1332,19 @@ class _HistoryTab extends StatelessWidget {
   final FieldData? field;
   final void Function(CropRecord) onEditHarvest;
   final void Function(CropRecord) onEditPlanting;
-  const _HistoryTab({required this.field, required this.onEditHarvest, required this.onEditPlanting});
+  const _HistoryTab({
+    required this.field,
+    required this.onEditHarvest,
+    required this.onEditPlanting,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (field == null) {
-      return const AppEmptyState(icon: Icons.history_rounded, title: 'Geçmiş bulunamadı');
+      return const AppEmptyState(
+        icon: Icons.history_rounded,
+        title: 'Geçmiş bulunamadı',
+      );
     }
     final history = List<CropRecord>.from(field!.cropHistory)
       ..sort((a, b) => b.plantedDate.compareTo(a.plantedDate));
@@ -955,9 +1386,14 @@ class _YearlyYieldTab extends StatelessWidget {
     }
 
     // Hasat edilmiş kayıtları yıla göre grupla
-    final harvested = field!.cropHistory.where((r) => r.harvestDate != null).toList();
+    final harvested = field!.cropHistory
+        .where((r) => r.harvestDate != null)
+        .toList();
     if (harvested.isEmpty) {
-      return const AppEmptyState(icon: Icons.bar_chart_rounded, title: 'Henüz hasat kaydı yok');
+      return const AppEmptyState(
+        icon: Icons.bar_chart_rounded,
+        title: 'Henüz hasat kaydı yok',
+      );
     }
 
     final Map<int, List<CropRecord>> byYear = {};
@@ -973,16 +1409,19 @@ class _YearlyYieldTab extends StatelessWidget {
         final records = byYear[year]!;
 
         // Ürün bazlı toplamlar
-        final Map<String, Map<String, double>> totals = {}; // productName -> unit -> amount
+        final Map<String, Map<String, double>> totals =
+            {}; // productName -> unit -> amount
         for (final r in records) {
           if (r.yields.isNotEmpty) {
             for (final y in r.yields) {
               totals.putIfAbsent(y.productName, () => {});
-              totals[y.productName]![y.unit] = (totals[y.productName]![y.unit] ?? 0) + y.amount;
+              totals[y.productName]![y.unit] =
+                  (totals[y.productName]![y.unit] ?? 0) + y.amount;
             }
           } else if (r.harvestAmount != null) {
             totals.putIfAbsent(r.cropName, () => {});
-            totals[r.cropName]![r.harvestUnit] = (totals[r.cropName]![r.harvestUnit] ?? 0) + r.harvestAmount!;
+            totals[r.cropName]![r.harvestUnit] =
+                (totals[r.cropName]![r.harvestUnit] ?? 0) + r.harvestAmount!;
           }
         }
 
@@ -992,18 +1431,36 @@ class _YearlyYieldTab extends StatelessWidget {
             // Yıl başlığı
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Row(children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2E7D32),
-                    borderRadius: BorderRadius.circular(20),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E7D32),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '$year',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
                   ),
-                  child: Text('$year', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
-                ),
-                const SizedBox(width: 10),
-                Text('${records.length} hasat kaydı', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-              ]),
+                  const SizedBox(width: 10),
+                  Text(
+                    '${records.length} hasat kaydı',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
             ),
             AppCard(
               padding: const EdgeInsets.all(16),
@@ -1012,47 +1469,102 @@ class _YearlyYieldTab extends StatelessWidget {
                 children: [
                   // Toplam verimler
                   if (totals.isNotEmpty) ...[
-                    const Text('Toplam Verim', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                    const Text(
+                      'Toplam Verim',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                     const SizedBox(height: 10),
-                    ...totals.entries.expand((entry) => entry.value.entries.map((u) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(children: [
-                        Container(
-                          width: 36, height: 36,
-                          decoration: BoxDecoration(
-                            color: _productColor(entry.key).withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: FarmIconImage(
-                              asset: FarmIcons.cropExact(entry.key),
-                              yedek: _productIcon(entry.key),
-                              size: 24,
-                              yedekRenk: _productColor(entry.key),
-                            ),
+                    ...totals.entries.expand(
+                      (entry) => entry.value.entries.map(
+                        (u) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: _productColor(
+                                    entry.key,
+                                  ).withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Center(
+                                  child: FarmIconImage(
+                                    asset: FarmIcons.cropExact(entry.key),
+                                    yedek: _productIcon(entry.key),
+                                    size: 24,
+                                    yedekRenk: _productColor(entry.key),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  entry.key,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${_fmtAmount(u.value)} ${u.key}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: _productColor(entry.key),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(entry.key, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
-                        Text('${_fmtAmount(u.value)} ${u.key}',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _productColor(entry.key))),
-                      ]),
-                    ))),
+                      ),
+                    ),
                     const Divider(height: 16, color: AppColors.divider),
                   ],
                   // Ekim detayları
-                  const Text('Ekim Detayları', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  const Text(
+                    'Ekim Detayları',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  ...records.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(children: [
-                      const Icon(Icons.circle, size: 6, color: AppColors.textTertiary),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(r.cropName, style: const TextStyle(fontSize: 13))),
-                      Text(AppDateUtils.formatDate(r.harvestDate),
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    ]),
-                  )),
+                  ...records.map(
+                    (r) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.circle,
+                            size: 6,
+                            color: AppColors.textTertiary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              r.cropName,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          Text(
+                            AppDateUtils.formatDate(r.harvestDate),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1083,7 +1595,11 @@ class _CropHistoryCard extends StatelessWidget {
   final CropRecord record;
   final VoidCallback onEditHarvest;
   final VoidCallback onEditPlanting;
-  const _CropHistoryCard({required this.record, required this.onEditHarvest, required this.onEditPlanting});
+  const _CropHistoryCard({
+    required this.record,
+    required this.onEditHarvest,
+    required this.onEditPlanting,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1096,91 +1612,176 @@ class _CropHistoryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Container(
-              width: 44, height: 44,
-              decoration: BoxDecoration(
-                color: harvested ? AppColors.warning.withOpacity(0.12) : AppColors.success.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                harvested ? Icons.agriculture_rounded : Icons.grass_rounded,
-                color: harvested ? AppColors.warning : AppColors.success,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(record.cropName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                Text('Ekildi: ${AppDateUtils.formatDate(record.plantedDate)}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              ]),
-            ),
-            _HarvestStatusBadge(harvested: harvested),
-            const SizedBox(width: 4),
-            GestureDetector(
-              onTap: onEditPlanting,
-              child: Container(
-                padding: const EdgeInsets.all(6),
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.primarySurface,
-                  borderRadius: BorderRadius.circular(8),
+                  color: harvested
+                      ? AppColors.warning.withOpacity(0.12)
+                      : AppColors.success.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.edit_rounded, size: 14, color: AppColors.primary),
+                child: Icon(
+                  harvested ? Icons.agriculture_rounded : Icons.grass_rounded,
+                  color: harvested ? AppColors.warning : AppColors.success,
+                  size: 22,
+                ),
               ),
-            ),
-          ]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      record.cropName,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      'Ekildi: ${AppDateUtils.formatDate(record.plantedDate)}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _HarvestStatusBadge(harvested: harvested),
+              const SizedBox(width: 4),
+              GestureDetector(
+                onTap: onEditPlanting,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySurface,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit_rounded,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
           if (harvested) ...[
             const SizedBox(height: 10),
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 10),
             // Hasat tarihi
-            Row(children: [
-              const Icon(Icons.event_rounded, size: 14, color: AppColors.textTertiary),
-              const SizedBox(width: 6),
-              Text('Hasat: ${AppDateUtils.formatDate(record.harvestDate)}',
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-              const Spacer(),
-              GestureDetector(
-                onTap: onEditHarvest,
-                child: const Row(children: [
-                  Icon(Icons.edit_rounded, size: 14, color: AppColors.primary),
-                  SizedBox(width: 4),
-                  Text('Düzenle', style: TextStyle(fontSize: 12, color: AppColors.primary)),
-                ]),
-              ),
-            ]),
+            Row(
+              children: [
+                const Icon(
+                  Icons.event_rounded,
+                  size: 14,
+                  color: AppColors.textTertiary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Hasat: ${AppDateUtils.formatDate(record.harvestDate)}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: onEditHarvest,
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.edit_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Düzenle',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
             // Verim kalemleri
             if (hasYields) ...[
               const SizedBox(height: 8),
-              ...record.yields.map((y) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(children: [
-                  Container(
-                    width: 8, height: 8,
-                    decoration: BoxDecoration(color: _yieldColor(y.productName), shape: BoxShape.circle),
+              ...record.yields.map(
+                (y) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: _yieldColor(y.productName),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        y.productName,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${_fmtAmount(y.amount)} ${y.unit}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: _yieldColor(y.productName),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Text(y.productName, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                  const Spacer(),
-                  Text('${_fmtAmount(y.amount)} ${y.unit}',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _yieldColor(y.productName))),
-                ]),
-              )),
+                ),
+              ),
             ] else if (hasOldAmount) ...[
               const SizedBox(height: 6),
-              Row(children: [
-                const Icon(Icons.scale_rounded, size: 14, color: AppColors.textTertiary),
-                const SizedBox(width: 6),
-                Text('${record.harvestAmount} ${record.harvestUnit}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.warning)),
-              ]),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.scale_rounded,
+                    size: 14,
+                    color: AppColors.textTertiary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${record.harvestAmount} ${record.harvestUnit}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.warning,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ],
           if (record.notes != null && record.notes!.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(record.notes!, style: const TextStyle(fontSize: 12, color: AppColors.textTertiary, fontStyle: FontStyle.italic)),
+            Text(
+              record.notes!,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textTertiary,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
           ],
         ],
       ),
@@ -1201,19 +1802,33 @@ class _CardHeader extends StatelessWidget {
   final String title;
   final Color color;
   final Widget? trailing;
-  const _CardHeader({required this.icon, required this.title, required this.color, this.trailing});
+  const _CardHeader({
+    required this.icon,
+    required this.title,
+    required this.color,
+    this.trailing,
+  });
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-        child: Row(children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-          if (trailing != null) ...[const Spacer(), trailing!],
-        ]),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            if (trailing != null) ...[const Spacer(), trailing!],
+          ],
+        ),
       ),
       const Divider(height: 1, color: AppColors.divider),
     ],
@@ -1228,13 +1843,18 @@ class _HarvestStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: harvested ? AppColors.warning.withOpacity(0.12) : AppColors.success.withOpacity(0.12),
+      color: harvested
+          ? AppColors.warning.withOpacity(0.12)
+          : AppColors.success.withOpacity(0.12),
       borderRadius: BorderRadius.circular(20),
     ),
     child: Text(
       harvested ? 'Hasat Edildi' : 'Tarlada Büyüyor',
-      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
-          color: harvested ? AppColors.warning : AppColors.success),
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: harvested ? AppColors.warning : AppColors.success,
+      ),
     ),
   );
 }
@@ -1247,12 +1867,19 @@ class _PlantedBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: isPlanted ? AppColors.success.withOpacity(0.12) : AppColors.textTertiary.withOpacity(0.12),
+      color: isPlanted
+          ? AppColors.success.withOpacity(0.12)
+          : AppColors.textTertiary.withOpacity(0.12),
       borderRadius: BorderRadius.circular(20),
     ),
-    child: Text(isPlanted ? 'Ekili' : 'Boş',
-      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
-          color: isPlanted ? AppColors.success : AppColors.textSecondary)),
+    child: Text(
+      isPlanted ? 'Ekili' : 'Boş',
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: isPlanted ? AppColors.success : AppColors.textSecondary,
+      ),
+    ),
   );
 }
 
@@ -1260,17 +1887,41 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
   final bool isLast;
-  const _InfoRow({required this.label, required this.value, this.isLast = false});
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-        child: Row(children: [
-          SizedBox(width: 110, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500), textAlign: TextAlign.right)),
-        ]),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 110,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ],
+        ),
       ),
       if (!isLast) const Divider(height: 1, color: AppColors.divider),
     ],
@@ -1282,15 +1933,32 @@ class _SheetItem extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback onTap;
-  const _SheetItem({required this.icon, required this.label, required this.color, required this.onTap});
+  const _SheetItem({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Container(width: 40, height: 40,
-        decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
-        child: Icon(icon, color: color, size: 20)),
-    title: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+    leading: Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, color: color, size: 20),
+    ),
+    title: Text(
+      label,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+    ),
+    trailing: const Icon(
+      Icons.chevron_right_rounded,
+      color: AppColors.textTertiary,
+    ),
     onTap: onTap,
   );
 }

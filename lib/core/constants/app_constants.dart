@@ -37,22 +37,46 @@ class AppConstants {
 
   // Animal Types
   static const List<String> animalTypes = [
-    'Sığır', 'Koyun', 'Keçi', 'At', 'Domuz', 'Manda', 'Deve',
-    'Tavuk', 'Hindi', 'Ördek', 'Kaz',
-    'Kedi', 'Köpek', 'Diğer'
+    'Sığır',
+    'Koyun',
+    'Keçi',
+    'At',
+    'Domuz',
+    'Manda',
+    'Deve',
+    'Tavuk',
+    'Hindi',
+    'Ördek',
+    'Kaz',
+    'Kedi',
+    'Köpek',
+    'Diğer',
   ];
 
   // Vehicle Types
   static const List<String> vehicleTypes = [
-    'Traktör', 'Biçerdöver', 'Kamyon', 'Kamyonet',
+    'Traktör',
+    'Biçerdöver',
+    'Kamyon',
+    'Kamyonet',
     'Traktör Ekipmanı',
-    'Jeneratör', 'İş Makinesi', 'Sulama Pompası', 'Diğer'
+    'Jeneratör',
+    'İş Makinesi',
+    'Sulama Pompası',
+    'Diğer',
   ];
 
   // Building Types
   static const List<String> buildingTypes = [
-    'Ev', 'Ahır', 'Samanlık', 'Depo', 'Sağımhane',
-    'Atölye', 'Kümes', 'Sera', 'Diğer'
+    'Ev',
+    'Ahır',
+    'Samanlık',
+    'Depo',
+    'Sağımhane',
+    'Atölye',
+    'Kümes',
+    'Sera',
+    'Diğer',
   ];
 
   // Stock Categories
@@ -62,19 +86,36 @@ class AppConstants {
   // Eski kayitlarda bu kategori kalmis olabilir; gosterimde sorun cikarmaz,
   // sadece yeni kayitta secenek olarak sunulmuyor.
   static const List<String> stockCategories = [
-    'Yem', 'Saman', 'İlaç', 'Yedek Parça',
-    'Gübre', 'Tohum', 'Yakıt', 'Diğer'
+    'Yem',
+    'Saman',
+    'İlaç',
+    'Yedek Parça',
+    'Gübre',
+    'Tohum',
+    'Yakıt',
+    'Diğer',
   ];
 
   // Maintenance Types
   static const List<String> maintenanceTypes = [
-    'Yağ Değişimi', 'Filtre Değişimi', 'Lastik Değişimi',
-    'Genel Bakım', 'Arıza Onarımı', 'Periyodik Bakım', 'Diğer'
+    'Yağ Değişimi',
+    'Filtre Değişimi',
+    'Lastik Değişimi',
+    'Genel Bakım',
+    'Arıza Onarımı',
+    'Periyodik Bakım',
+    'Diğer',
   ];
 
   // Document Categories
   static const List<String> documentCategories = [
-    'Ruhsat', 'Sigorta', 'Muayene', 'Kasko',
-    'Veteriner Raporu', 'Fatura', 'Sözleşme', 'Diğer'
+    'Ruhsat',
+    'Sigorta',
+    'Muayene',
+    'Kasko',
+    'Veteriner Raporu',
+    'Fatura',
+    'Sözleşme',
+    'Diğer',
   ];
 }

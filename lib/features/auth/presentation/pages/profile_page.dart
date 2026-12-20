@@ -91,13 +91,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       decoration: BoxDecoration(
                         color: AppColors.primarySurface,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.primaryPale, width: 3),
+                        border: Border.all(
+                          color: AppColors.primaryPale,
+                          width: 3,
+                        ),
                         image: _photoPath != null
-                            ? DecorationImage(image: FileImage(File(_photoPath!)), fit: BoxFit.cover)
+                            ? DecorationImage(
+                                image: FileImage(File(_photoPath!)),
+                                fit: BoxFit.cover,
+                              )
                             : null,
                       ),
                       child: _photoPath == null
-                          ? const Icon(Icons.person_rounded, size: 48, color: AppColors.primaryMedium)
+                          ? const Icon(
+                              Icons.person_rounded,
+                              size: 48,
+                              color: AppColors.primaryMedium,
+                            )
                           : null,
                     ),
                     Positioned(
@@ -107,8 +117,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         width: 28,
                         height: 28,
                         decoration: const BoxDecoration(
-                            color: AppColors.primary, shape: BoxShape.circle),
-                        child: const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -119,12 +135,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Text(
               settings.ownerName.isNotEmpty ? settings.ownerName : 'Kullanıcı',
               style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               settings.farmName,
-              style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 24),
 
@@ -132,20 +154,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               child: Column(
                 children: [
                   _InfoRow(
-                      icon: Icons.agriculture_rounded,
-                      label: 'Çiftlik Adı',
-                      value: settings.farmName),
+                    icon: Icons.agriculture_rounded,
+                    label: 'Çiftlik Adı',
+                    value: settings.farmName,
+                  ),
                   const Divider(height: 1, color: AppColors.divider),
                   _InfoRow(
-                      icon: Icons.person_rounded,
-                      label: 'Yetkili',
-                      value: settings.ownerName.isNotEmpty ? settings.ownerName : '-'),
+                    icon: Icons.person_rounded,
+                    label: 'Yetkili',
+                    value: settings.ownerName.isNotEmpty
+                        ? settings.ownerName
+                        : '-',
+                  ),
                   const Divider(height: 1, color: AppColors.divider),
                   _InfoRow(
-                      icon: Icons.shield_rounded,
-                      label: 'Rol',
-                      value: 'Admin',
-                      isLast: true),
+                    icon: Icons.shield_rounded,
+                    label: 'Rol',
+                    value: 'Admin',
+                    isLast: true,
+                  ),
                 ],
               ),
             ),
@@ -155,25 +182,29 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               child: Column(
                 children: [
                   _InfoRow(
-                      icon: Icons.local_gas_station_rounded,
-                      label: 'Motorin',
-                      value: '₺${settings.dieselPricePerLiter}/L'),
+                    icon: Icons.local_gas_station_rounded,
+                    label: 'Motorin',
+                    value: '₺${settings.dieselPricePerLiter}/L',
+                  ),
                   const Divider(height: 1, color: AppColors.divider),
                   _InfoRow(
-                      icon: Icons.local_gas_station_rounded,
-                      label: 'Benzin',
-                      value: '₺${settings.benzinPricePerLiter}/L'),
+                    icon: Icons.local_gas_station_rounded,
+                    label: 'Benzin',
+                    value: '₺${settings.benzinPricePerLiter}/L',
+                  ),
                   const Divider(height: 1, color: AppColors.divider),
                   _InfoRow(
-                      icon: Icons.water_drop_rounded,
-                      label: 'Süt Fiyatı',
-                      value: '₺${settings.milkPricePerLiter}/L'),
+                    icon: Icons.water_drop_rounded,
+                    label: 'Süt Fiyatı',
+                    value: '₺${settings.milkPricePerLiter}/L',
+                  ),
                   const Divider(height: 1, color: AppColors.divider),
                   _InfoRow(
-                      icon: Icons.bolt_rounded,
-                      label: 'Elektrik',
-                      value: '₺${settings.electricityRate}/kWh',
-                      isLast: true),
+                    icon: Icons.bolt_rounded,
+                    label: 'Elektrik',
+                    value: '₺${settings.electricityRate}/kWh',
+                    isLast: true,
+                  ),
                 ],
               ),
             ),
@@ -190,8 +221,12 @@ class _InfoRow extends StatelessWidget {
   final String value;
   final bool isLast;
 
-  const _InfoRow(
-      {required this.icon, required this.label, required this.value, this.isLast = false});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -201,14 +236,22 @@ class _InfoRow extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: 10),
-          Text(label,
-              style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const Spacer(),
-          Text(value,
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
         ],
       ),
     );

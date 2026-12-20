@@ -46,7 +46,11 @@ class FieldsListPage extends ConsumerWidget {
   }
 
   void _confirmDelete(
-      BuildContext context, WidgetRef ref, String id, String name) {
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    String name,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -68,8 +72,7 @@ class FieldsListPage extends ConsumerWidget {
                 ),
               );
             },
-            child: const Text('Sil',
-                style: TextStyle(color: AppColors.error)),
+            child: const Text('Sil', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -116,8 +119,11 @@ class _FieldCard extends StatelessWidget {
               color: AppColors.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.crop_landscape_rounded,
-                color: AppColors.primary, size: 26),
+            child: const Icon(
+              Icons.crop_landscape_rounded,
+              color: AppColors.primary,
+              size: 26,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -127,21 +133,27 @@ class _FieldCard extends StatelessWidget {
                 Text(
                   field.name,
                   style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 if (field.location != null && field.location!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const Icon(Icons.location_on_outlined,
-                          size: 13, color: AppColors.textTertiary),
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 13,
+                        color: AppColors.textTertiary,
+                      ),
                       const SizedBox(width: 3),
                       Text(
                         field.location!,
                         style: const TextStyle(
-                            fontSize: 12, color: AppColors.textSecondary),
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -153,7 +165,9 @@ class _FieldCard extends StatelessWidget {
                       Text(
                         _areaLabel,
                         style: const TextStyle(
-                            fontSize: 12, color: AppColors.textTertiary),
+                          fontSize: 12,
+                          color: AppColors.textTertiary,
+                        ),
                       ),
                       const SizedBox(width: 8),
                     ],
@@ -165,9 +179,10 @@ class _FieldCard extends StatelessWidget {
                       Text(
                         field.currentCropName!,
                         style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w500),
+                          fontSize: 12,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ],
@@ -176,29 +191,40 @@ class _FieldCard extends StatelessWidget {
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded,
-                color: AppColors.textTertiary, size: 20),
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              color: AppColors.textTertiary,
+              size: 20,
+            ),
             onSelected: (v) {
               if (v == 'edit') context.go('/fields/edit/${field.id}');
               if (v == 'delete') onDelete();
             },
             itemBuilder: (_) => [
               const PopupMenuItem(
-                  value: 'edit',
-                  child: Row(children: [
+                value: 'edit',
+                child: Row(
+                  children: [
                     Icon(Icons.edit_rounded, size: 18),
                     SizedBox(width: 8),
                     Text('Düzenle'),
-                  ])),
+                  ],
+                ),
+              ),
               const PopupMenuItem(
-                  value: 'delete',
-                  child: Row(children: [
-                    Icon(Icons.delete_rounded,
-                        size: 18, color: AppColors.error),
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete_rounded,
+                      size: 18,
+                      color: AppColors.error,
+                    ),
                     SizedBox(width: 8),
-                    Text('Sil',
-                        style: TextStyle(color: AppColors.error)),
-                  ])),
+                    Text('Sil', style: TextStyle(color: AppColors.error)),
+                  ],
+                ),
+              ),
             ],
           ),
         ],

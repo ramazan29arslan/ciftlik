@@ -8,8 +8,9 @@ class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
 
-  Stream<AppUser?> get authStateChanges =>
-      _auth.authStateChanges().map((u) => u != null ? AppUser.fromFirebase(u) : null);
+  Stream<AppUser?> get authStateChanges => _auth.authStateChanges().map(
+    (u) => u != null ? AppUser.fromFirebase(u) : null,
+  );
 
   AppUser? get currentUser {
     final u = _auth.currentUser;
@@ -68,8 +69,10 @@ class AuthRepository {
   /// yönetim paneli de orayı görmüyordu. Tek kaynak artık `userProfiles`.
   Future<String?> getUserAccountStatus(String uid) async {
     try {
-      final doc =
-          await FirebaseFirestore.instance.collection('userProfiles').doc(uid).get();
+      final doc = await FirebaseFirestore.instance
+          .collection('userProfiles')
+          .doc(uid)
+          .get();
       return doc.data()?['accountStatus'] as String?;
     } catch (_) {
       return null;

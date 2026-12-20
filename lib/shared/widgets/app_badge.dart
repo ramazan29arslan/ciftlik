@@ -16,34 +16,34 @@ class AppBadge extends StatelessWidget {
   });
 
   factory AppBadge.success(String label) => AppBadge(
-        label: label,
-        color: AppColors.successLight,
-        textColor: AppColors.success,
-      );
+    label: label,
+    color: AppColors.successLight,
+    textColor: AppColors.success,
+  );
 
   factory AppBadge.warning(String label) => AppBadge(
-        label: label,
-        color: AppColors.warningLight,
-        textColor: AppColors.warning,
-      );
+    label: label,
+    color: AppColors.warningLight,
+    textColor: AppColors.warning,
+  );
 
   factory AppBadge.error(String label) => AppBadge(
-        label: label,
-        color: AppColors.errorLight,
-        textColor: AppColors.error,
-      );
+    label: label,
+    color: AppColors.errorLight,
+    textColor: AppColors.error,
+  );
 
   factory AppBadge.info(String label) => AppBadge(
-        label: label,
-        color: AppColors.infoLight,
-        textColor: AppColors.info,
-      );
+    label: label,
+    color: AppColors.infoLight,
+    textColor: AppColors.info,
+  );
 
   factory AppBadge.primary(String label) => AppBadge(
-        label: label,
-        color: AppColors.primarySurface,
-        textColor: AppColors.primary,
-      );
+    label: label,
+    color: AppColors.primarySurface,
+    textColor: AppColors.primary,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +59,6 @@ class AppBadge extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          
           fontSize: small ? 10 : 12,
           fontWeight: FontWeight.w600,
           color: textColor ?? AppColors.textSecondary,
@@ -73,21 +72,14 @@ class AppStatusDot extends StatelessWidget {
   final Color color;
   final double size;
 
-  const AppStatusDot({
-    super.key,
-    required this.color,
-    this.size = 8,
-  });
+  const AppStatusDot({super.key, required this.color, this.size = 8});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

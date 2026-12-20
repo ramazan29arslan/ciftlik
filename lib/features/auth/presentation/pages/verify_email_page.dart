@@ -46,7 +46,10 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
         _cooldownSeconds = 60;
       });
       Timer.periodic(const Duration(seconds: 1), (t) {
-        if (!mounted) { t.cancel(); return; }
+        if (!mounted) {
+          t.cancel();
+          return;
+        }
         setState(() => _cooldownSeconds--);
         if (_cooldownSeconds <= 0) {
           t.cancel();
@@ -80,8 +83,11 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
                   color: AppColors.primarySurface,
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: const Icon(Icons.mark_email_unread_outlined,
-                    size: 40, color: AppColors.primary),
+                child: const Icon(
+                  Icons.mark_email_unread_outlined,
+                  size: 40,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(height: 32),
               const Text(
@@ -97,7 +103,10 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
               Text(
                 '$email adresine doğrulama bağlantısı gönderildi.\nBağlantıya tıklayarak hesabınızı aktif edin.',
                 style: const TextStyle(
-                    fontSize: 14, color: AppColors.textSecondary, height: 1.5),
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -113,9 +122,13 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text('Doğrulama bekleniyor...',
-                      style: TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary)),
+                  const Text(
+                    'Doğrulama bekleniyor...',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 40),
@@ -127,7 +140,8 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: Text(
                     _resendCooldown
@@ -140,8 +154,10 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: _signOut,
-                child: const Text('Farklı hesapla giriş yap',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                child: const Text(
+                  'Farklı hesapla giriş yap',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
               ),
             ],
           ),

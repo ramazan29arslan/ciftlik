@@ -36,8 +36,8 @@ class PatchNotes {
 
 class UpdateService {
   UpdateService({ShorebirdUpdater? updater, FirebaseFirestore? firestore})
-      : _updater = updater ?? ShorebirdUpdater(),
-        _db = firestore ?? FirebaseFirestore.instance;
+    : _updater = updater ?? ShorebirdUpdater(),
+      _db = firestore ?? FirebaseFirestore.instance;
 
   final ShorebirdUpdater _updater;
   final FirebaseFirestore _db;

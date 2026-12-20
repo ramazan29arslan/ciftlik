@@ -57,9 +57,11 @@ class ActivityLogService {
         .orderBy('timestamp', descending: true)
         .limit(100)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => ActivityLogModel.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => ActivityLogModel.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 
   Stream<List<ActivityLogModel>> logsForFarm() {
@@ -70,9 +72,11 @@ class ActivityLogService {
         .orderBy('timestamp', descending: true)
         .limit(200)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => ActivityLogModel.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => ActivityLogModel.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 
   Stream<List<ActivityLogModel>> logsForFarmFiltered(String entityType) {
@@ -84,8 +88,10 @@ class ActivityLogService {
         .orderBy('timestamp', descending: true)
         .limit(200)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => ActivityLogModel.fromFirestore(d.data(), d.id))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => ActivityLogModel.fromFirestore(d.data(), d.id))
+              .toList(),
+        );
   }
 }

@@ -37,7 +37,11 @@ class NotificationsPage extends ConsumerWidget {
                 ),
                 child: Text(
                   '$unreadCount',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -71,8 +75,12 @@ class NotificationsPage extends ConsumerWidget {
       final record = records.where((m) => m.id == n.entityId).firstOrNull;
       if (record != null) {
         final vehicles = ref.read(vehiclesNotifierProvider);
-        final vehicle = vehicles.where((v) => v.id == record.vehicleId).firstOrNull;
-        final label = vehicle?.plate ?? '${vehicle?.brand ?? ''} ${vehicle?.model ?? ''}'.trim();
+        final vehicle = vehicles
+            .where((v) => v.id == record.vehicleId)
+            .firstOrNull;
+        final label =
+            vehicle?.plate ??
+            '${vehicle?.brand ?? ''} ${vehicle?.model ?? ''}'.trim();
         showMaintenanceCompleteSheet(context, ref, record, label);
       } else if (n.farmId != null) {
         context.push('${AppRoutes.vehicles}/detail/${n.farmId}');
@@ -94,43 +102,65 @@ class _NotificationCard extends StatelessWidget {
 
   Color get _typeColor {
     switch (notification.type) {
-      case NotificationType.vaccination: return AppColors.warning;
-      case NotificationType.insurance: return AppColors.info;
-      case NotificationType.maintenance: return AppColors.secondary;
-      case NotificationType.lowStock: return AppColors.error;
-      case NotificationType.inspection: return AppColors.vehicleColor;
-      case NotificationType.pregnancy: return AppColors.animalColor;
-      case NotificationType.general: return AppColors.textSecondary;
+      case NotificationType.vaccination:
+        return AppColors.warning;
+      case NotificationType.insurance:
+        return AppColors.info;
+      case NotificationType.maintenance:
+        return AppColors.secondary;
+      case NotificationType.lowStock:
+        return AppColors.error;
+      case NotificationType.inspection:
+        return AppColors.vehicleColor;
+      case NotificationType.pregnancy:
+        return AppColors.animalColor;
+      case NotificationType.general:
+        return AppColors.textSecondary;
     }
   }
 
   IconData get _typeIcon {
     switch (notification.type) {
-      case NotificationType.vaccination: return Icons.vaccines_rounded;
-      case NotificationType.insurance: return Icons.security_rounded;
-      case NotificationType.maintenance: return Icons.build_rounded;
-      case NotificationType.lowStock: return Icons.inventory_2_rounded;
-      case NotificationType.inspection: return Icons.fact_check_rounded;
-      case NotificationType.pregnancy: return Icons.child_care_rounded;
-      case NotificationType.general: return Icons.notifications_rounded;
+      case NotificationType.vaccination:
+        return Icons.vaccines_rounded;
+      case NotificationType.insurance:
+        return Icons.security_rounded;
+      case NotificationType.maintenance:
+        return Icons.build_rounded;
+      case NotificationType.lowStock:
+        return Icons.inventory_2_rounded;
+      case NotificationType.inspection:
+        return Icons.fact_check_rounded;
+      case NotificationType.pregnancy:
+        return Icons.child_care_rounded;
+      case NotificationType.general:
+        return Icons.notifications_rounded;
     }
   }
 
   Color get _priorityBadgeColor {
     switch (notification.priority) {
-      case NotificationPriority.critical: return AppColors.error;
-      case NotificationPriority.high: return AppColors.warning;
-      case NotificationPriority.medium: return AppColors.info;
-      case NotificationPriority.low: return AppColors.textTertiary;
+      case NotificationPriority.critical:
+        return AppColors.error;
+      case NotificationPriority.high:
+        return AppColors.warning;
+      case NotificationPriority.medium:
+        return AppColors.info;
+      case NotificationPriority.low:
+        return AppColors.textTertiary;
     }
   }
 
   String get _priorityLabel {
     switch (notification.priority) {
-      case NotificationPriority.critical: return 'Kritik';
-      case NotificationPriority.high: return 'Yüksek';
-      case NotificationPriority.medium: return 'Orta';
-      case NotificationPriority.low: return 'Düşük';
+      case NotificationPriority.critical:
+        return 'Kritik';
+      case NotificationPriority.high:
+        return 'Yüksek';
+      case NotificationPriority.medium:
+        return 'Orta';
+      case NotificationPriority.low:
+        return 'Düşük';
     }
   }
 
@@ -143,7 +173,8 @@ class _NotificationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 44, height: 44,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: _typeColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
@@ -168,14 +199,21 @@ class _NotificationCard extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: _priorityBadgeColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         _priorityLabel,
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: _priorityBadgeColor),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: _priorityBadgeColor,
+                        ),
                       ),
                     ),
                   ],
@@ -183,12 +221,19 @@ class _NotificationCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   notification.body,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   AppDateUtils.formatRelative(notification.scheduledAt),
-                  style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textTertiary,
+                  ),
                 ),
               ],
             ),

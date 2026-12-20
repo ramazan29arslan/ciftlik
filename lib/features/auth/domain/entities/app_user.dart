@@ -14,9 +14,9 @@ class AppUser {
   });
 
   factory AppUser.fromFirebase(User user) => AppUser(
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-        photoUrl: user.photoURL,
-      );
+    uid: user.uid,
+    email: user.email,
+    displayName: user.displayName,
+    photoUrl: user.photoURL,
+  );
 }

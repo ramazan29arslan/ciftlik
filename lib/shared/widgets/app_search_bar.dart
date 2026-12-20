@@ -44,14 +44,12 @@ class _AppSearchBarState extends State<AppSearchBar> {
               controller: _controller,
               onChanged: widget.onChanged,
               style: const TextStyle(
-                
                 fontSize: 14,
                 color: AppColors.textPrimary,
               ),
               decoration: InputDecoration(
                 hintText: widget.hint,
                 hintStyle: const TextStyle(
-                  
                   fontSize: 14,
                   color: AppColors.textTertiary,
                 ),

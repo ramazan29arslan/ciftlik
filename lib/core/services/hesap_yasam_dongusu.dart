@@ -14,7 +14,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 /// cihazın saati yanlışsa ya da oynanmışsa süre değişmiyor.
 class HesapYasamDongusu {
   HesapYasamDongusu({FirebaseFirestore? db})
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
@@ -113,7 +113,9 @@ class HesapYasamDongusu {
           .where('deletedBy', isEqualTo: uid)
           .get();
       final birlikteKapananlar = adaylar.docs.where(
-        (d) => d.data()['deleteReason'] == nedenHesap && d.data()['deletedAt'] != null,
+        (d) =>
+            d.data()['deleteReason'] == nedenHesap &&
+            d.data()['deletedAt'] != null,
       );
 
       final toplu = _db.batch();

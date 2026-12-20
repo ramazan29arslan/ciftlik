@@ -29,9 +29,9 @@ class AppCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: color ?? AppColors.white,
           borderRadius: BorderRadius.circular(borderRadius ?? 16),
-          border: border ??
-              Border.all(color: AppColors.borderLight, width: 1),
-          boxShadow: boxShadow ??
+          border: border ?? Border.all(color: AppColors.borderLight, width: 1),
+          boxShadow:
+              boxShadow ??
               [
                 BoxShadow(
                   color: AppColors.shadow,
@@ -130,10 +130,7 @@ class AppStatCard extends StatelessWidget {
           const SizedBox(height: 1),
           Text(
             subtitle ?? '',
-            style: const TextStyle(
-              fontSize: 10,
-              color: AppColors.textTertiary,
-            ),
+            style: const TextStyle(fontSize: 10, color: AppColors.textTertiary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

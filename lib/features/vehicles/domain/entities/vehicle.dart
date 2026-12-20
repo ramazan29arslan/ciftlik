@@ -13,7 +13,7 @@ class Vehicle extends Equatable {
   final String? chassisNo;
   final String? engineNo;
   final int? enginePower; // HP
-  final int? engineCC;    // cc
+  final int? engineCC; // cc
   final String? fuelType;
   final double? currentKm;
   final double? workingHours;
@@ -49,10 +49,14 @@ class Vehicle extends Equatable {
 
   String get statusLabel {
     switch (status) {
-      case VehicleStatus.active: return 'Aktif';
-      case VehicleStatus.maintenance: return 'Bakımda';
-      case VehicleStatus.broken: return 'Arızalı';
-      case VehicleStatus.sold: return 'Satıldı';
+      case VehicleStatus.active:
+        return 'Aktif';
+      case VehicleStatus.maintenance:
+        return 'Bakımda';
+      case VehicleStatus.broken:
+        return 'Arızalı';
+      case VehicleStatus.sold:
+        return 'Satıldı';
     }
   }
 

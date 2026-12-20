@@ -144,10 +144,12 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
     String message;
     try {
       await ref.read(updateServiceProvider).download();
-      message = 'Güncelleme indirildi. Uygulamayı tamamen kapatıp yeniden '
+      message =
+          'Güncelleme indirildi. Uygulamayı tamamen kapatıp yeniden '
           'açtığınızda yeni sürüm devreye girecek.';
     } catch (_) {
-      message = 'Güncelleme indirilemedi. Bağlantınızı kontrol edip daha '
+      message =
+          'Güncelleme indirilemedi. Bağlantınızı kontrol edip daha '
           'sonra tekrar deneyin.';
     }
 

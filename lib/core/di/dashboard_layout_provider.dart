@@ -59,7 +59,9 @@ class DashboardLayoutNotifier extends StateNotifier<Set<String>> {
 
   Future<void> _save(Set<String> visible) async {
     final prefs = await SharedPreferences.getInstance();
-    final hidden = kAllDashboardItems.where((id) => !visible.contains(id)).toList();
+    final hidden = kAllDashboardItems
+        .where((id) => !visible.contains(id))
+        .toList();
     await prefs.setStringList(_prefsKey, hidden);
   }
 
@@ -77,5 +79,5 @@ class DashboardLayoutNotifier extends StateNotifier<Set<String>> {
 
 final dashboardLayoutProvider =
     StateNotifierProvider<DashboardLayoutNotifier, Set<String>>(
-  (_) => DashboardLayoutNotifier(),
-);
+      (_) => DashboardLayoutNotifier(),
+    );

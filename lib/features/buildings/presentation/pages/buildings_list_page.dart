@@ -45,7 +45,12 @@ class BuildingsListPage extends ConsumerWidget {
     );
   }
 
-  void _confirmDelete(BuildContext context, WidgetRef ref, String id, String name) {
+  void _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    String name,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -88,14 +93,22 @@ class _BuildingCard extends StatelessWidget {
 
   IconData get _icon {
     switch (building.type) {
-      case 'Ahır': return Icons.home_rounded;
-      case 'Samanlık': return Icons.warehouse_rounded;
-      case 'Depo': return Icons.inventory_2_rounded;
-      case 'Sağımhane': return Icons.water_drop_rounded;
-      case 'Kümes': return Icons.egg_rounded;
-      case 'Sera': return Icons.grass_rounded;
-      case 'Atölye': return Icons.build_rounded;
-      default: return Icons.home_work_rounded;
+      case 'Ahır':
+        return Icons.home_rounded;
+      case 'Samanlık':
+        return Icons.warehouse_rounded;
+      case 'Depo':
+        return Icons.inventory_2_rounded;
+      case 'Sağımhane':
+        return Icons.water_drop_rounded;
+      case 'Kümes':
+        return Icons.egg_rounded;
+      case 'Sera':
+        return Icons.grass_rounded;
+      case 'Atölye':
+        return Icons.build_rounded;
+      default:
+        return Icons.home_work_rounded;
     }
   }
 
@@ -107,7 +120,8 @@ class _BuildingCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 52, height: 52,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
               color: AppColors.buildingColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
@@ -126,34 +140,70 @@ class _BuildingCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(building.name,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                Text(
+                  building.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text(building.type,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text(
+                  building.type,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 if (building.area != null) ...[
                   const SizedBox(height: 3),
-                  Text('${building.area} m²',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textTertiary)),
+                  Text(
+                    '${building.area} m²',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
                 ],
               ],
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textTertiary, size: 20),
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              color: AppColors.textTertiary,
+              size: 20,
+            ),
             onSelected: (v) {
               if (v == 'edit') context.go('/buildings/edit/${building.id}');
               if (v == 'delete') onDelete();
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Row(children: [
-                Icon(Icons.edit_rounded, size: 18), SizedBox(width: 8), Text('Düzenle'),
-              ])),
-              const PopupMenuItem(value: 'delete', child: Row(children: [
-                Icon(Icons.delete_rounded, size: 18, color: AppColors.error),
-                SizedBox(width: 8),
-                Text('Sil', style: TextStyle(color: AppColors.error)),
-              ])),
+              const PopupMenuItem(
+                value: 'edit',
+                child: Row(
+                  children: [
+                    Icon(Icons.edit_rounded, size: 18),
+                    SizedBox(width: 8),
+                    Text('Düzenle'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete_rounded,
+                      size: 18,
+                      color: AppColors.error,
+                    ),
+                    SizedBox(width: 8),
+                    Text('Sil', style: TextStyle(color: AppColors.error)),
+                  ],
+                ),
+              ),
             ],
           ),
         ],

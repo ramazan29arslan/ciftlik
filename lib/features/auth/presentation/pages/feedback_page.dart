@@ -7,35 +7,49 @@ import '../../../../core/di/providers.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_button.dart';
 
-final _feedbackServiceProvider = Provider<FeedbackService>((_) => FeedbackService());
+final _feedbackServiceProvider = Provider<FeedbackService>(
+  (_) => FeedbackService(),
+);
 
 extension _FeedbackTypeX on FeedbackType {
   String get label {
     switch (this) {
-      case FeedbackType.complaint: return 'Şikayet';
-      case FeedbackType.suggestion: return 'Öneri';
-      case FeedbackType.question: return 'Soru';
+      case FeedbackType.complaint:
+        return 'Şikayet';
+      case FeedbackType.suggestion:
+        return 'Öneri';
+      case FeedbackType.question:
+        return 'Soru';
     }
   }
+
   IconData get icon {
     switch (this) {
-      case FeedbackType.complaint: return Icons.report_problem_rounded;
-      case FeedbackType.suggestion: return Icons.lightbulb_rounded;
-      case FeedbackType.question: return Icons.help_rounded;
+      case FeedbackType.complaint:
+        return Icons.report_problem_rounded;
+      case FeedbackType.suggestion:
+        return Icons.lightbulb_rounded;
+      case FeedbackType.question:
+        return Icons.help_rounded;
     }
   }
+
   Color get color {
     switch (this) {
-      case FeedbackType.complaint: return AppColors.error;
-      case FeedbackType.suggestion: return AppColors.primary;
-      case FeedbackType.question: return AppColors.info;
+      case FeedbackType.complaint:
+        return AppColors.error;
+      case FeedbackType.suggestion:
+        return AppColors.primary;
+      case FeedbackType.question:
+        return AppColors.info;
     }
   }
 }
 
-final _userFeedbackProvider = StreamProvider.family<List<FeedbackModel>, String>((ref, userId) {
-  return ref.read(_feedbackServiceProvider).userFeedbackStream(userId);
-});
+final _userFeedbackProvider =
+    StreamProvider.family<List<FeedbackModel>, String>((ref, userId) {
+      return ref.read(_feedbackServiceProvider).userFeedbackStream(userId);
+    });
 
 class FeedbackPage extends ConsumerStatefulWidget {
   const FeedbackPage({super.key});
@@ -111,17 +125,22 @@ class _SendTabState extends ConsumerState<_SendTab> {
     try {
       final user = ref.read(currentUserProvider);
       if (user == null) return;
-      await ref.read(_feedbackServiceProvider).sendFeedback(
-        userId: user.uid,
-        userEmail: user.email ?? '',
-        userName: user.displayName ?? user.email ?? 'Kullanıcı',
-        type: _type,
-        message: _msgCtrl.text.trim(),
-      );
+      await ref
+          .read(_feedbackServiceProvider)
+          .sendFeedback(
+            userId: user.uid,
+            userEmail: user.email ?? '',
+            userName: user.displayName ?? user.email ?? 'Kullanıcı',
+            type: _type,
+            message: _msgCtrl.text.trim(),
+          );
       _msgCtrl.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Mesajınız iletildi. Teşekkürler!'), backgroundColor: AppColors.success),
+          const SnackBar(
+            content: Text('Mesajınız iletildi. Teşekkürler!'),
+            backgroundColor: AppColors.success,
+          ),
         );
         widget.onSent();
       }
@@ -145,12 +164,23 @@ class _SendTabState extends ConsumerState<_SendTab> {
         children: [
           const Text(
             'Görüş ve önerileriniz uygulamanın geliştirilmesine katkı sağlar.',
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.5),
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+              height: 1.5,
+            ),
           ),
           const SizedBox(height: 20),
 
           // Tür seçimi
-          const Text('Mesaj Türü', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+          const Text(
+            'Mesaj Türü',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -160,20 +190,39 @@ class _SendTabState extends ConsumerState<_SendTab> {
                 onTap: () => setState(() => _type = t),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 9,
+                  ),
                   decoration: BoxDecoration(
-                    color: selected ? AppColors.primarySurface : AppColors.surfaceVariant,
+                    color: selected
+                        ? AppColors.primarySurface
+                        : AppColors.surfaceVariant,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+                    border: Border.all(
+                      color: selected ? AppColors.primary : AppColors.border,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(t.icon, size: 15, color: selected ? AppColors.primary : AppColors.textSecondary),
+                      Icon(
+                        t.icon,
+                        size: 15,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 5),
                       Text(
                         t.label,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: selected ? AppColors.primary : AppColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -193,8 +242,8 @@ class _SendTabState extends ConsumerState<_SendTab> {
               hintText: _type == FeedbackType.complaint
                   ? 'Karşılaştığınız sorunu açıklayın...'
                   : _type == FeedbackType.question
-                      ? 'Sorunuzu yazın...'
-                      : 'Önerinizi paylaşın...',
+                  ? 'Sorunuzu yazın...'
+                  : 'Önerinizi paylaşın...',
             ),
           ),
           const SizedBox(height: 24),
@@ -209,7 +258,6 @@ class _SendTabState extends ConsumerState<_SendTab> {
       ),
     );
   }
-
 }
 
 // ── Geçmiş Tab ────────────────────────────────────────────
@@ -232,9 +280,16 @@ class _HistoryTab extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.inbox_rounded, size: 56, color: AppColors.textTertiary),
+                Icon(
+                  Icons.inbox_rounded,
+                  size: 56,
+                  color: AppColors.textTertiary,
+                ),
                 SizedBox(height: 12),
-                Text('Henüz mesaj göndermediniz', style: TextStyle(color: AppColors.textSecondary)),
+                Text(
+                  'Henüz mesaj göndermediniz',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
               ],
             ),
           );
@@ -256,7 +311,9 @@ class _FeedbackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasReply = feedback.status == FeedbackStatus.replied && feedback.adminReply != null;
+    final hasReply =
+        feedback.status == FeedbackStatus.replied &&
+        feedback.adminReply != null;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,26 +321,52 @@ class _FeedbackCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: feedback.type.color.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(feedback.typeLabel, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: feedback.type.color)),
+                child: Text(
+                  feedback.typeLabel,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: feedback.type.color,
+                  ),
+                ),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: hasReply ? AppColors.successLight : AppColors.warningLight,
+                  color: hasReply
+                      ? AppColors.successLight
+                      : AppColors.warningLight,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(feedback.statusLabel, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: hasReply ? AppColors.success : AppColors.warning)),
+                child: Text(
+                  feedback.statusLabel,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: hasReply ? AppColors.success : AppColors.warning,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(feedback.message, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.5)),
+          Text(
+            feedback.message,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textPrimary,
+              height: 1.5,
+            ),
+          ),
           const SizedBox(height: 6),
           Text(
             '${feedback.createdAt.day}.${feedback.createdAt.month}.${feedback.createdAt.year}',
@@ -305,18 +388,39 @@ class _FeedbackCard extends StatelessWidget {
                 children: [
                   Row(
                     children: const [
-                      Icon(Icons.support_agent_rounded, size: 14, color: AppColors.primary),
+                      Icon(
+                        Icons.support_agent_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
                       SizedBox(width: 4),
-                      Text('Destek Yanıtı', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                      Text(
+                        'Destek Yanıtı',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(feedback.adminReply!, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4)),
+                  Text(
+                    feedback.adminReply!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                      height: 1.4,
+                    ),
+                  ),
                   if (feedback.repliedAt != null) ...[
                     const SizedBox(height: 4),
                     Text(
                       '${feedback.repliedAt!.day}.${feedback.repliedAt!.month}.${feedback.repliedAt!.year}',
-                      style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textTertiary,
+                      ),
                     ),
                   ],
                 ],
@@ -327,5 +431,4 @@ class _FeedbackCard extends StatelessWidget {
       ),
     );
   }
-
 }

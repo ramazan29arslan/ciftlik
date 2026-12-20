@@ -44,8 +44,10 @@ class VehicleModel extends Vehicle {
       enginePower: json['enginePower'] as int? ?? json['engine_power'] as int?,
       engineCC: json['engineCC'] as int? ?? json['engine_cc'] as int?,
       fuelType: (json['fuelType'] ?? json['fuel_type']) as String?,
-      currentKm: ((json['currentKm'] ?? json['current_km']) as num?)?.toDouble(),
-      workingHours: ((json['workingHours'] ?? json['working_hours']) as num?)?.toDouble(),
+      currentKm: ((json['currentKm'] ?? json['current_km']) as num?)
+          ?.toDouble(),
+      workingHours: ((json['workingHours'] ?? json['working_hours']) as num?)
+          ?.toDouble(),
       status: VehicleStatus.values.firstWhere(
         (e) => e.name == (json['status'] ?? 'active'),
         orElse: () => VehicleStatus.active,
@@ -58,72 +60,104 @@ class VehicleModel extends Vehicle {
   }
 
   Map<String, dynamic> toJson() => {
-        'farmId': farmId,
-        'type': type,
-        'brand': brand,
-        'model': model,
-        'year': year,
-        'plate': plate,
-        'chassisNo': chassisNo,
-        'engineNo': engineNo,
-        'enginePower': enginePower,
-        'engineCC': engineCC,
-        'fuelType': fuelType,
-        'currentKm': currentKm,
-        'workingHours': workingHours,
-        'status': status.name,
-        'photoUrl': photoUrl,
-        'notes': notes,
-      };
+    'farmId': farmId,
+    'type': type,
+    'brand': brand,
+    'model': model,
+    'year': year,
+    'plate': plate,
+    'chassisNo': chassisNo,
+    'engineNo': engineNo,
+    'enginePower': enginePower,
+    'engineCC': engineCC,
+    'fuelType': fuelType,
+    'currentKm': currentKm,
+    'workingHours': workingHours,
+    'status': status.name,
+    'photoUrl': photoUrl,
+    'notes': notes,
+  };
 
   VehicleModel copyWith({
-    String? id, String? farmId, String? type, String? brand, String? model,
-    int? year, String? plate, String? chassisNo, String? engineNo,
-    int? enginePower, int? engineCC, String? fuelType,
-    double? currentKm, double? workingHours, VehicleStatus? status,
-    String? photoUrl, String? notes, DateTime? createdAt, DateTime? updatedAt,
+    String? id,
+    String? farmId,
+    String? type,
+    String? brand,
+    String? model,
+    int? year,
+    String? plate,
+    String? chassisNo,
+    String? engineNo,
+    int? enginePower,
+    int? engineCC,
+    String? fuelType,
+    double? currentKm,
+    double? workingHours,
+    VehicleStatus? status,
+    String? photoUrl,
+    String? notes,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) => VehicleModel(
-    id: id ?? this.id, farmId: farmId ?? this.farmId,
-    type: type ?? this.type, brand: brand ?? this.brand, model: model ?? this.model,
-    year: year ?? this.year, plate: plate ?? this.plate,
-    chassisNo: chassisNo ?? this.chassisNo, engineNo: engineNo ?? this.engineNo,
-    enginePower: enginePower ?? this.enginePower, engineCC: engineCC ?? this.engineCC,
+    id: id ?? this.id,
+    farmId: farmId ?? this.farmId,
+    type: type ?? this.type,
+    brand: brand ?? this.brand,
+    model: model ?? this.model,
+    year: year ?? this.year,
+    plate: plate ?? this.plate,
+    chassisNo: chassisNo ?? this.chassisNo,
+    engineNo: engineNo ?? this.engineNo,
+    enginePower: enginePower ?? this.enginePower,
+    engineCC: engineCC ?? this.engineCC,
     fuelType: fuelType ?? this.fuelType,
-    currentKm: currentKm ?? this.currentKm, workingHours: workingHours ?? this.workingHours,
-    status: status ?? this.status, photoUrl: photoUrl ?? this.photoUrl,
+    currentKm: currentKm ?? this.currentKm,
+    workingHours: workingHours ?? this.workingHours,
+    status: status ?? this.status,
+    photoUrl: photoUrl ?? this.photoUrl,
     notes: notes ?? this.notes,
-    createdAt: createdAt ?? this.createdAt, updatedAt: updatedAt ?? this.updatedAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
 }
 
 class FuelRecordModel extends FuelRecord {
   const FuelRecordModel({
-    required super.id, required super.vehicleId, required super.date,
-    required super.liters, required super.pricePerLiter, required super.totalCost,
-    super.currentKm, super.receiptPhotoUrl, super.notes,
+    required super.id,
+    required super.vehicleId,
+    required super.date,
+    required super.liters,
+    required super.pricePerLiter,
+    required super.totalCost,
+    super.currentKm,
+    super.receiptPhotoUrl,
+    super.notes,
   });
 
-  factory FuelRecordModel.fromFirestore(Map<String, dynamic> json, String id) =>
-      FuelRecordModel(
-        id: id,
-        vehicleId: (json['vehicleId'] ?? json['vehicle_id']) as String,
-        date: _parseDate(json['date']),
-        liters: (json['liters'] as num).toDouble(),
-        pricePerLiter: ((json['pricePerLiter'] ?? json['price_per_liter']) as num).toDouble(),
-        totalCost: ((json['totalCost'] ?? json['total_cost']) as num).toDouble(),
-        currentKm: ((json['currentKm'] ?? json['current_km']) as num?)?.toDouble(),
-        notes: json['notes'] as String?,
-      );
+  factory FuelRecordModel.fromFirestore(
+    Map<String, dynamic> json,
+    String id,
+  ) => FuelRecordModel(
+    id: id,
+    vehicleId: (json['vehicleId'] ?? json['vehicle_id']) as String,
+    date: _parseDate(json['date']),
+    liters: (json['liters'] as num).toDouble(),
+    pricePerLiter: ((json['pricePerLiter'] ?? json['price_per_liter']) as num)
+        .toDouble(),
+    totalCost: ((json['totalCost'] ?? json['total_cost']) as num).toDouble(),
+    currentKm: ((json['currentKm'] ?? json['current_km']) as num?)?.toDouble(),
+    notes: json['notes'] as String?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'vehicleId': vehicleId,
-        'date': date.toIso8601String(),
-        'liters': liters,
-        'pricePerLiter': pricePerLiter,
-        'totalCost': totalCost,
-        'currentKm': currentKm,
-        'notes': notes,
-      };
+    'vehicleId': vehicleId,
+    'date': date.toIso8601String(),
+    'liters': liters,
+    'pricePerLiter': pricePerLiter,
+    'totalCost': totalCost,
+    'currentKm': currentKm,
+    'notes': notes,
+  };
 
   FuelRecordModel copyWith({
     DateTime? date,
@@ -135,7 +169,8 @@ class FuelRecordModel extends FuelRecord {
     bool clearCurrentKm = false,
     bool clearNotes = false,
   }) => FuelRecordModel(
-    id: id, vehicleId: vehicleId,
+    id: id,
+    vehicleId: vehicleId,
     date: date ?? this.date,
     liters: liters ?? this.liters,
     pricePerLiter: pricePerLiter ?? this.pricePerLiter,
@@ -147,34 +182,45 @@ class FuelRecordModel extends FuelRecord {
 
 class MaintenanceRecordModel extends MaintenanceRecord {
   const MaintenanceRecordModel({
-    required super.id, required super.vehicleId, required super.maintenanceType,
-    required super.maintenanceDate, super.nextMaintenanceDate,
-    super.cost, super.serviceProvider, super.notes,
+    required super.id,
+    required super.vehicleId,
+    required super.maintenanceType,
+    required super.maintenanceDate,
+    super.nextMaintenanceDate,
+    super.cost,
+    super.serviceProvider,
+    super.notes,
   });
 
-  factory MaintenanceRecordModel.fromFirestore(Map<String, dynamic> json, String id) =>
-      MaintenanceRecordModel(
-        id: id,
-        vehicleId: (json['vehicleId'] ?? json['vehicle_id']) as String,
-        maintenanceType: (json['maintenanceType'] ?? json['maintenance_type']) as String,
-        maintenanceDate: _parseDate(json['maintenanceDate'] ?? json['maintenance_date']),
-        nextMaintenanceDate: json['nextMaintenanceDate'] != null
-            ? _parseDate(json['nextMaintenanceDate'])
-            : json['next_maintenance_date'] != null
-                ? _parseDate(json['next_maintenance_date'])
-                : null,
-        cost: (json['cost'] as num?)?.toDouble(),
-        serviceProvider: (json['serviceProvider'] ?? json['service_provider']) as String?,
-        notes: json['notes'] as String?,
-      );
+  factory MaintenanceRecordModel.fromFirestore(
+    Map<String, dynamic> json,
+    String id,
+  ) => MaintenanceRecordModel(
+    id: id,
+    vehicleId: (json['vehicleId'] ?? json['vehicle_id']) as String,
+    maintenanceType:
+        (json['maintenanceType'] ?? json['maintenance_type']) as String,
+    maintenanceDate: _parseDate(
+      json['maintenanceDate'] ?? json['maintenance_date'],
+    ),
+    nextMaintenanceDate: json['nextMaintenanceDate'] != null
+        ? _parseDate(json['nextMaintenanceDate'])
+        : json['next_maintenance_date'] != null
+        ? _parseDate(json['next_maintenance_date'])
+        : null,
+    cost: (json['cost'] as num?)?.toDouble(),
+    serviceProvider:
+        (json['serviceProvider'] ?? json['service_provider']) as String?,
+    notes: json['notes'] as String?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'vehicleId': vehicleId,
-        'maintenanceType': maintenanceType,
-        'maintenanceDate': maintenanceDate.toIso8601String(),
-        'nextMaintenanceDate': nextMaintenanceDate?.toIso8601String(),
-        'cost': cost,
-        'serviceProvider': serviceProvider,
-        'notes': notes,
-      };
+    'vehicleId': vehicleId,
+    'maintenanceType': maintenanceType,
+    'maintenanceDate': maintenanceDate.toIso8601String(),
+    'nextMaintenanceDate': nextMaintenanceDate?.toIso8601String(),
+    'cost': cost,
+    'serviceProvider': serviceProvider,
+    'notes': notes,
+  };
 }

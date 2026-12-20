@@ -22,21 +22,8 @@ class CropCatalog {
       'Pirinç',
       'Darı',
     ],
-    'Baklagil': [
-      'Nohut',
-      'Mercimek',
-      'Fasulye',
-      'Bakla',
-      'Bezelye',
-      'Soya',
-    ],
-    'Yem Bitkisi': [
-      'Yonca',
-      'Korunga',
-      'Fiğ',
-      'Silajlık Mısır',
-      'Sorgum',
-    ],
+    'Baklagil': ['Nohut', 'Mercimek', 'Fasulye', 'Bakla', 'Bezelye', 'Soya'],
+    'Yem Bitkisi': ['Yonca', 'Korunga', 'Fiğ', 'Silajlık Mısır', 'Sorgum'],
     'Endüstri Bitkisi': [
       'Ayçiçeği',
       'Pamuk',

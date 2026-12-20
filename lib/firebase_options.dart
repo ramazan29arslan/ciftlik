@@ -63,7 +63,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '581823059784',
     projectId: 'ciftlik-yonetim-1',
     storageBucket: 'ciftlik-yonetim-1.firebasestorage.app',
-    iosClientId: '581823059784-osue0d6d2c7e8k16l07ib812smig64c8.apps.googleusercontent.com',
+    iosClientId:
+        '581823059784-osue0d6d2c7e8k16l07ib812smig64c8.apps.googleusercontent.com',
     iosBundleId: 'com.ciftlik.ciftlikYonetim',
   );
 }

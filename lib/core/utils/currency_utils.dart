@@ -9,7 +9,9 @@ class CurrencyUtils {
     decimalDigits: 2,
   );
 
-  static final NumberFormat _compactFormat = NumberFormat.compact(locale: 'tr_TR');
+  static final NumberFormat _compactFormat = NumberFormat.compact(
+    locale: 'tr_TR',
+  );
 
   static final NumberFormat _numberFormat = NumberFormat('#,##0.##', 'tr_TR');
 

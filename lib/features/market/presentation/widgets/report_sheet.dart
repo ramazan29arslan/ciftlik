@@ -131,8 +131,10 @@ class _ReportSheetState extends State<ReportSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('Şikayet et',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const Text(
+                  'Şikayet et',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   widget.baslik,
@@ -142,8 +144,10 @@ class _ReportSheetState extends State<ReportSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                const Text('Sebep',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                const Text(
+                  'Sebep',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 ...ReportReason.values.map(
                   (r) => RadioListTile<ReportReason>(
@@ -174,8 +178,13 @@ class _ReportSheetState extends State<ReportSheet> {
 
                 if (_hata != null) ...[
                   const SizedBox(height: 4),
-                  Text(_hata!,
-                      style: const TextStyle(color: AppColors.error, fontSize: 13)),
+                  Text(
+                    _hata!,
+                    style: const TextStyle(
+                      color: AppColors.error,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
 
                 const SizedBox(height: 8),
@@ -193,7 +202,9 @@ class _ReportSheetState extends State<ReportSheet> {
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: Text(_gonderiliyor ? 'Gönderiliyor…' : 'Şikayeti gönder'),
+                    child: Text(
+                      _gonderiliyor ? 'Gönderiliyor…' : 'Şikayeti gönder',
+                    ),
                   ),
                 ),
               ],

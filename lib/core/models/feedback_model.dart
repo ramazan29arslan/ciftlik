@@ -31,16 +31,21 @@ class FeedbackModel {
 
   String get typeLabel {
     switch (type) {
-      case FeedbackType.complaint: return 'Şikayet';
-      case FeedbackType.suggestion: return 'Öneri';
-      case FeedbackType.question: return 'Soru';
+      case FeedbackType.complaint:
+        return 'Şikayet';
+      case FeedbackType.suggestion:
+        return 'Öneri';
+      case FeedbackType.question:
+        return 'Soru';
     }
   }
 
   String get statusLabel {
     switch (status) {
-      case FeedbackStatus.pending: return 'Beklemede';
-      case FeedbackStatus.replied: return 'Yanıtlandı';
+      case FeedbackStatus.pending:
+        return 'Beklemede';
+      case FeedbackStatus.replied:
+        return 'Yanıtlandı';
     }
   }
 
@@ -50,6 +55,7 @@ class FeedbackModel {
       if (v is String) return DateTime.parse(v);
       return DateTime.now();
     }
+
     return FeedbackModel(
       id: id,
       userId: data['userId'] as String? ?? '',
@@ -65,7 +71,9 @@ class FeedbackModel {
         orElse: () => FeedbackStatus.pending,
       ),
       adminReply: data['adminReply'] as String?,
-      repliedAt: data['repliedAt'] != null ? _parseDate(data['repliedAt']) : null,
+      repliedAt: data['repliedAt'] != null
+          ? _parseDate(data['repliedAt'])
+          : null,
       createdAt: _parseDate(data['createdAt']),
     );
   }

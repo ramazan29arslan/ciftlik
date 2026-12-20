@@ -22,20 +22,34 @@ enum DocType {
 extension DocTypeLabel on DocType {
   String get label {
     switch (this) {
-      case DocType.muayene: return 'Muayene';
-      case DocType.trafikSigortasi: return 'Trafik Sigortası';
-      case DocType.kasko: return 'Kasko';
-      case DocType.depremSigortasi: return 'Deprem Sigortası';
-      case DocType.yanginSigortasi: return 'Yangın Sigortası';
-      case DocType.yapiRuhsati: return 'Yapı Ruhsatı';
-      case DocType.iskan: return 'İskan';
-      case DocType.tapu: return 'Tapu';
-      case DocType.vekaletname: return 'Vekaletname';
-      case DocType.sozlesme: return 'Sözleşme';
-      case DocType.veterinerRaporu: return 'Veteriner Raporu';
-      case DocType.saglikSertifikasi: return 'Sağlık Sertifikası';
-      case DocType.pasaport: return 'Pasaport';
-      case DocType.diger: return 'Diğer';
+      case DocType.muayene:
+        return 'Muayene';
+      case DocType.trafikSigortasi:
+        return 'Trafik Sigortası';
+      case DocType.kasko:
+        return 'Kasko';
+      case DocType.depremSigortasi:
+        return 'Deprem Sigortası';
+      case DocType.yanginSigortasi:
+        return 'Yangın Sigortası';
+      case DocType.yapiRuhsati:
+        return 'Yapı Ruhsatı';
+      case DocType.iskan:
+        return 'İskan';
+      case DocType.tapu:
+        return 'Tapu';
+      case DocType.vekaletname:
+        return 'Vekaletname';
+      case DocType.sozlesme:
+        return 'Sözleşme';
+      case DocType.veterinerRaporu:
+        return 'Veteriner Raporu';
+      case DocType.saglikSertifikasi:
+        return 'Sağlık Sertifikası';
+      case DocType.pasaport:
+        return 'Pasaport';
+      case DocType.diger:
+        return 'Diğer';
     }
   }
 }
@@ -43,10 +57,14 @@ extension DocTypeLabel on DocType {
 extension EntityTypeLabel on EntityType {
   String get label {
     switch (this) {
-      case EntityType.vehicle: return 'Araç';
-      case EntityType.building: return 'Yapı';
-      case EntityType.animal: return 'Hayvan';
-      case EntityType.field: return 'Tarla';
+      case EntityType.vehicle:
+        return 'Araç';
+      case EntityType.building:
+        return 'Yapı';
+      case EntityType.animal:
+        return 'Hayvan';
+      case EntityType.field:
+        return 'Tarla';
     }
   }
 }
@@ -68,8 +86,8 @@ class EntityDocument {
   final DateTime? issueDate;
   final DateTime? expiryDate;
   final String? notes;
-  final String? fileUrl;   // Firebase Storage download URL
-  final String? fileName;  // original filename
+  final String? fileUrl; // Firebase Storage download URL
+  final String? fileName; // original filename
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -90,17 +108,21 @@ class EntityDocument {
     required this.updatedAt,
   });
 
-  bool get isExpired => expiryDate != null && expiryDate!.isBefore(DateTime.now());
+  bool get isExpired =>
+      expiryDate != null && expiryDate!.isBefore(DateTime.now());
   bool get isExpiringSoon {
     if (expiryDate == null) return false;
     final diff = expiryDate!.difference(DateTime.now()).inDays;
     return diff >= 0 && diff <= 10;
   }
+
   int? get daysUntilExpiry {
     if (expiryDate == null) return null;
     return expiryDate!.difference(DateTime.now()).inDays;
   }
-  bool get hasPdf => fileUrl != null && (fileName?.toLowerCase().endsWith('.pdf') ?? false);
+
+  bool get hasPdf =>
+      fileUrl != null && (fileName?.toLowerCase().endsWith('.pdf') ?? false);
 
   factory EntityDocument.fromFirestore(Map<String, dynamic> data, String id) {
     return EntityDocument(
@@ -117,13 +139,23 @@ class EntityDocument {
         (e) => e.name == (data['docType'] as String? ?? ''),
         orElse: () => DocType.diger,
       ),
-      issueDate: data['issueDate'] != null ? _parseDate(data['issueDate']) : null,
-      expiryDate: data['expiryDate'] != null ? _parseDate(data['expiryDate']) : null,
+      issueDate: data['issueDate'] != null
+          ? _parseDate(data['issueDate'])
+          : null,
+      expiryDate: data['expiryDate'] != null
+          ? _parseDate(data['expiryDate'])
+          : null,
       notes: data['notes'] as String?,
       fileUrl: data['fileUrl'] as String?,
       fileName: data['fileName'] as String?,
-      createdAt: _parseDate(data['createdAt'] ?? data['updatedAt'] ?? DateTime.now().toIso8601String()),
-      updatedAt: _parseDate(data['updatedAt'] ?? DateTime.now().toIso8601String()),
+      createdAt: _parseDate(
+        data['createdAt'] ??
+            data['updatedAt'] ??
+            DateTime.now().toIso8601String(),
+      ),
+      updatedAt: _parseDate(
+        data['updatedAt'] ?? DateTime.now().toIso8601String(),
+      ),
     );
   }
 
