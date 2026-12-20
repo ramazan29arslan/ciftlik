@@ -78,6 +78,39 @@ export async function topluMailGonder(
   return { gonderilen, basarisiz };
 }
 
+/**
+ * Tek aliciya islemsel mail — dogrulama kodu gibi.
+ *
+ * topluMailGonder'den ayri: burada listeden cikma baglantisi YOK.
+ * Dogrulama kodu pazarlama maili degil, kullanicinin kendi istedigi
+ * bir islem; listeden cikmis olmasi kodu almasini engellememeli.
+ */
+export async function tekMailGonder(girdi: {
+  email: string;
+  ad: string;
+  konu: string;
+  html: string;
+}): Promise<void> {
+  const anahtar = process.env.BREVO_API_KEY;
+  if (!anahtar) throw new Error('BREVO_API_KEY tanımlı değil.');
+
+  const yanit = await fetch(BREVO_URL, {
+    method: 'POST',
+    headers: { 'api-key': anahtar, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      sender: GONDEREN,
+      to: [{ email: girdi.email, name: girdi.ad || girdi.email }],
+      subject: girdi.konu,
+      htmlContent: girdi.html,
+    }),
+  });
+
+  if (!yanit.ok) {
+    const govde = await yanit.text().catch(() => '');
+    throw new Error(`E-posta gönderilemedi (HTTP ${yanit.status}): ${govde.slice(0, 200)}`);
+  }
+}
+
 /* ── Listeden cikma ─────────────────────────────────────── */
 
 /**

@@ -115,6 +115,33 @@ geçersiz kılma kaldırılabilir.
 Vercel yeni projelerde en son LTS'i seçiyor; sabitlemezsek canlı, hiç
 denenmemiş bir Node sürümünde çalışır.
 
+### Kayıt doğrulama kodu
+
+Uygulama kodu üretmiyor ve görmüyor. İki uç var:
+
+- `POST /api/otp/gonder` — `{ email, ad }`. Kodu panel üretir, özetini
+  saklar, maili yollar.
+- `POST /api/otp/dogrula` — `{ email, kod }`. Karşılaştırma panelde.
+
+Önceden kod telefonda üretilip orada karşılaştırılıyordu; kodu bilen
+taraf ile denetleyen taraf aynı olduğu için doğrulama gerçek bir engel
+değildi. Brevo anahtarı da derlemeye gömülüydü.
+
+İkisi de oturumsuz ve açık uç: kime mail gideceğini isteyen belirliyor.
+Tek savunma hız sınırları (`src/lib/otp.ts`) — adres başına 15 dakikada
+3 kod, iki kod arası 60 saniye, IP başına saatte 20. Bu sınırlar
+kaldırılırsa uç, başkalarının adresine mail yağdırmak için bedava bir
+boru olur.
+
+Kod `OTP_SECRET` ile HMAC'lenip saklanıyor, düz metin hiçbir yerde
+durmuyor. `mailLogs` kaydına da **bilerek** yazılmıyor: panele erişen
+biri aktif kodları okuyup başkasının kaydını tamamlayabilirdi.
+
+**Hâlâ eksik olan:** hesabı Firebase'de yine uygulama oluşturuyor
+(`signUpWithEmail`). Yani değiştirilmiş bir istemci doğrulamayı tümden
+atlayıp doğrudan kayıt olabilir. Bunu kapatmak için hesap oluşturmanın
+da panele taşınması gerekir — ayrı bir iş.
+
 ### Gece temizliği
 
 `vercel.json` her gece 03:00'te `/api/temizlik` adresini çağırır: saklama

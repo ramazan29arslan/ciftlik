@@ -20,18 +20,22 @@ final currentUserIdProvider = Provider<String?>((ref) {
 
 // ── OTP kayıt akışı için geçici durum ────────────────────────────────────────
 
+/// Kod doğrulanana kadar elde tutulan kayıt bilgileri.
+///
+/// Kodun kendisi BİLEREK burada yok: üretimi ve karşılaştırması panelde.
+/// Kod istemcide dursaydı doğrulamayı atlamak tek satırlık iş olurdu.
+/// `expiresAt` yalnızca arayüzdeki geri sayım için — asıl süre denetimi
+/// de panelde yapılıyor.
 class OtpPendingData {
   final String email;
   final String name;
   final String password;
-  final String code;
   final DateTime expiresAt;
 
   OtpPendingData({
     required this.email,
     required this.name,
     required this.password,
-    required this.code,
     required this.expiresAt,
   });
 

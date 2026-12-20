@@ -87,67 +87,23 @@ class _LoginPageState extends ConsumerState<LoginPage>
     if (!_registerFormKey.currentState!.validate()) return;
     setState(() { _isLoading = true; _errorMessage = null; });
     try {
-      final code = OtpEmailService.generateOtp();
       final email = _registerEmailController.text.trim();
       final name = _registerNameController.text.trim();
 
-      final sent = await OtpEmailService.sendOtp(
-        toEmail: email,
-        toName: name,
-        otpCode: code,
-      );
-      if (!sent) throw Exception('E-posta gönderilemedi: ${OtpEmailService.lastError}');
+      // Kodu panel üretip yolluyor; uygulama kodu hiç görmüyor.
+      final sent = await OtpEmailService.sendOtp(toEmail: email, toName: name);
+      if (!sent) throw Exception(OtpEmailService.lastError);
 
-      // OTP verisini Riverpod state'ine kaydet
+      // Parola doğrulama bitene kadar bellekte duruyor: hesap ancak kod
+      // onaylandıktan sonra oluşturuluyor.
       ref.read(otpPendingProvider.notifier).state = OtpPendingData(
         email: email,
         name: name,
         password: _registerPasswordController.text,
-        code: code,
         expiresAt: DateTime.now().add(const Duration(minutes: 10)),
       );
 
       if (!mounted) return;
-
-      // Geliştirici modunda kodu dialog ile göster
-      if (OtpEmailService.isDevMode) {
-        await showDialog(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: const Text('🛠 Geliştirici Modu'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Resend API anahtarı girilmediği için kod e-posta yerine burada gösteriliyor.',
-                  style: TextStyle(fontSize: 13, color: Colors.grey),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  code,
-                  style: const TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 8,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Sonraki ekranda bu kodu girin.',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Tamam'),
-              ),
-            ],
-          ),
-        );
-      }
 
       if (mounted) context.go(AppRoutes.registerOtp);
     } on FirebaseAuthException catch (e) {

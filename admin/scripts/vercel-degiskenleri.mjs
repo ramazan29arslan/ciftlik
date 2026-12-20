@@ -53,6 +53,7 @@ const satirlar = [
   ['BREVO_API_KEY', yereldenOku('BREVO_API_KEY') ?? '(Brevo > SMTP & API > API Keys)'],
   ['MAIL_OPTOUT_SECRET', sir()],
   ['CRON_SECRET', sir()],
+  ['OTP_SECRET', sir()],
 ];
 
 console.log('\n── Vercel ortam değişkenleri ───────────────────────────');
@@ -61,7 +62,8 @@ for (const [ad, deger] of satirlar) console.log(`${ad}=${deger}`);
 console.log('\nNotlar:');
 console.log('• FIREBASE_PRIVATE_KEY tek satır, \\n kaçışlarıyla. Vercel arayüzüne');
 console.log('  yapıştırırken tırnak KOYMAYIN.');
-console.log('• MAIL_OPTOUT_SECRET ve CRON_SECRET burada üretildi; bir yere not alın,');
+console.log('• MAIL_OPTOUT_SECRET, CRON_SECRET ve OTP_SECRET burada üretildi; not alın,');
 console.log('  bu betiği tekrar çalıştırırsanız farklı değerler üretir.');
 console.log('• CRON_SECRET olmadan gece temizliği hiç çalışmaz (kasten).');
+console.log('• OTP_SECRET olmadan uygulamadan kayıt olunamaz: /api/otp/* 503 döner.');
 console.log('• NEXT_PUBLIC_PANEL_URL yanlışsa mail çıkış bağlantıları kırılır.\n');

@@ -165,6 +165,19 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Kayit dogrulama kodlari ──────────────────
+    // Kod ozetleri ve hiz sayaclari. Yalniz sunucu (Admin SDK) yazar ve
+    // okur. Istemciye acilirsa kayit dogrulamasi tumuyle anlamsizlasir:
+    // kullanici kendi kod ozetini okuyup ya da silip gecebilir.
+    // Asagidaki genel yasak zaten kapatiyor; niyet acik dursun diye
+    // ayrica yaziliyor.
+    match /otpKodlari/{belge} {
+      allow read, write: if false;
+    }
+    match /otpIpSayaclari/{belge} {
+      allow read, write: if false;
+    }
+
     // Diğer tüm yollar yasak
     match /{document=**} {
       allow read, write: if false;

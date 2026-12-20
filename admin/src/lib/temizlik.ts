@@ -90,6 +90,7 @@ export async function kullaniciyiTemizle(uid: string): Promise<KullaniciSilmeSon
 export interface TemizlikRaporu {
   silinenKullanici: string[];
   silinenCiftlik: string[];
+  silinenOtp: number;
   atlanan: { tur: string; id: string; sebep: string }[];
 }
 
@@ -102,7 +103,7 @@ export interface TemizlikRaporu {
  * baslattigi silmeleri bitirir.
  */
 export async function suresiDolanlariTemizle(simdi = new Date()): Promise<TemizlikRaporu> {
-  const rapor: TemizlikRaporu = { silinenKullanici: [], silinenCiftlik: [], atlanan: [] };
+  const rapor: TemizlikRaporu = { silinenKullanici: [], silinenCiftlik: [], silinenOtp: 0, atlanan: [] };
 
   // 1) Kendi hesabini silmek isteyen kullanicilar
   const bekleyenler = await adminDb
@@ -138,6 +139,12 @@ export async function suresiDolanlariTemizle(simdi = new Date()): Promise<Temizl
     rapor.silinenCiftlik.push(d.id);
   }
 
+  // 3) Olmus dogrulama kodu ve hiz sayaclari.
+  //    Her kayit isini bitirince cop; birikmelerinin tek sonucu sisen
+  //    bir koleksiyon olurdu. Bir gun eskiyenler gidiyor: pencereler
+  //    en fazla bir saatlik, o yuzden bir gun fazlasiyla guvenli.
+  rapor.silinenOtp = await eskiOtpKayitlariniSil(simdi);
+
   if (rapor.silinenKullanici.length > 0 || rapor.silinenCiftlik.length > 0) {
     await adminDb.collection('adminAuditLogs').add({
       action: 'system.purge',
@@ -156,4 +163,32 @@ export async function suresiDolanlariTemizle(simdi = new Date()): Promise<Temizl
   }
 
   return rapor;
+}
+
+/**
+ * Bir gunden eski OTP kayitlarini siler.
+ *
+ * Kodun kendisi zaten dogrulanınca ya da suresi dolunca ise yaramiyor;
+ * burada temizlenen yalnizca kabuk: hiz sayaclari ve olmus ozetler.
+ */
+async function eskiOtpKayitlariniSil(simdi: Date): Promise<number> {
+  const sinir = Timestamp.fromMillis(simdi.getTime() - 24 * 60 * 60 * 1000);
+  let silinen = 0;
+
+  for (const koleksiyon of ['otpKodlari', 'otpIpSayaclari']) {
+    const alan = koleksiyon === 'otpKodlari' ? 'sonGonderim' : 'pencereBasi';
+    const snap = await adminDb
+      .collection(koleksiyon)
+      .where(alan, '<', sinir)
+      .limit(500)
+      .get();
+
+    if (snap.empty) continue;
+    const toplu = adminDb.batch();
+    snap.docs.forEach((d) => toplu.delete(d.ref));
+    await toplu.commit();
+    silinen += snap.size;
+  }
+
+  return silinen;
 }

@@ -108,14 +108,25 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
       return;
     }
 
-    if (entered != pending.code) {
-      setState(() => _errorMessage = 'Hatalı kod. Tekrar deneyin.');
+    setState(() { _isVerifying = true; _errorMessage = null; });
+
+    // Karşılaştırma panelde: yanlış denemeler orada sayılıyor, beşinciden
+    // sonra kod yanıyor. İstemci yalnızca evet/hayır alıyor.
+    final dogru = await OtpEmailService.verifyOtp(
+      email: pending.email,
+      code: entered,
+    );
+    if (!mounted) return;
+    if (!dogru) {
+      setState(() {
+        _isVerifying = false;
+        _errorMessage = OtpEmailService.lastError;
+      });
       for (final c in _controllers) c.clear();
       _focusNodes[0].requestFocus();
       return;
     }
 
-    setState(() { _isVerifying = true; _errorMessage = null; });
     try {
       // Kod doğru → Firebase hesabı oluştur
       final repo = ref.read(authRepositoryProvider);
@@ -142,86 +153,38 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
     if (pending == null) return;
 
     setState(() { _isResending = true; _errorMessage = null; });
-    try {
-      final newCode = OtpEmailService.generateOtp();
-      final sent = await OtpEmailService.sendOtp(
-        toEmail: pending.email,
-        toName: pending.name,
-        otpCode: newCode,
-      );
 
-      if (!sent) throw Exception('Gönderim başarısız');
+    final sent = await OtpEmailService.sendOtp(
+      toEmail: pending.email,
+      toName: pending.name,
+    );
+    if (!mounted) return;
 
-      // Yeni kodu state'e yaz
-      ref.read(otpPendingProvider.notifier).state = OtpPendingData(
-        email: pending.email,
-        name: pending.name,
-        password: pending.password,
-        code: newCode,
-        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
-      );
-
-      for (final c in _controllers) c.clear();
-      _focusNodes[0].requestFocus();
-      _startCountdown();
-
-      // Geliştirici modunda kodu göster
-      if (OtpEmailService.isDevMode && mounted) {
-        _showDevCode(newCode);
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Yeni kod e-postanıza gönderildi')),
-        );
-      }
-    } catch (_) {
-      setState(() => _errorMessage = 'Kod gönderilemedi. Tekrar deneyin.');
-    } finally {
-      if (mounted) setState(() => _isResending = false);
+    if (!sent) {
+      // Panel hız sınırını da buradan bildiriyor ("biraz bekleyin" gibi);
+      // mesajı olduğu gibi gösteriyoruz.
+      setState(() {
+        _isResending = false;
+        _errorMessage = OtpEmailService.lastError;
+      });
+      return;
     }
-  }
 
-  void _showDevCode(String code) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('🛠 Geliştirici Modu'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Resend API anahtarı girilmediği için kod e-posta yerine burada gösteriliyor.',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              code,
-              style: const TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 8,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              // Kodu otomatik doldur
-              for (var i = 0; i < 6; i++) {
-                _controllers[i].text = code[i];
-              }
-              setState(() {});
-            },
-            child: const Text('Kodu Doldur'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tamam'),
-          ),
-        ],
-      ),
+    // Süre yeniden başlıyor. Kodun kendisi istemcide tutulmuyor.
+    ref.read(otpPendingProvider.notifier).state = OtpPendingData(
+      email: pending.email,
+      name: pending.name,
+      password: pending.password,
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+
+    for (final c in _controllers) c.clear();
+    _focusNodes[0].requestFocus();
+    _startCountdown();
+
+    setState(() => _isResending = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Yeni kod e-postanıza gönderildi')),
     );
   }
 
@@ -272,38 +235,11 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                OtpEmailService.isDevMode
-                    ? 'Geliştirici modu: Kodu almak için "Yeni Kod Gönder" butonuna basın.'
-                    : '$email adresine 6 haneli doğrulama kodu gönderildi.',
+                '$email adresine 6 haneli doğrulama kodu gönderildi.',
                 style: const TextStyle(
                     fontSize: 13, color: AppColors.textSecondary, height: 1.5),
                 textAlign: TextAlign.center,
               ),
-              if (OtpEmailService.isDevMode) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange.shade200),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.developer_mode,
-                          size: 14, color: Colors.orange.shade700),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Geliştirici Modu',
-                        style: TextStyle(
-                            fontSize: 12, color: Colors.orange.shade700),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               const SizedBox(height: 32),
 
               // ── OTP Kutuları ──────────────────────────────────────────
