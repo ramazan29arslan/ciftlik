@@ -10,6 +10,7 @@ import {
 } from './sanctions';
 import {
   FARM_COLLECTIONS,
+  type AdminRole,
   type FarmCollection,
   type FarmRole,
   type FarmRow,
@@ -68,6 +69,7 @@ export async function kullanicilariGetir(): Promise<UserRow[]> {
         disabled: u.disabled,
         farmIds: Array.isArray(p.farmIds) ? (p.farmIds as string[]) : [],
         isSuperAdmin: p.isSuperAdmin === true,
+        adminRole: (u.customClaims?.adminRole as AdminRole | undefined) ?? null,
       };
     })
     .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
@@ -76,7 +78,6 @@ export async function kullanicilariGetir(): Promise<UserRow[]> {
 export interface UserDetail extends UserRow {
   phoneNumber: string | null;
   providers: string[];
-  adminRole: string | null;
   activeFarmId: string | null;
   /** Kullanicinin uye oldugu her ciftlik, oradaki roluyle. */
   uyelikler: { farmId: string; farmName: string; role: FarmRole; owner: boolean }[];
@@ -138,7 +139,7 @@ export async function kullaniciGetir(uid: string): Promise<UserDetail | null> {
     isSuperAdmin: p.isSuperAdmin === true,
     phoneNumber: auth.phoneNumber ?? null,
     providers: auth.providerData.map((d) => d.providerId),
-    adminRole: (auth.customClaims?.adminRole as string | undefined) ?? null,
+    adminRole: (auth.customClaims?.adminRole as AdminRole | undefined) ?? null,
     activeFarmId: (p.activeFarmId as string | undefined) ?? null,
     uyelikler,
     ilanSayisi: ilanlar.data().count,

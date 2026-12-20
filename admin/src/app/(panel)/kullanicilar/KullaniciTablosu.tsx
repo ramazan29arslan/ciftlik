@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { AramaKutusu } from '@/components/Arama';
 import { Bos, Rozet, sayi, tarih } from '@/components/ui';
-import type { UserRow } from '@/lib/types';
+import { ADMIN_ROLE_LABEL, type UserRow } from '@/lib/types';
 
 export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserRow[] }) {
   const [sorgu, setSorgu] = useState('');
@@ -14,7 +14,8 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
     const q = sorgu.trim().toLocaleLowerCase('tr');
     return kullanicilar.filter((k) => {
       if (suzgec === 'engelli' && !k.disabled) return false;
-      if (suzgec === 'ciftliksiz' && k.farmIds.length > 0) return false;
+      // Yonetici hesaplari zaten ciftliksiz; listeyi kirletmesinler.
+      if (suzgec === 'ciftliksiz' && (k.farmIds.length > 0 || k.adminRole)) return false;
       if (!q) return true;
       return (
         (k.email ?? '').toLocaleLowerCase('tr').includes(q) ||
@@ -82,6 +83,11 @@ export default function KullaniciTablosu({ kullanicilar }: { kullanicilar: UserR
                         className="block hover:text-marka-700"
                       >
                         <span className="font-medium">{k.displayName ?? '(isimsiz)'}</span>
+                        {k.adminRole && (
+                          <span className="ml-2 align-middle">
+                            <Rozet renk="mavi">{ADMIN_ROLE_LABEL[k.adminRole]}</Rozet>
+                          </span>
+                        )}
                         <span className="block text-xs text-slate-500">{k.email ?? '—'}</span>
                       </Link>
                     </td>

@@ -37,6 +37,8 @@ export interface UserRow {
   disabled: boolean;
   farmIds: string[];
   isSuperAdmin: boolean;
+  /** Panel yetkisi (custom claim). Uygulama kullanicisi degil, yonetici hesabi. */
+  adminRole: AdminRole | null;
 }
 
 export interface FarmRow {
