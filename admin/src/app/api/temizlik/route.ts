@@ -4,7 +4,10 @@ import { suresiDolanlariTemizle } from '@/lib/temizlik';
 export const runtime = 'nodejs'; // Admin SDK Edge'de calismaz
 export const dynamic = 'force-dynamic';
 // Silme isi uzun surebilir; varsayilan 10 sn yetmeyebilir.
-export const maxDuration = 300;
+// 60, Hobby planinin tavani. Daha yuksek bir deger plan sinirini asar.
+// Veri buyuyup 60 sn yetmezse temizlik parca parca calismali (her
+// kosuda en fazla N kayit), sureyi uzatmak degil.
+export const maxDuration = 60;
 
 /**
  * Saklama suresi dolmus hesap ve ciftlikleri kalici olarak siler.
