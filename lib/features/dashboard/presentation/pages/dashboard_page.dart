@@ -955,7 +955,10 @@ class _DashboardHeaderDelegate extends SliverPersistentHeaderDelegate {
   final bool editMode;
   final VoidCallback onEditToggle;
 
-  static const double _headerH = 132.0;
+  // Basligin yuksekligi. Icerik bundan kisa kaldigi icin altta kalan
+  // bosluk, yazilarla hava karti arasindaki mesafe olarak gorunuyor.
+  // 132'de mesafe fazlaydi; dortte bir kisaltildi.
+  static const double _headerH = 125.0;
 
   const _DashboardHeaderDelegate({
     required this.statusBarHeight,
@@ -1027,11 +1030,6 @@ class _DashboardHeaderDelegate extends SliverPersistentHeaderDelegate {
                       ),
                     ),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: () => context.push(AppRoutes.fuelPrices),
-                      child: _HeaderBtn(icon: Icons.info_outline_rounded),
-                    ),
-                    const SizedBox(width: 6),
                     _NotificationButton(count: totalNotifications),
                     const SizedBox(width: 6),
                     GestureDetector(
@@ -1260,10 +1258,7 @@ class _WeatherForecastStrip extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _weatherTr(data.weatherCode),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.white,
-                      ),
+                      style: const TextStyle(fontSize: 13, color: Colors.white),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1374,14 +1369,40 @@ class _MiniDayCell extends StatelessWidget {
           const SizedBox(height: 2),
           Text(day.emoji, style: const TextStyle(fontSize: 16)),
           const SizedBox(height: 1),
-          Text(
-            '${day.maxTemp.round()}°',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: isToday ? Colors.white : Colors.white,
+          // Gece ve gunduz birlikte. Tek sicaklik ciftciyi yanlis
+          // yonlendiriyordu: don riski en dusuk dereceden okunur, yalniz
+          // en yuksegi gorunurken o risk hic gorunmuyordu.
+          //
+          // -13°/-5° gibi uzun deger dar ekranda tasardi; FittedBox
+          // tasmak yerine kuculuyor.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${day.minTemp.round()}°',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white70,
+                    ),
+                  ),
+                  const TextSpan(
+                    text: '/',
+                    style: TextStyle(color: Colors.white38),
+                  ),
+                  TextSpan(
+                    text: '${day.maxTemp.round()}°',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+              style: const TextStyle(fontSize: 12),
+              maxLines: 1,
             ),
-            maxLines: 1,
           ),
           if (day.chanceOfRain > 0)
             Text(
@@ -2587,24 +2608,44 @@ class _YakitOzetiSeridi extends ConsumerWidget {
     final veri = ozet.asData?.value;
     if (veri == null || veri.bos) return const SizedBox.shrink();
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final tur in YakitTuru.values)
-          if (veri.bugun[tur] != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 10),
-              child: _YakitSutunu(
-                tur: tur,
-                fiyat: veri.bugun[tur]!,
-                degisim: veri.degisim(tur),
-              ),
+    // Serit kendisi dugme: basinca gecmis sayfasi aciliyor. Basliktaki
+    // ayri info dugmesi kaldirildi, ⓘ artik bu kartin parcasi.
+    return GestureDetector(
+      onTap: () => context.push(AppRoutes.fuelPrices),
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: 15,
+              color: Colors.white70,
             ),
-      ],
+          ),
+          for (final tur in YakitTuru.values)
+            if (veri.bugun[tur] != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: _YakitSutunu(
+                  tur: tur,
+                  fiyat: veri.bugun[tur]!,
+                  degisim: veri.degisim(tur),
+                ),
+              ),
+        ],
+      ),
     );
   }
 }
+
+/// Yakit sutununun genisligi.
+///
+/// Sabit: sutunlar icerige gore genislerse ("LPG" ile "Benzin" ayni
+/// genislikte degil) aralarindaki mesafe gozle farkli gorunuyor.
+const double _yakitSutunGenisligi = 46;
 
 class _YakitSutunu extends StatelessWidget {
   final YakitTuru tur;
@@ -2619,38 +2660,46 @@ class _YakitSutunu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          tur.kisa,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: Colors.white70,
+    return SizedBox(
+      width: _yakitSutunGenisligi,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            tur.kisa,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: Colors.white70,
+            ),
+            maxLines: 1,
           ),
-          maxLines: 1,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          fiyat.toStringAsFixed(2),
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
+          const SizedBox(height: 2),
+          // Fiyat uc haneye cikarsa (100,00) sabit genislige sigmaz;
+          // tasmak yerine kuculuyor.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              fiyat.toStringAsFixed(2),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+              maxLines: 1,
+            ),
           ),
-          maxLines: 1,
-        ),
-        // Degisim yoksa yerini bos birakiyoruz: sutunlar farkli
-        // yukseklikte olursa baslik satirlari kayiyor.
-        SizedBox(
-          height: 14,
-          child: degisim == null
-              ? null
-              : _DegisimEtiketi(degisim: degisim!),
-        ),
-      ],
+          // Degisim yoksa yerini bos birakiyoruz: sutunlar farkli
+          // yukseklikte olursa baslik satirlari kayiyor.
+          SizedBox(
+            height: 14,
+            child: degisim == null
+                ? null
+                : Center(child: _DegisimEtiketi(degisim: degisim!)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -2678,11 +2727,7 @@ class _DegisimEtiketi extends StatelessWidget {
 
     return Text(
       '$isaret$yuzde%',
-      style: TextStyle(
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
-        color: renk,
-      ),
+      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: renk),
       maxLines: 1,
     );
   }
