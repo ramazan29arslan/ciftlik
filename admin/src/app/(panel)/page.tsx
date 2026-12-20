@@ -89,7 +89,6 @@ export default async function Panel() {
                 <BekleyenSatir
                   sayiDeger={o.cokCiftlikIstegi}
                   metin="bekleyen çok-çiftlik isteği"
-                  href="/istekler"
                 />
               )}
             </div>
@@ -100,6 +99,7 @@ export default async function Panel() {
   );
 }
 
+/** href verilmezse satir bilgi amacli, tiklanamaz. */
 function BekleyenSatir({
   sayiDeger,
   metin,
@@ -107,15 +107,25 @@ function BekleyenSatir({
 }: {
   sayiDeger: number;
   metin: string;
-  href: string;
+  href?: string;
 }) {
-  return (
-    <Link href={href} className="flex items-center gap-3 px-5 py-4 transition hover:bg-slate-50">
+  const icerik = (
+    <>
       <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-vurgu-500 px-2 text-sm font-semibold text-white tabular-nums">
         {sayiDeger}
       </span>
       <span className="flex-1 text-sm text-slate-700">{metin}</span>
-      <span className="text-slate-400">›</span>
+      {href && <span className="text-slate-400">›</span>}
+    </>
+  );
+
+  if (!href) {
+    return <div className="flex items-center gap-3 px-5 py-4">{icerik}</div>;
+  }
+
+  return (
+    <Link href={href} className="flex items-center gap-3 px-5 py-4 transition hover:bg-slate-50">
+      {icerik}
     </Link>
   );
 }
