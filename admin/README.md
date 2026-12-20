@@ -87,6 +87,22 @@ yalnız ortam değişkeni olarak durmalı, asla depoda değil.
    tek satır, `\n` kaçışlarıyla ve tırnaksız olmalı.
 5. Deploy. İlk açılışta `/giris` gelir.
 
+### Node sürümü neden sabit
+
+`package.json` içindeki `engines.node` değeri `22.x`. Bunu kaldırmayın.
+
+Vercel yeni projelerde en son LTS'i (şu an 26.x) seçiyor. Node 26
+çalıştırıcısı bir CommonJS modülünün ESM modülü `require()` etmesine izin
+vermiyor. `firebase-admin` → `jwks-rsa` → `jose` zincirinde tam olarak bu
+oluyor: `jose` 6 yalnızca ESM, `jwks-rsa` 4 onu `require()` ile çağırıyor.
+
+Sonuç `ERR_REQUIRE_ESM` ve sunucu işlevi daha ilk modül yüklenirken
+düşüyor. Panelin her dinamik sayfası 500 veriyor; yalnızca statik
+`/giris` ayakta kalıyor, çünkü o CDN'den geliyor. Hata mesajı yanıtta
+görünmüyor, yalnızca Runtime Logs'ta.
+
+Bu zincir CommonJS'e dönene kadar 24.x ve 26.x kullanılamaz.
+
 ### Gece temizliği
 
 `vercel.json` her gece 03:00'te `/api/temizlik` adresini çağırır: saklama
