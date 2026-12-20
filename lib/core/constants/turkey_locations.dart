@@ -219,7 +219,15 @@ class TurkeyLocations {
       'Yayladere',
       'Yedisu',
     ],
-    'Bitlis': ['Adilcevaz', 'Ahlat', 'Güroymak', 'Hizan', 'Merkez', 'Mutki', 'Tatvan'],
+    'Bitlis': [
+      'Adilcevaz',
+      'Ahlat',
+      'Güroymak',
+      'Hizan',
+      'Merkez',
+      'Mutki',
+      'Tatvan',
+    ],
     'Bolu': [
       'Dörtdivan',
       'Gerede',
@@ -580,7 +588,14 @@ class TurkeyLocations {
       'Pazarcık',
       'Türkoğlu',
     ],
-    'Karabük': ['Eflani', 'Eskipazar', 'Merkez', 'Ovacık', 'Safranbolu', 'Yenice'],
+    'Karabük': [
+      'Eflani',
+      'Eskipazar',
+      'Merkez',
+      'Ovacık',
+      'Safranbolu',
+      'Yenice',
+    ],
     'Karaman': [
       'Ayrancı',
       'Başyayla',
@@ -660,7 +675,15 @@ class TurkeyLocations {
       'Pınarhisar',
       'Vize',
     ],
-    'Kırşehir': ['Akçakent', 'Akpınar', 'Boztepe', 'Çiçekdağı', 'Kaman', 'Merkez', 'Mucur'],
+    'Kırşehir': [
+      'Akçakent',
+      'Akpınar',
+      'Boztepe',
+      'Çiçekdağı',
+      'Kaman',
+      'Merkez',
+      'Mucur',
+    ],
     'Kilis': ['Elbeyli', 'Merkez', 'Musabeyli', 'Polateli'],
     'Kocaeli': [
       'Başiskele',
@@ -893,7 +916,15 @@ class TurkeyLocations {
       'Vezirköprü',
       'Yakakent',
     ],
-    'Siirt': ['Baykan', 'Eruh', 'Kurtalan', 'Merkez', 'Pervari', 'Şirvan', 'Tillo'],
+    'Siirt': [
+      'Baykan',
+      'Eruh',
+      'Kurtalan',
+      'Merkez',
+      'Pervari',
+      'Şirvan',
+      'Tillo',
+    ],
     'Sinop': [
       'Ayancık',
       'Boyabat',
@@ -939,7 +970,15 @@ class TurkeyLocations {
       'Suruç',
       'Viranşehir',
     ],
-    'Şırnak': ['Beytüşşebap', 'Cizre', 'Güçlükonak', 'İdil', 'Merkez', 'Silopi', 'Uludere'],
+    'Şırnak': [
+      'Beytüşşebap',
+      'Cizre',
+      'Güçlükonak',
+      'İdil',
+      'Merkez',
+      'Silopi',
+      'Uludere',
+    ],
     'Tekirdağ': [
       'Çerkezköy',
       'Çorlu',
@@ -1013,7 +1052,14 @@ class TurkeyLocations {
       'Saray',
       'Tuşba',
     ],
-    'Yalova': ['Altınova', 'Armutlu', 'Çınarcık', 'Çiftlikköy', 'Merkez', 'Termal'],
+    'Yalova': [
+      'Altınova',
+      'Armutlu',
+      'Çınarcık',
+      'Çiftlikköy',
+      'Merkez',
+      'Termal',
+    ],
     'Yozgat': [
       'Akdağmadeni',
       'Aydıncık',
@@ -1050,4 +1096,43 @@ class TurkeyLocations {
   /// gerekmesin.
   static List<String> districtsOf(String province) =>
       districtsByProvince[province] ?? const [];
+
+  /// Il adini yakit fiyati anahtarina cevirir: "Sanliurfa" -> "SANLIURFA".
+  ///
+  /// Panelde `admin/src/lib/yakit.ts` icindeki `ilAnahtari` ile AYNI sonucu
+  /// uretmek zorunda — Firestore'daki fiyat belgesinin anahtarlari oradan
+  /// geliyor. Biri degisirse fiyat bulunamaz, o yuzden ikisi birlikte
+  /// degistirilmeli.
+  ///
+  /// Panel tarafi sapka isaretini Unicode NFKD ile duzluyor; Dart'in
+  /// cekirdeginde normalizasyon yok, bu yuzden 'a', 'i', 'u' burada elle
+  /// esleniyor. Tek etkilenen il Hakkari ama eksik kalirsa anahtar
+  /// "HAKKRI" cikar ve sessizce eslesmez.
+  static String provinceKey(String province) {
+    const harfler = {
+      'İ': 'I',
+      'ı': 'i',
+      'Ş': 'S',
+      'ş': 's',
+      'Ğ': 'G',
+      'ğ': 'g',
+      'Ü': 'U',
+      'ü': 'u',
+      'Ö': 'O',
+      'ö': 'o',
+      'Ç': 'C',
+      'ç': 'c',
+      'â': 'a',
+      'Â': 'A',
+      'î': 'i',
+      'Î': 'I',
+      'û': 'u',
+      'Û': 'U',
+    };
+    final yazi = StringBuffer();
+    for (final harf in province.split('')) {
+      yazi.write(harfler[harf] ?? harf);
+    }
+    return yazi.toString().toUpperCase().replaceAll(RegExp(r'[^A-Z]'), '');
+  }
 }

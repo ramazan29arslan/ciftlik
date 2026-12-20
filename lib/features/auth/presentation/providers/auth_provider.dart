@@ -32,11 +32,20 @@ class OtpPendingData {
   final String password;
   final DateTime expiresAt;
 
+  /// Kayit ekraninda secilen il ve ilce.
+  ///
+  /// Hesap ancak kod dogrulandiktan sonra olusuyor, profil belgesi de o
+  /// zaman yaziliyor; secim o ana kadar burada bekliyor.
+  final String il;
+  final String? ilce;
+
   OtpPendingData({
     required this.email,
     required this.name,
     required this.password,
     required this.expiresAt,
+    required this.il,
+    this.ilce,
   });
 
   bool get isExpired => DateTime.now().isAfter(expiresAt);

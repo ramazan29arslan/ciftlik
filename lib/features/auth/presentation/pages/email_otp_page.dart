@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/otp_email_service.dart';
+import '../../../../core/di/settings_provider.dart';
 import '../providers/auth_provider.dart';
 
 class EmailOtpPage extends ConsumerStatefulWidget {
@@ -46,7 +48,10 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
     _countdownTimer?.cancel();
     _secondsLeft = 600;
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() => _secondsLeft--);
       if (_secondsLeft <= 0) {
         t.cancel();
@@ -63,8 +68,7 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  String get _enteredCode =>
-      _controllers.map((c) => c.text).join();
+  String get _enteredCode => _controllers.map((c) => c.text).join();
 
   void _onDigitEntered(int index, String value) {
     if (value.length == 1 && index < 5) {
@@ -108,7 +112,10 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
       return;
     }
 
-    setState(() { _isVerifying = true; _errorMessage = null; });
+    setState(() {
+      _isVerifying = true;
+      _errorMessage = null;
+    });
 
     // Karşılaştırma panelde: yanlış denemeler orada sayılıyor, beşinciden
     // sonra kod yanıyor. İstemci yalnızca evet/hayır alıyor.
@@ -135,12 +142,29 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
         pending.password,
         displayName: pending.name,
       );
+
+      // Kayit ekraninda secilen il/ilce profile ve cihaza yaziliyor, sonra
+      // o ilin yakit fiyati cekiliyor — kullanici ayarlara hic girmeden
+      // dogru fiyatla basliyor.
+      //
+      // Hata yutuluyor: hesap olustu bile, konum yazilamadi diye kaydi
+      // basarisiz gostermek yanlis olur. Yerel deger yazildigi icin
+      // sonraki acilista konumuEslestir() profile tasiyor.
+      try {
+        final ayarlar = ref.read(settingsProvider.notifier);
+        await ayarlar.konumuAyarla(il: pending.il, ilce: pending.ilce);
+        await ayarlar.yakitiIldenGuncelle();
+      } catch (e) {
+        debugPrint('Konum/yakıt kaydedilemedi: $e');
+      }
+
       // OTP state'ini temizle
       ref.read(otpPendingProvider.notifier).state = null;
       if (mounted) context.go(AppRoutes.dashboard);
     } on FirebaseAuthException catch (e) {
-      setState(() => _errorMessage =
-          ref.read(authRepositoryProvider).mapError(e));
+      setState(
+        () => _errorMessage = ref.read(authRepositoryProvider).mapError(e),
+      );
     } catch (_) {
       setState(() => _errorMessage = 'Hesap oluşturulamadı. Tekrar deneyin.');
     } finally {
@@ -152,7 +176,10 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
     final pending = ref.read(otpPendingProvider);
     if (pending == null) return;
 
-    setState(() { _isResending = true; _errorMessage = null; });
+    setState(() {
+      _isResending = true;
+      _errorMessage = null;
+    });
 
     final sent = await OtpEmailService.sendOtp(
       toEmail: pending.email,
@@ -176,6 +203,8 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
       name: pending.name,
       password: pending.password,
       expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+      il: pending.il,
+      ilce: pending.ilce,
     );
 
     for (final c in _controllers) c.clear();
@@ -221,8 +250,11 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
                   color: AppColors.primarySurface,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Icon(Icons.mark_email_read_outlined,
-                    size: 38, color: AppColors.primary),
+                child: const Icon(
+                  Icons.mark_email_read_outlined,
+                  size: 38,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(height: 24),
               const Text(
@@ -237,7 +269,10 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
               Text(
                 '$email adresine 6 haneli doğrulama kodu gönderildi.',
                 style: const TextStyle(
-                    fontSize: 13, color: AppColors.textSecondary, height: 1.5),
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
@@ -261,13 +296,20 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded,
-                          color: AppColors.error, size: 18),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(_errorMessage!,
-                            style: const TextStyle(
-                                fontSize: 13, color: AppColors.error)),
+                        child: Text(
+                          _errorMessage!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.error,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -280,11 +322,13 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.timer_outlined,
-                        size: 16,
-                        color: _secondsLeft < 60
-                            ? AppColors.error
-                            : AppColors.textSecondary),
+                    Icon(
+                      Icons.timer_outlined,
+                      size: 16,
+                      color: _secondsLeft < 60
+                          ? AppColors.error
+                          : AppColors.textSecondary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Kod $_timeLabel sonra geçersiz',
@@ -311,21 +355,25 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: _isVerifying
                       ? const SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Text(
                           'Doğrula ve Kayıt Ol',
                           style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
                         ),
                 ),
               ),
@@ -343,8 +391,10 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Yeni Kod Gönder',
-                          style: TextStyle(color: AppColors.primary)),
+                      : const Text(
+                          'Yeni Kod Gönder',
+                          style: TextStyle(color: AppColors.primary),
+                        ),
                 ),
               ),
             ],
@@ -389,8 +439,10 @@ class _EmailOtpPageState extends ConsumerState<EmailOtpPage> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide:
-                    const BorderSide(color: AppColors.primary, width: 2),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 2,
+                ),
               ),
               filled: true,
               fillColor: _controllers[index].text.isNotEmpty

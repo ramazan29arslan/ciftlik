@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/otp_email_service.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/il_ilce_secici.dart';
 import '../providers/auth_provider.dart';
 
 // ── Şifre doğrulama kuralları (merkezi) ───────────────────────────────────────
@@ -37,6 +38,10 @@ class _LoginPageState extends ConsumerState<LoginPage>
   final _registerPasswordController = TextEditingController();
   final _registerPasswordConfirmController = TextEditingController();
 
+  // Kayit ekranindaki il/ilce secimi. Il yakit fiyatini belirliyor.
+  String? _registerIl;
+  String? _registerIlce;
+
   bool _isLoading = false;
   bool _isGoogleLoading = false;
   bool _obscurePassword = true;
@@ -66,15 +71,22 @@ class _LoginPageState extends ConsumerState<LoginPage>
   // ── Giriş Yap ─────────────────────────────────────────────────────────────
   Future<void> _login() async {
     if (!_loginFormKey.currentState!.validate()) return;
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(authRepositoryProvider)
-          .signInWithEmailChecked(_emailController.text, _passwordController.text);
+          .signInWithEmailChecked(
+            _emailController.text,
+            _passwordController.text,
+          );
       if (mounted) context.go(AppRoutes.dashboard);
     } on FirebaseAuthException catch (e) {
-      setState(() => _errorMessage =
-          ref.read(authRepositoryProvider).mapError(e));
+      setState(
+        () => _errorMessage = ref.read(authRepositoryProvider).mapError(e),
+      );
     } catch (_) {
       setState(() => _errorMessage = 'Bir hata oluştu. Tekrar deneyin.');
     } finally {
@@ -85,7 +97,10 @@ class _LoginPageState extends ConsumerState<LoginPage>
   // ── Kayıt Ol → OTP akışı ──────────────────────────────────────────────────
   Future<void> _register() async {
     if (!_registerFormKey.currentState!.validate()) return;
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final email = _registerEmailController.text.trim();
       final name = _registerNameController.text.trim();
@@ -101,17 +116,21 @@ class _LoginPageState extends ConsumerState<LoginPage>
         name: name,
         password: _registerPasswordController.text,
         expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        il: _registerIl!,
+        ilce: _registerIlce,
       );
 
       if (!mounted) return;
 
       if (mounted) context.go(AppRoutes.registerOtp);
     } on FirebaseAuthException catch (e) {
-      setState(() => _errorMessage =
-          ref.read(authRepositoryProvider).mapError(e));
+      setState(
+        () => _errorMessage = ref.read(authRepositoryProvider).mapError(e),
+      );
     } catch (e) {
-      setState(() => _errorMessage = e.toString()
-          .replaceAll('Exception: ', ''));
+      setState(
+        () => _errorMessage = e.toString().replaceAll('Exception: ', ''),
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -119,8 +138,9 @@ class _LoginPageState extends ConsumerState<LoginPage>
 
   // ── Şifremi unuttum ───────────────────────────────────────────────────────
   Future<void> _forgotPassword() async {
-    final resetController =
-        TextEditingController(text: _emailController.text.trim());
+    final resetController = TextEditingController(
+      text: _emailController.text.trim(),
+    );
     final email = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -150,7 +170,8 @@ class _LoginPageState extends ConsumerState<LoginPage>
             child: const Text('Vazgeç'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, resetController.text.trim()),
+            onPressed: () =>
+                Navigator.pop(context, resetController.text.trim()),
             child: const Text('Gönder'),
           ),
         ],
@@ -164,22 +185,27 @@ class _LoginPageState extends ConsumerState<LoginPage>
       return;
     }
 
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       await ref.read(authRepositoryProvider).sendPasswordReset(email);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Şifre sıfırlama bağlantısı $email adresine gönderildi.'),
+            content: Text(
+              'Şifre sıfırlama bağlantısı $email adresine gönderildi.',
+            ),
           ),
         );
       }
     } on FirebaseAuthException catch (e) {
-      setState(() => _errorMessage =
-          ref.read(authRepositoryProvider).mapError(e));
+      setState(
+        () => _errorMessage = ref.read(authRepositoryProvider).mapError(e),
+      );
     } catch (_) {
-      setState(() =>
-          _errorMessage = 'Bağlantı gönderilemedi. Tekrar deneyin.');
+      setState(() => _errorMessage = 'Bağlantı gönderilemedi. Tekrar deneyin.');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -187,13 +213,17 @@ class _LoginPageState extends ConsumerState<LoginPage>
 
   // ── Google ile giriş/kayıt ─────────────────────────────────────────────────
   Future<void> _loginWithGoogle() async {
-    setState(() { _isGoogleLoading = true; _errorMessage = null; });
+    setState(() {
+      _isGoogleLoading = true;
+      _errorMessage = null;
+    });
     try {
       final user = await ref.read(authRepositoryProvider).signInWithGoogle();
       if (user != null && mounted) context.go(AppRoutes.dashboard);
     } on FirebaseAuthException catch (e) {
-      setState(() => _errorMessage =
-          ref.read(authRepositoryProvider).mapError(e));
+      setState(
+        () => _errorMessage = ref.read(authRepositoryProvider).mapError(e),
+      );
     } catch (_) {
       setState(() => _errorMessage = 'Google ile giriş başarısız.');
     } finally {
@@ -222,8 +252,11 @@ class _LoginPageState extends ConsumerState<LoginPage>
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Icon(Icons.agriculture_rounded,
-                    size: 40, color: AppColors.white),
+                child: const Icon(
+                  Icons.agriculture_rounded,
+                  size: 40,
+                  color: AppColors.white,
+                ),
               ),
               const SizedBox(height: 32),
               const Text(
@@ -272,13 +305,20 @@ class _LoginPageState extends ConsumerState<LoginPage>
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded,
-                          color: AppColors.error, size: 18),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(_errorMessage!,
-                            style: const TextStyle(
-                                fontSize: 13, color: AppColors.error)),
+                        child: Text(
+                          _errorMessage!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.error,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -297,16 +337,22 @@ class _LoginPageState extends ConsumerState<LoginPage>
               const SizedBox(height: 16),
 
               // ── Ayraç ────────────────────────────────────────────────
-              Row(children: [
-                const Expanded(child: Divider()),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('veya',
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      'veya',
                       style: TextStyle(
-                          color: AppColors.textSecondary, fontSize: 13)),
-                ),
-                const Expanded(child: Divider()),
-              ]),
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
               const SizedBox(height: 16),
 
               // ── Google butonu — tab'a göre label değişir ─────────────
@@ -319,8 +365,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child:
-                              CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Image.asset(
                           'assets/icons/google_logo.png',
@@ -329,12 +374,13 @@ class _LoginPageState extends ConsumerState<LoginPage>
                           errorBuilder: (_, __, ___) =>
                               const Icon(Icons.g_mobiledata_rounded, size: 24),
                         ),
-                  label: Text(isLoginTab
-                      ? 'Google ile Giriş Yap'
-                      : 'Google ile Kayıt Ol'),
+                  label: Text(
+                    isLoginTab ? 'Google ile Giriş Yap' : 'Google ile Kayıt Ol',
+                  ),
                   style: OutlinedButton.styleFrom(
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -377,9 +423,11 @@ class _LoginPageState extends ConsumerState<LoginPage>
               suffixIcon: GestureDetector(
                 onTap: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
-                child: Icon(_obscurePassword
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined),
+                child: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
               ),
             ),
             validator: (v) {
@@ -446,6 +494,16 @@ class _LoginPageState extends ConsumerState<LoginPage>
               },
             ),
             const SizedBox(height: 12),
+            IlIlceSecici(
+              il: _registerIl,
+              ilce: _registerIlce,
+              zorunlu: true,
+              onChanged: (il, ilce) => setState(() {
+                _registerIl = il;
+                _registerIlce = ilce;
+              }),
+            ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _registerPasswordController,
               obscureText: _obscureRegisterPassword,
@@ -454,11 +512,14 @@ class _LoginPageState extends ConsumerState<LoginPage>
                 labelText: 'Şifre',
                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                 suffixIcon: GestureDetector(
-                  onTap: () => setState(() =>
-                      _obscureRegisterPassword = !_obscureRegisterPassword),
-                  child: Icon(_obscureRegisterPassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined),
+                  onTap: () => setState(
+                    () => _obscureRegisterPassword = !_obscureRegisterPassword,
+                  ),
+                  child: Icon(
+                    _obscureRegisterPassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
                 ),
                 helperText: 'En az 6 karakter, 1 büyük harf ve 1 rakam',
                 helperMaxLines: 2,
@@ -475,11 +536,14 @@ class _LoginPageState extends ConsumerState<LoginPage>
                 labelText: 'Şifre Tekrar',
                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                 suffixIcon: GestureDetector(
-                  onTap: () => setState(() =>
-                      _obscureRegisterConfirm = !_obscureRegisterConfirm),
-                  child: Icon(_obscureRegisterConfirm
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined),
+                  onTap: () => setState(
+                    () => _obscureRegisterConfirm = !_obscureRegisterConfirm,
+                  ),
+                  child: Icon(
+                    _obscureRegisterConfirm
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
                 ),
               ),
               validator: (v) {

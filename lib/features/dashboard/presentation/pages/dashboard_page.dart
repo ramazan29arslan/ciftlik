@@ -9,6 +9,7 @@ import '../../../farms/presentation/providers/farm_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../core/utils/weather_service.dart';
 import '../../../../core/di/settings_provider.dart';
+import '../../../../shared/widgets/il_sor_dialog.dart';
 import '../../../../core/di/dashboard_layout_provider.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../animals/presentation/providers/animals_provider.dart';
@@ -72,6 +73,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       loadAnnouncementsLastSeen(ref);
+      _konumVeYakitiTazele();
       // Her açılışta veri yoksa yükle; veri varsa arka planda sessizce yenile
       final weather = ref.read(weatherProvider);
       weather.whenData((data) {
@@ -86,6 +88,19 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         ref.read(weatherProvider.notifier).loadWeather();
       }
     });
+  }
+
+  /// Konumu profille esitler, ile gore yakit fiyatini tazeler, il hic
+  /// yoksa bir kez sorar.
+  ///
+  /// Her acilista calisiyor: fiyat her gun degisiyor ve kullanici baska
+  /// bir cihazdan girmis olabilir. Fiyat cekilemezse eldeki deger
+  /// korunuyor, kullaniciya hata gosterilmiyor — yardimci bir bilgi bu.
+  Future<void> _konumVeYakitiTazele() async {
+    final ayarlar = ref.read(settingsProvider.notifier);
+    await ayarlar.konumuEslestir();
+    await ayarlar.yakitiIldenGuncelle();
+    if (mounted) await IlSorma.gerekirseSor(context, ref);
   }
 
   void _toggleEditMode() {
@@ -111,370 +126,756 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     try {
-    final animalCount = ref.watch(animalCountProvider(_demoFarmId));
-    final upcomingVaccinations = ref.watch(upcomingVaccinationsProvider(_demoFarmId));
-    final monthlyFuel = ref.watch(monthlyFuelCostProvider(_demoFarmId));
-    final lowStockCount = ref.watch(lowStockCountProvider(_demoFarmId));
-    final weather = ref.watch(weatherProvider);
-    final announcementCount = ref.watch(unreadAnnouncementsCountProvider);
-    final pendingTransfers = ref.watch(pendingIncomingCountProvider);
-    final totalNotifications = announcementCount + pendingTransfers;
-    final settings = ref.watch(settingsProvider);
-    final visible = ref.watch(dashboardLayoutProvider);
-    final layout = ref.read(dashboardLayoutProvider.notifier);
+      final animalCount = ref.watch(animalCountProvider(_demoFarmId));
+      final upcomingVaccinations = ref.watch(
+        upcomingVaccinationsProvider(_demoFarmId),
+      );
+      final monthlyFuel = ref.watch(monthlyFuelCostProvider(_demoFarmId));
+      final lowStockCount = ref.watch(lowStockCountProvider(_demoFarmId));
+      final weather = ref.watch(weatherProvider);
+      final announcementCount = ref.watch(unreadAnnouncementsCountProvider);
+      final pendingTransfers = ref.watch(pendingIncomingCountProvider);
+      final totalNotifications = announcementCount + pendingTransfers;
+      final settings = ref.watch(settingsProvider);
+      final visible = ref.watch(dashboardLayoutProvider);
+      final layout = ref.read(dashboardLayoutProvider.notifier);
 
-    final double statusBarH = MediaQuery.paddingOf(context).top;
-    final double stripHeight = weather.maybeWhen(
-      data: (d) => d != null ? 132.0 : 44.0,
-      orElse: () => 0.0,
-    );
+      final double statusBarH = MediaQuery.paddingOf(context).top;
+      final double stripHeight = weather.maybeWhen(
+        data: (d) => d != null ? 132.0 : 44.0,
+        orElse: () => 0.0,
+      );
 
-    // İki stat kartı görünür mü?
-    final showHayvan = visible.contains('stat_hayvan');
-    final showAsi = visible.contains('stat_asi');
-    final showYakit = visible.contains('stat_yakit');
-    final showStok = visible.contains('stat_stok');
-    final showQuick = visible.contains('quick_actions');
+      // İki stat kartı görünür mü?
+      final showHayvan = visible.contains('stat_hayvan');
+      final showAsi = visible.contains('stat_asi');
+      final showYakit = visible.contains('stat_yakit');
+      final showStok = visible.contains('stat_stok');
+      final showQuick = visible.contains('quick_actions');
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onLongPress: _toggleEditMode,
-              child: CustomScrollView(
-              slivers: [
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _DashboardHeaderDelegate(
-                    statusBarHeight: statusBarH,
-                    stripHeight: stripHeight,
-                    weather: weather,
-                    ref: ref,
-                    totalNotifications: totalNotifications,
-                    settings: settings,
-                    editMode: _editMode,
-                    onEditToggle: _toggleEditMode,
-                  ),
-                ),
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onLongPress: _toggleEditMode,
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _DashboardHeaderDelegate(
+                        statusBarHeight: statusBarH,
+                        stripHeight: stripHeight,
+                        weather: weather,
+                        ref: ref,
+                        totalNotifications: totalNotifications,
+                        settings: settings,
+                        editMode: _editMode,
+                        onEditToggle: _toggleEditMode,
+                      ),
+                    ),
 
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Düzenleme modu ipucu
-                        if (_editMode) ...[
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: AppColors.warning.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.warning.withOpacity(0.4)),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.edit_rounded, color: AppColors.warning, size: 16),
-                                const SizedBox(width: 8),
-                                const Expanded(child: Text('Görmek istediklerinizi seçin', style: TextStyle(fontSize: 13, color: AppColors.warning, fontWeight: FontWeight.w500))),
-                                GestureDetector(
-                                  onTap: () => ref.read(dashboardLayoutProvider.notifier).resetToDefault(),
-                                  child: const Text('Sıfırla', style: TextStyle(fontSize: 12, color: AppColors.warning, decoration: TextDecoration.underline)),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Düzenleme modu ipucu
+                            if (_editMode) ...[
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
                                 ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // ── Bildirimler (stat kartların üstünde) ─────────
-                        if (!_editMode)
-                          Builder(builder: (ctx) {
-                            final farmNotifs = ref.watch(notificationsProvider);
-                            final shown = farmNotifs.take(7).toList();
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                                decoration: BoxDecoration(
+                                  color: AppColors.warning.withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: AppColors.warning.withOpacity(0.4),
+                                  ),
+                                ),
+                                child: Row(
                                   children: [
-                                    const Text('Bildirimler', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                                    const Spacer(),
+                                    const Icon(
+                                      Icons.edit_rounded,
+                                      color: AppColors.warning,
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Expanded(
+                                      child: Text(
+                                        'Görmek istediklerinizi seçin',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: AppColors.warning,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
                                     GestureDetector(
-                                      onTap: () => context.push(AppRoutes.notifications),
-                                      child: const Text('Tümünü Gör', style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w500)),
+                                      onTap: () => ref
+                                          .read(
+                                            dashboardLayoutProvider.notifier,
+                                          )
+                                          .resetToDefault(),
+                                      child: const Text(
+                                        'Sıfırla',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.warning,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
-                                if (shown.isEmpty)
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.white,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: AppColors.textTertiary.withOpacity(0.15)),
-                                    ),
-                                    child: const Row(
-                                      children: [
-                                        Icon(Icons.check_circle_outline_rounded, color: AppColors.success, size: 20),
-                                        SizedBox(width: 10),
-                                        Text('Yaklaşan bildirim yok', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                                      ],
-                                    ),
-                                  )
-                                else
-                                  ...shown.map((n) => _DashboardNotifCard(notification: n, onTap: () {
-                                    if (n.id.startsWith('birth_') && n.entityId != null) {
-                                      final allAnimals = ref.read(animalsNotifierProvider);
-                                      final mother = allAnimals.where((a) => a.id == n.entityId).firstOrNull;
-                                      String route = '${AppRoutes.animals}/add?motherId=${n.entityId}';
-                                      if (mother != null) {
-                                        if (mother.inseminationMateId != null && mother.inseminationMateId != '__other__') {
-                                          route += '&fatherId=${mother.inseminationMateId}';
-                                        } else if (mother.inseminationMateId == '__other__') {
-                                          final parts = <String>[];
-                                          if (mother.otherMateName?.isNotEmpty == true) parts.add('Baba: ${mother.otherMateName}');
-                                          if (mother.otherMateAge?.isNotEmpty == true) parts.add('Yaş: ${mother.otherMateAge}');
-                                          if (mother.otherMateOwner?.isNotEmpty == true) parts.add('Sahibi: ${mother.otherMateOwner}');
-                                          if (parts.isNotEmpty) route += '&notes=${Uri.encodeQueryComponent(parts.join(', '))}';
-                                        } else if (mother.inseminationType == InseminationType.artificial) {
-                                          final parts = <String>['Suni tohumlama'];
-                                          if (mother.semenBrand?.isNotEmpty == true) parts.add('Marka: ${mother.semenBrand}');
-                                          if (mother.inseminationVet?.isNotEmpty == true) parts.add('Veteriner: ${mother.inseminationVet}');
-                                          route += '&notes=${Uri.encodeQueryComponent(parts.join(', '))}';
-                                        }
-                                      }
-                                      context.push(route);
-                                    } else if (n.entityType == 'maintenance' && n.entityId != null) {
-                                      // Bakım bildirimine tıklandı → tamamlama sheet'ini aç
-                                      final records = ref.read(maintenanceNotifierProvider);
-                                      final record = records.where((m) => m.id == n.entityId).firstOrNull;
-                                      if (record != null) {
-                                        final vehicles = ref.read(vehiclesNotifierProvider);
-                                        final vehicle = vehicles.where((v) => v.id == record.vehicleId).firstOrNull;
-                                        final label = vehicle?.plate ?? '${vehicle?.brand ?? ''} ${vehicle?.model ?? ''}'.trim();
-                                        if (context.mounted) {
-                                          showMaintenanceCompleteSheet(context, ref, record, label);
-                                        }
-                                      } else if (n.farmId != null) {
-                                        // Kayıt bulunamazsa araç detayına git
-                                        context.push('${AppRoutes.vehicles}/detail/${n.farmId}');
-                                      }
-                                    } else if (n.entityType == 'animal' && n.entityId != null) {
-                                      context.push('${AppRoutes.animals}/detail/${n.entityId}');
-                                    } else if (n.entityType == 'vehicle' && n.entityId != null) {
-                                      context.push('${AppRoutes.vehicles}/detail/${n.entityId}');
-                                    } else if (n.entityType == 'stock' && n.entityId != null) {
-                                      context.push('${AppRoutes.stock}/detail/${n.entityId}');
-                                    } else {
-                                      context.push(AppRoutes.notifications);
-                                    }
-                                  })),
-                                const SizedBox(height: 20),
-                              ],
-                            );
-                          }),
-
-                        // ── Bekleyen Transfer Talepleri ─────────────────
-                        if (!_editMode && pendingTransfers > 0)
-                          GestureDetector(
-                            onTap: () => context.push(AppRoutes.saleTransfers),
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 14),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.08),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.primary.withOpacity(0.3)),
                               ),
-                              child: Row(
+                              const SizedBox(height: 16),
+                            ],
+
+                            // ── Bildirimler (stat kartların üstünde) ─────────
+                            if (!_editMode)
+                              Builder(
+                                builder: (ctx) {
+                                  final farmNotifs = ref.watch(
+                                    notificationsProvider,
+                                  );
+                                  final shown = farmNotifs.take(7).toList();
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Text(
+                                            'Bildirimler',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          const Spacer(),
+                                          GestureDetector(
+                                            onTap: () => context.push(
+                                              AppRoutes.notifications,
+                                            ),
+                                            child: const Text(
+                                              'Tümünü Gör',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: AppColors.primary,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 10),
+                                      if (shown.isEmpty)
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 14,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.textTertiary
+                                                  .withOpacity(0.15),
+                                            ),
+                                          ),
+                                          child: const Row(
+                                            children: [
+                                              Icon(
+                                                Icons
+                                                    .check_circle_outline_rounded,
+                                                color: AppColors.success,
+                                                size: 20,
+                                              ),
+                                              SizedBox(width: 10),
+                                              Text(
+                                                'Yaklaşan bildirim yok',
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                      else
+                                        ...shown.map(
+                                          (n) => _DashboardNotifCard(
+                                            notification: n,
+                                            onTap: () {
+                                              if (n.id.startsWith('birth_') &&
+                                                  n.entityId != null) {
+                                                final allAnimals = ref.read(
+                                                  animalsNotifierProvider,
+                                                );
+                                                final mother = allAnimals
+                                                    .where(
+                                                      (a) => a.id == n.entityId,
+                                                    )
+                                                    .firstOrNull;
+                                                String route =
+                                                    '${AppRoutes.animals}/add?motherId=${n.entityId}';
+                                                if (mother != null) {
+                                                  if (mother.inseminationMateId !=
+                                                          null &&
+                                                      mother.inseminationMateId !=
+                                                          '__other__') {
+                                                    route +=
+                                                        '&fatherId=${mother.inseminationMateId}';
+                                                  } else if (mother
+                                                          .inseminationMateId ==
+                                                      '__other__') {
+                                                    final parts = <String>[];
+                                                    if (mother
+                                                            .otherMateName
+                                                            ?.isNotEmpty ==
+                                                        true)
+                                                      parts.add(
+                                                        'Baba: ${mother.otherMateName}',
+                                                      );
+                                                    if (mother
+                                                            .otherMateAge
+                                                            ?.isNotEmpty ==
+                                                        true)
+                                                      parts.add(
+                                                        'Yaş: ${mother.otherMateAge}',
+                                                      );
+                                                    if (mother
+                                                            .otherMateOwner
+                                                            ?.isNotEmpty ==
+                                                        true)
+                                                      parts.add(
+                                                        'Sahibi: ${mother.otherMateOwner}',
+                                                      );
+                                                    if (parts.isNotEmpty)
+                                                      route +=
+                                                          '&notes=${Uri.encodeQueryComponent(parts.join(', '))}';
+                                                  } else if (mother
+                                                          .inseminationType ==
+                                                      InseminationType
+                                                          .artificial) {
+                                                    final parts = <String>[
+                                                      'Suni tohumlama',
+                                                    ];
+                                                    if (mother
+                                                            .semenBrand
+                                                            ?.isNotEmpty ==
+                                                        true)
+                                                      parts.add(
+                                                        'Marka: ${mother.semenBrand}',
+                                                      );
+                                                    if (mother
+                                                            .inseminationVet
+                                                            ?.isNotEmpty ==
+                                                        true)
+                                                      parts.add(
+                                                        'Veteriner: ${mother.inseminationVet}',
+                                                      );
+                                                    route +=
+                                                        '&notes=${Uri.encodeQueryComponent(parts.join(', '))}';
+                                                  }
+                                                }
+                                                context.push(route);
+                                              } else if (n.entityType ==
+                                                      'maintenance' &&
+                                                  n.entityId != null) {
+                                                // Bakım bildirimine tıklandı → tamamlama sheet'ini aç
+                                                final records = ref.read(
+                                                  maintenanceNotifierProvider,
+                                                );
+                                                final record = records
+                                                    .where(
+                                                      (m) => m.id == n.entityId,
+                                                    )
+                                                    .firstOrNull;
+                                                if (record != null) {
+                                                  final vehicles = ref.read(
+                                                    vehiclesNotifierProvider,
+                                                  );
+                                                  final vehicle = vehicles
+                                                      .where(
+                                                        (v) =>
+                                                            v.id ==
+                                                            record.vehicleId,
+                                                      )
+                                                      .firstOrNull;
+                                                  final label =
+                                                      vehicle?.plate ??
+                                                      '${vehicle?.brand ?? ''} ${vehicle?.model ?? ''}'
+                                                          .trim();
+                                                  if (context.mounted) {
+                                                    showMaintenanceCompleteSheet(
+                                                      context,
+                                                      ref,
+                                                      record,
+                                                      label,
+                                                    );
+                                                  }
+                                                } else if (n.farmId != null) {
+                                                  // Kayıt bulunamazsa araç detayına git
+                                                  context.push(
+                                                    '${AppRoutes.vehicles}/detail/${n.farmId}',
+                                                  );
+                                                }
+                                              } else if (n.entityType ==
+                                                      'animal' &&
+                                                  n.entityId != null) {
+                                                context.push(
+                                                  '${AppRoutes.animals}/detail/${n.entityId}',
+                                                );
+                                              } else if (n.entityType ==
+                                                      'vehicle' &&
+                                                  n.entityId != null) {
+                                                context.push(
+                                                  '${AppRoutes.vehicles}/detail/${n.entityId}',
+                                                );
+                                              } else if (n.entityType ==
+                                                      'stock' &&
+                                                  n.entityId != null) {
+                                                context.push(
+                                                  '${AppRoutes.stock}/detail/${n.entityId}',
+                                                );
+                                              } else {
+                                                context.push(
+                                                  AppRoutes.notifications,
+                                                );
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                      const SizedBox(height: 20),
+                                    ],
+                                  );
+                                },
+                              ),
+
+                            // ── Bekleyen Transfer Talepleri ─────────────────
+                            if (!_editMode && pendingTransfers > 0)
+                              GestureDetector(
+                                onTap: () =>
+                                    context.push(AppRoutes.saleTransfers),
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: AppColors.primary.withOpacity(0.3),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.swap_horiz_rounded,
+                                        color: AppColors.primary,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          '$pendingTransfers bekleyen transfer talebi var',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            color: AppColors.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.chevron_right_rounded,
+                                        color: AppColors.primary,
+                                        size: 18,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                            // ── İstatistik Kartları ─────────────────────────
+                            if (showHayvan || showAsi || _editMode) ...[
+                              Row(
                                 children: [
-                                  const Icon(Icons.swap_horiz_rounded, color: AppColors.primary, size: 20),
-                                  const SizedBox(width: 10),
-                                  Expanded(child: Text('$pendingTransfers bekleyen transfer talebi var', style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w600))),
-                                  const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 18),
+                                  if (showHayvan || _editMode)
+                                    Expanded(
+                                      child: _EditableWidget(
+                                        id: 'stat_hayvan',
+                                        editMode: _editMode,
+                                        visible: showHayvan,
+                                        onToggle: () =>
+                                            layout.toggle('stat_hayvan'),
+                                        child: AppStatCard(
+                                          title: 'Toplam Hayvan',
+                                          value: animalCount.toString(),
+                                          icon: Icons.pets_rounded,
+                                          color: AppColors.animalColor,
+                                          onTap: _editMode
+                                              ? null
+                                              : () => context.go(
+                                                  AppRoutes.animals,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                  if ((showHayvan || _editMode) &&
+                                      (showAsi || _editMode))
+                                    const SizedBox(width: 12),
+                                  if (showAsi || _editMode)
+                                    Expanded(
+                                      child: _EditableWidget(
+                                        id: 'stat_asi',
+                                        editMode: _editMode,
+                                        visible: showAsi,
+                                        onToggle: () =>
+                                            layout.toggle('stat_asi'),
+                                        child: AppStatCard(
+                                          title: 'Yaklaşan Aşı',
+                                          value: upcomingVaccinations.length
+                                              .toString(),
+                                          subtitle: upcomingVaccinations.isEmpty
+                                              ? 'Yaklaşan yok'
+                                              : '30 gün içinde',
+                                          icon: Icons.vaccines_rounded,
+                                          color: upcomingVaccinations.isNotEmpty
+                                              ? AppColors.warning
+                                              : AppColors.success,
+                                          onTap: _editMode
+                                              ? null
+                                              : () => context.go(
+                                                  AppRoutes.animals,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
                                 ],
                               ),
+                              const SizedBox(height: 12),
+                            ],
+
+                            if (showYakit || showStok || _editMode) ...[
+                              Row(
+                                children: [
+                                  if (showYakit || _editMode)
+                                    Expanded(
+                                      child: _EditableWidget(
+                                        id: 'stat_yakit',
+                                        editMode: _editMode,
+                                        visible: showYakit,
+                                        onToggle: () =>
+                                            layout.toggle('stat_yakit'),
+                                        child: AppStatCard(
+                                          title: 'Aylık Yakıt',
+                                          value: CurrencyUtils.formatCompact(
+                                            monthlyFuel,
+                                          ),
+                                          icon: Icons.local_gas_station_rounded,
+                                          color: AppColors.vehicleColor,
+                                          onTap: _editMode
+                                              ? null
+                                              : () => context.go(
+                                                  AppRoutes.vehicles,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                  if ((showYakit || _editMode) &&
+                                      (showStok || _editMode))
+                                    const SizedBox(width: 12),
+                                  if (showStok || _editMode)
+                                    Expanded(
+                                      child: _EditableWidget(
+                                        id: 'stat_stok',
+                                        editMode: _editMode,
+                                        visible: showStok,
+                                        onToggle: () =>
+                                            layout.toggle('stat_stok'),
+                                        child: AppStatCard(
+                                          title: 'Düşük Stok',
+                                          value: lowStockCount.toString(),
+                                          subtitle: 'Ürün',
+                                          icon: Icons.inventory_2_rounded,
+                                          color: AppColors.error,
+                                          onTap: _editMode
+                                              ? null
+                                              : () =>
+                                                    context.go(AppRoutes.stock),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 24),
+                            ],
+
+                            // ── Hızlı İşlemler ──────────────────────────────
+                            if (showQuick || _editMode) ...[
+                              _EditableWidget(
+                                id: 'quick_actions',
+                                editMode: _editMode,
+                                visible: showQuick,
+                                onToggle: () => layout.toggle('quick_actions'),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Hızlı İşlemler',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      children: [
+                                        _QuickAction(
+                                          icon: Icons.add_circle_rounded,
+                                          label: 'Hayvan Ekle',
+                                          color: AppColors.animalColor,
+                                          onTap: _editMode
+                                              ? null
+                                              : () => context.go(
+                                                  '${AppRoutes.animals}/add',
+                                                ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        _QuickAction(
+                                          icon: Icons.local_gas_station_rounded,
+                                          label: 'Yakıt Gir',
+                                          color: AppColors.vehicleColor,
+                                          onTap: _editMode
+                                              ? null
+                                              : () => context.go(
+                                                  AppRoutes.vehicles,
+                                                ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        _QuickAction(
+                                          icon: Icons.inventory_rounded,
+                                          label: 'Stok Gir',
+                                          color: AppColors.stockColor,
+                                          onTap: _editMode
+                                              ? null
+                                              : () =>
+                                                    context.go(AppRoutes.stock),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        _QuickAction(
+                                          icon: Icons.description_rounded,
+                                          label: 'Belge',
+                                          color: AppColors.documentColor,
+                                          onTap: _editMode
+                                              ? null
+                                              : () => context.go(
+                                                  AppRoutes.documents,
+                                                ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                            ],
+
+                            // ── Modüller ────────────────────────────────────
+                            if (_editMode ||
+                                kAllDashboardItems
+                                    .where(
+                                      (id) =>
+                                          id.startsWith('module_') &&
+                                          visible.contains(id),
+                                    )
+                                    .isNotEmpty) ...[
+                              const Text(
+                                'Modüller',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+
+                            _ModuleItem(
+                              id: 'module_hayvan',
+                              editMode: _editMode,
+                              visible: visible,
+                              layout: layout,
+                              child: _ModuleCard(
+                                icon: Icons.pets_rounded,
+                                title: 'Hayvan Yönetimi',
+                                subtitle: 'Sürü takibi, aşı, süt verimi',
+                                color: AppColors.animalColor,
+                                onTap: _editMode
+                                    ? null
+                                    : () => context.go(AppRoutes.animals),
+                              ),
                             ),
-                          ),
-
-                        // ── İstatistik Kartları ─────────────────────────
-                        if (showHayvan || showAsi || _editMode) ...[
-                          Row(children: [
-                            if (showHayvan || _editMode)
-                              Expanded(child: _EditableWidget(
-                                id: 'stat_hayvan',
-                                editMode: _editMode,
-                                visible: showHayvan,
-                                onToggle: () => layout.toggle('stat_hayvan'),
-                                child: AppStatCard(
-                                  title: 'Toplam Hayvan',
-                                  value: animalCount.toString(),
-                                  icon: Icons.pets_rounded,
-                                  color: AppColors.animalColor,
-                                  onTap: _editMode ? null : () => context.go(AppRoutes.animals),
-                                ),
-                              )),
-                            if ((showHayvan || _editMode) && (showAsi || _editMode))
-                              const SizedBox(width: 12),
-                            if (showAsi || _editMode)
-                              Expanded(child: _EditableWidget(
-                                id: 'stat_asi',
-                                editMode: _editMode,
-                                visible: showAsi,
-                                onToggle: () => layout.toggle('stat_asi'),
-                                child: AppStatCard(
-                                  title: 'Yaklaşan Aşı',
-                                  value: upcomingVaccinations.length.toString(),
-                                  subtitle: upcomingVaccinations.isEmpty ? 'Yaklaşan yok' : '30 gün içinde',
-                                  icon: Icons.vaccines_rounded,
-                                  color: upcomingVaccinations.isNotEmpty ? AppColors.warning : AppColors.success,
-                                  onTap: _editMode ? null : () => context.go(AppRoutes.animals),
-                                ),
-                              )),
-                          ]),
-                          const SizedBox(height: 12),
-                        ],
-
-                        if (showYakit || showStok || _editMode) ...[
-                          Row(children: [
-                            if (showYakit || _editMode)
-                              Expanded(child: _EditableWidget(
-                                id: 'stat_yakit',
-                                editMode: _editMode,
-                                visible: showYakit,
-                                onToggle: () => layout.toggle('stat_yakit'),
-                                child: AppStatCard(
-                                  title: 'Aylık Yakıt',
-                                  value: CurrencyUtils.formatCompact(monthlyFuel),
-                                  icon: Icons.local_gas_station_rounded,
-                                  color: AppColors.vehicleColor,
-                                  onTap: _editMode ? null : () => context.go(AppRoutes.vehicles),
-                                ),
-                              )),
-                            if ((showYakit || _editMode) && (showStok || _editMode))
-                              const SizedBox(width: 12),
-                            if (showStok || _editMode)
-                              Expanded(child: _EditableWidget(
-                                id: 'stat_stok',
-                                editMode: _editMode,
-                                visible: showStok,
-                                onToggle: () => layout.toggle('stat_stok'),
-                                child: AppStatCard(
-                                  title: 'Düşük Stok',
-                                  value: lowStockCount.toString(),
-                                  subtitle: 'Ürün',
-                                  icon: Icons.inventory_2_rounded,
-                                  color: AppColors.error,
-                                  onTap: _editMode ? null : () => context.go(AppRoutes.stock),
-                                ),
-                              )),
-                          ]),
-                          const SizedBox(height: 24),
-                        ],
-
-                        // ── Hızlı İşlemler ──────────────────────────────
-                        if (showQuick || _editMode) ...[
-                          _EditableWidget(
-                            id: 'quick_actions',
-                            editMode: _editMode,
-                            visible: showQuick,
-                            onToggle: () => layout.toggle('quick_actions'),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Hızlı İşlemler', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                                const SizedBox(height: 12),
-                                Row(children: [
-                                  _QuickAction(icon: Icons.add_circle_rounded, label: 'Hayvan Ekle', color: AppColors.animalColor, onTap: _editMode ? null : () => context.go('${AppRoutes.animals}/add')),
-                                  const SizedBox(width: 10),
-                                  _QuickAction(icon: Icons.local_gas_station_rounded, label: 'Yakıt Gir', color: AppColors.vehicleColor, onTap: _editMode ? null : () => context.go(AppRoutes.vehicles)),
-                                  const SizedBox(width: 10),
-                                  _QuickAction(icon: Icons.inventory_rounded, label: 'Stok Gir', color: AppColors.stockColor, onTap: _editMode ? null : () => context.go(AppRoutes.stock)),
-                                  const SizedBox(width: 10),
-                                  _QuickAction(icon: Icons.description_rounded, label: 'Belge', color: AppColors.documentColor, onTap: _editMode ? null : () => context.go(AppRoutes.documents)),
-                                ]),
-                              ],
+                            _ModuleItem(
+                              id: 'module_arac',
+                              editMode: _editMode,
+                              visible: visible,
+                              layout: layout,
+                              child: _ModuleCard(
+                                icon: Icons.agriculture_rounded,
+                                title: 'Araç & Makineler',
+                                subtitle: 'Yakıt, bakım, evrak takibi',
+                                color: AppColors.vehicleColor,
+                                onTap: _editMode
+                                    ? null
+                                    : () => context.go(AppRoutes.vehicles),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                        ],
+                            _ModuleItem(
+                              id: 'module_yapi',
+                              editMode: _editMode,
+                              visible: visible,
+                              layout: layout,
+                              child: _ModuleCard(
+                                icon: Icons.home_work_rounded,
+                                title: 'Yapılar & Enerji',
+                                subtitle: 'Ahır, depo, enerji tüketimi',
+                                color: AppColors.buildingColor,
+                                onTap: _editMode
+                                    ? null
+                                    : () => context.go(AppRoutes.buildings),
+                              ),
+                            ),
+                            _ModuleItem(
+                              id: 'module_stok',
+                              editMode: _editMode,
+                              visible: visible,
+                              layout: layout,
+                              child: _ModuleCard(
+                                icon: Icons.inventory_2_rounded,
+                                title: 'Stok Yönetimi',
+                                subtitle: 'Yem, ilaç, ekipman takibi',
+                                color: AppColors.stockColor,
+                                onTap: _editMode
+                                    ? null
+                                    : () => context.go(AppRoutes.stock),
+                              ),
+                            ),
+                            _ModuleItem(
+                              id: 'module_pazar',
+                              editMode: _editMode,
+                              visible: visible,
+                              layout: layout,
+                              child: _ModuleCard(
+                                icon: Icons.storefront_rounded,
+                                title: 'Pazar',
+                                subtitle:
+                                    'Hayvan, araç, tarla ve ürün ilanları',
+                                color: AppColors.accent,
+                                onTap: _editMode
+                                    ? null
+                                    : () => context.push(AppRoutes.market),
+                              ),
+                            ),
+                            _ModuleItem(
+                              id: 'module_raporlar',
+                              editMode: _editMode,
+                              visible: visible,
+                              layout: layout,
+                              child: _ModuleCard(
+                                icon: Icons.bar_chart_rounded,
+                                title: 'Raporlar',
+                                subtitle: 'Gider, enerji, sağlık raporları',
+                                color: AppColors.info,
+                                onTap: _editMode
+                                    ? null
+                                    : () => context.go(AppRoutes.reports),
+                              ),
+                            ),
 
-                        // ── Modüller ────────────────────────────────────
-                        if (_editMode || kAllDashboardItems.where((id) => id.startsWith('module_') && visible.contains(id)).isNotEmpty) ...[
-                          const Text('Modüller', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                          const SizedBox(height: 12),
-                        ],
-
-                        _ModuleItem(id: 'module_hayvan', editMode: _editMode, visible: visible, layout: layout,
-                          child: _ModuleCard(icon: Icons.pets_rounded, title: 'Hayvan Yönetimi', subtitle: 'Sürü takibi, aşı, süt verimi', color: AppColors.animalColor, onTap: _editMode ? null : () => context.go(AppRoutes.animals))),
-                        _ModuleItem(id: 'module_arac', editMode: _editMode, visible: visible, layout: layout,
-                          child: _ModuleCard(icon: Icons.agriculture_rounded, title: 'Araç & Makineler', subtitle: 'Yakıt, bakım, evrak takibi', color: AppColors.vehicleColor, onTap: _editMode ? null : () => context.go(AppRoutes.vehicles))),
-                        _ModuleItem(id: 'module_yapi', editMode: _editMode, visible: visible, layout: layout,
-                          child: _ModuleCard(icon: Icons.home_work_rounded, title: 'Yapılar & Enerji', subtitle: 'Ahır, depo, enerji tüketimi', color: AppColors.buildingColor, onTap: _editMode ? null : () => context.go(AppRoutes.buildings))),
-                        _ModuleItem(id: 'module_stok', editMode: _editMode, visible: visible, layout: layout,
-                          child: _ModuleCard(icon: Icons.inventory_2_rounded, title: 'Stok Yönetimi', subtitle: 'Yem, ilaç, ekipman takibi', color: AppColors.stockColor, onTap: _editMode ? null : () => context.go(AppRoutes.stock))),
-                        _ModuleItem(id: 'module_pazar', editMode: _editMode, visible: visible, layout: layout,
-                          child: _ModuleCard(icon: Icons.storefront_rounded, title: 'Pazar', subtitle: 'Hayvan, araç, tarla ve ürün ilanları', color: AppColors.accent, onTap: _editMode ? null : () => context.push(AppRoutes.market))),
-                        _ModuleItem(id: 'module_raporlar', editMode: _editMode, visible: visible, layout: layout,
-                          child: _ModuleCard(icon: Icons.bar_chart_rounded, title: 'Raporlar', subtitle: 'Gider, enerji, sağlık raporları', color: AppColors.info, onTap: _editMode ? null : () => context.go(AppRoutes.reports))),
-
-                        const SizedBox(height: 80),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ),
-
-          // ── Edit mode overlay banner ──────────────────────────────
-          if (_editMode)
-            ColoredBox(
-              color: AppColors.primary,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: 20, right: 20, top: 12,
-                  bottom: 12 + MediaQuery.of(context).padding.bottom,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.touch_app_rounded, color: Colors.white70, size: 18),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Kartlara dokunarak göster/gizle',
-                        style: TextStyle(color: Colors.white70, fontSize: 13),
+                            const SizedBox(height: 80),
+                          ],
+                        ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: _cancelEditMode,
-                      child: const Text('İptal', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: _exitEditMode,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: const Text('Tamam', style: TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ),
               ),
             ),
-        ],
-      ),
-    );
+
+            // ── Edit mode overlay banner ──────────────────────────────
+            if (_editMode)
+              ColoredBox(
+                color: AppColors.primary,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    top: 12,
+                    bottom: 12 + MediaQuery.of(context).padding.bottom,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.touch_app_rounded,
+                        color: Colors.white70,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          'Kartlara dokunarak göster/gizle',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _cancelEditMode,
+                        child: const Text(
+                          'İptal',
+                          style: TextStyle(color: Colors.white70, fontSize: 14),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: _exitEditMode,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: const Text(
+                          'Tamam',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
     } catch (_, __) {
       // Provider hatası olursa boş scaffold döndür, uygulama çökmez
       return const Scaffold(backgroundColor: AppColors.background);
@@ -493,8 +894,9 @@ class _HeaderBtn extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(10)),
+        color: Colors.white.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Icon(icon, color: Colors.white, size: 20),
     );
   }
@@ -519,14 +921,17 @@ class _NotificationButton extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(3),
                 decoration: const BoxDecoration(
-                    color: AppColors.error, shape: BoxShape.circle),
+                  color: AppColors.error,
+                  shape: BoxShape.circle,
+                ),
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                 child: Text(
                   count > 99 ? '99+' : '$count',
                   style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -568,7 +973,11 @@ class _DashboardHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => statusBarHeight + _headerH + stripHeight;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     final double visible = (stripHeight - shrinkOffset).clamp(0.0, stripHeight);
     final double opacity = stripHeight > 0 ? visible / stripHeight : 0.0;
 
@@ -598,28 +1007,42 @@ class _DashboardHeaderDelegate extends SliverPersistentHeaderDelegate {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(children: [
-                  const Text('Çiftlik Yönetim',
+                Row(
+                  children: [
+                    const Text(
+                      'Çiftlik Yönetim',
                       style: TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
-                  const Spacer(),
-                  _NotificationButton(count: totalNotifications),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () => context.go(AppRoutes.reports),
-                    child: _HeaderBtn(icon: Icons.bar_chart_rounded),
-                  ),
-                  const SizedBox(width: 8),
-                  _ProfileMenuButton(settings: settings),
-                ]),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const Spacer(),
+                    _NotificationButton(count: totalNotifications),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () => context.go(AppRoutes.reports),
+                      child: _HeaderBtn(icon: Icons.bar_chart_rounded),
+                    ),
+                    const SizedBox(width: 8),
+                    _ProfileMenuButton(settings: settings),
+                  ],
+                ),
                 const SizedBox(height: 4),
-                Text('${_greeting()} 👋',
-                    style: const TextStyle(fontSize: 13, color: Colors.white70)),
+                Text(
+                  '${_greeting()} 👋',
+                  style: const TextStyle(fontSize: 13, color: Colors.white70),
+                ),
                 const SizedBox(height: 2),
                 weather.maybeWhen(
                   data: (d) => d != null
-                      ? Text('Bugün Hava ${_weatherTr(d.weatherCode)} ${d.iconEmoji}',
-                          style: const TextStyle(fontSize: 13, color: Colors.white70))
+                      ? Text(
+                          'Bugün Hava ${_weatherTr(d.weatherCode)} ${d.iconEmoji}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.white70,
+                          ),
+                        )
                       : const SizedBox.shrink(),
                   orElse: () => const SizedBox.shrink(),
                 ),
@@ -662,7 +1085,8 @@ class _WeatherForecastStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return weather.maybeWhen(
-      data: (data) => data == null ? _buildEmpty(context) : _buildLoaded(context, data),
+      data: (data) =>
+          data == null ? _buildEmpty(context) : _buildLoaded(context, data),
       orElse: () => const SizedBox.shrink(),
     );
   }
@@ -675,26 +1099,43 @@ class _WeatherForecastStrip extends StatelessWidget {
           Expanded(
             child: GestureDetector(
               onTap: () async {
-                final error = await ref.read(weatherProvider.notifier).loadByGPS();
+                final error = await ref
+                    .read(weatherProvider.notifier)
+                    .loadByGPS();
                 if (error != null && context.mounted) {
                   // GPS başarısız → şehir seç
                   _openCitySheet(context);
                 }
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Row(children: [
-                  Icon(Icons.my_location_rounded, size: 13, color: Colors.white70),
-                  SizedBox(width: 6),
-                  Text('Konum ile hava durumunu getir',
-                      style: TextStyle(fontSize: 12, color: Colors.white70)),
-                  Spacer(),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Colors.white38),
-                ]),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.my_location_rounded,
+                      size: 13,
+                      color: Colors.white70,
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'Konum ile hava durumunu getir',
+                      style: TextStyle(fontSize: 12, color: Colors.white70),
+                    ),
+                    Spacer(),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 12,
+                      color: Colors.white38,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -707,7 +1148,11 @@ class _WeatherForecastStrip extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.search_rounded, size: 14, color: Colors.white70),
+              child: const Icon(
+                Icons.search_rounded,
+                size: 14,
+                color: Colors.white70,
+              ),
             ),
           ),
         ],
@@ -731,33 +1176,71 @@ class _WeatherForecastStrip extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () => _openCitySheet(context),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.place_rounded, size: 11, color: Colors.white70),
-                      const SizedBox(width: 2),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 90),
-                        child: Text(data.city,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
-                      ),
-                      const SizedBox(width: 3),
-                      const Icon(Icons.edit_rounded, size: 9, color: Colors.white38),
-                    ]),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.place_rounded,
+                          size: 11,
+                          color: Colors.white70,
+                        ),
+                        const SizedBox(width: 2),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 90),
+                          child: Text(
+                            data.city,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        const Icon(
+                          Icons.edit_rounded,
+                          size: 9,
+                          color: Colors.white38,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Text(data.iconEmoji, style: const TextStyle(fontSize: 14)),
                   const SizedBox(width: 4),
-                  Text('${data.temp.round()}°',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+                  Text(
+                    '${data.temp.round()}°',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(_weatherTr(data.weatherCode),
-                        style: const TextStyle(fontSize: 11, color: Colors.white60),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      _weatherTr(data.weatherCode),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.white60,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  _StatChip(icon: Icons.water_drop_rounded, label: '${data.humidity}%', iconColor: const Color(0xFF90CAF9)),
+                  _StatChip(
+                    icon: Icons.water_drop_rounded,
+                    label: '${data.humidity}%',
+                    iconColor: const Color(0xFF90CAF9),
+                  ),
                   const SizedBox(width: 8),
-                  _StatChip(icon: Icons.air_rounded, label: '${data.windSpeed.round()}km/s', iconColor: Colors.white60),
+                  _StatChip(
+                    icon: Icons.air_rounded,
+                    label: '${data.windSpeed.round()}km/s',
+                    iconColor: Colors.white60,
+                  ),
                 ],
               ),
             ),
@@ -767,9 +1250,15 @@ class _WeatherForecastStrip extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  ...List.generate(data.forecast.length.clamp(0, 5), (i) => Expanded(
-                    child: _MiniDayCell(day: data.forecast[i], isToday: i == 0),
-                  )),
+                  ...List.generate(
+                    data.forecast.length.clamp(0, 5),
+                    (i) => Expanded(
+                      child: _MiniDayCell(
+                        day: data.forecast[i],
+                        isToday: i == 0,
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 6),
                   GestureDetector(
                     onTap: () => showModalBottomSheet(
@@ -779,12 +1268,19 @@ class _WeatherForecastStrip extends StatelessWidget {
                       builder: (_) => _WeatherDetailSheet(data: data),
                     ),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.chevron_right_rounded, size: 16, color: Colors.white70),
+                      child: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 16,
+                        color: Colors.white70,
+                      ),
                     ),
                   ),
                 ],
@@ -816,24 +1312,30 @@ class _MiniDayCell extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(day.dayName,
-            style: TextStyle(
-              fontSize: 8,
-              fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
-              color: isToday ? Colors.white : Colors.white60,
-            )),
+        Text(
+          day.dayName,
+          style: TextStyle(
+            fontSize: 8,
+            fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+            color: isToday ? Colors.white : Colors.white60,
+          ),
+        ),
         const SizedBox(height: 2),
         Text(day.emoji, style: const TextStyle(fontSize: 14)),
         const SizedBox(height: 1),
-        Text('${day.maxTemp.round()}°',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: isToday ? Colors.white : Colors.white70,
-            )),
+        Text(
+          '${day.maxTemp.round()}°',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: isToday ? Colors.white : Colors.white70,
+          ),
+        ),
         if (day.chanceOfRain > 0)
-          Text('💧${day.chanceOfRain.round()}%',
-              style: const TextStyle(fontSize: 8, color: Colors.white54)),
+          Text(
+            '💧${day.chanceOfRain.round()}%',
+            style: const TextStyle(fontSize: 8, color: Colors.white54),
+          ),
       ],
     );
   }
@@ -843,20 +1345,27 @@ class _StatChip extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color iconColor;
-  const _StatChip(
-      {required this.icon, required this.label, required this.iconColor});
+  const _StatChip({
+    required this.icon,
+    required this.label,
+    required this.iconColor,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 13, color: iconColor),
-      const SizedBox(width: 3),
-      Text(label,
-          style: const TextStyle(fontSize: 12, color: Colors.white70)),
-    ]);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13, color: iconColor),
+        const SizedBox(width: 3),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Colors.white70),
+        ),
+      ],
+    );
   }
 }
-
 
 // ── Detaylı Hava Durumu Sheet ─────────────────────────────
 class _WeatherDetailSheet extends StatefulWidget {
@@ -909,8 +1418,9 @@ class _WeatherDetailSheetState extends State<_WeatherDetailSheet>
               height: 4,
               margin: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2)),
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
           // Mevcut koşullar
@@ -924,42 +1434,68 @@ class _WeatherDetailSheetState extends State<_WeatherDetailSheet>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(data.city,
-                          style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary)),
+                      Text(
+                        data.city,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                       if (data.description.isNotEmpty)
-                        Text(data.description,
-                            style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textSecondary)),
+                        Text(
+                          data.description,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                     ],
                   ),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(data.tempStr,
-                        style: const TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary)),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.water_drop_rounded,
-                          size: 12, color: AppColors.info),
-                      const SizedBox(width: 2),
-                      Text('${data.humidity}%',
+                    Text(
+                      data.tempStr,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.water_drop_rounded,
+                          size: 12,
+                          color: AppColors.info,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${data.humidity}%',
                           style: const TextStyle(
-                              fontSize: 12, color: AppColors.textSecondary)),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.air_rounded,
-                          size: 12, color: AppColors.textTertiary),
-                      const SizedBox(width: 2),
-                      Text('${data.windSpeed.round()} km/s',
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.air_rounded,
+                          size: 12,
+                          color: AppColors.textTertiary,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${data.windSpeed.round()} km/s',
                           style: const TextStyle(
-                              fontSize: 12, color: AppColors.textSecondary)),
-                    ]),
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ],
@@ -976,8 +1512,10 @@ class _WeatherDetailSheetState extends State<_WeatherDetailSheet>
               controller: _tabController,
               labelColor: AppColors.primary,
               unselectedLabelColor: AppColors.textSecondary,
-              labelStyle:
-                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              labelStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
               indicator: BoxDecoration(
@@ -985,8 +1523,9 @@ class _WeatherDetailSheetState extends State<_WeatherDetailSheet>
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.12),
-                      blurRadius: 4)
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    blurRadius: 4,
+                  ),
                 ],
               ),
               tabs: const [
@@ -1001,13 +1540,13 @@ class _WeatherDetailSheetState extends State<_WeatherDetailSheet>
               controller: _tabController,
               children: [
                 _WeeklyView(
-                    forecast: data.forecast,
-                    onDayTap: _openHourlyForDay),
+                  forecast: data.forecast,
+                  onDayTap: _openHourlyForDay,
+                ),
                 _HourlyView(
                   forecast: data.forecast,
                   selectedDayIndex: _selectedDayIndex,
-                  onDayChanged: (i) =>
-                      setState(() => _selectedDayIndex = i),
+                  onDayChanged: (i) => setState(() => _selectedDayIndex = i),
                 ),
               ],
             ),
@@ -1046,49 +1585,75 @@ class _WeeklyDayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      child: Row(children: [
-        SizedBox(
-          width: 50,
-          child: Text(
-            day.dayName,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
-              color: isToday ? AppColors.primary : AppColors.textPrimary,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 50,
+            child: Text(
+              day.dayName,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                color: isToday ? AppColors.primary : AppColors.textPrimary,
+              ),
             ),
           ),
-        ),
-        Text(day.emoji, style: const TextStyle(fontSize: 22)),
-        const Spacer(),
-        if (day.chanceOfRain > 0) ...[
-          const Icon(Icons.water_drop_rounded, size: 12, color: AppColors.info),
+          Text(day.emoji, style: const TextStyle(fontSize: 22)),
+          const Spacer(),
+          if (day.chanceOfRain > 0) ...[
+            const Icon(
+              Icons.water_drop_rounded,
+              size: 12,
+              color: AppColors.info,
+            ),
+            const SizedBox(width: 2),
+            Text(
+              '${day.chanceOfRain.round()}%',
+              style: const TextStyle(fontSize: 12, color: AppColors.info),
+            ),
+            const SizedBox(width: 8),
+          ],
+          const Icon(
+            Icons.air_rounded,
+            size: 12,
+            color: AppColors.textTertiary,
+          ),
           const SizedBox(width: 2),
-          Text('${day.chanceOfRain.round()}%',
-              style: const TextStyle(fontSize: 12, color: AppColors.info)),
-          const SizedBox(width: 8),
-        ],
-        const Icon(Icons.air_rounded, size: 12, color: AppColors.textTertiary),
-        const SizedBox(width: 2),
-        Text('${day.windSpeedKmph.round()} km/s',
+          Text(
+            '${day.windSpeedKmph.round()} km/s',
             style: const TextStyle(
-                fontSize: 12, color: AppColors.textSecondary)),
-        const SizedBox(width: 12),
-        Text('${day.minTemp.round()}°',
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '${day.minTemp.round()}°',
             style: const TextStyle(
-                fontSize: 13, color: AppColors.textSecondary)),
-        const Padding(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text('–',
-                style: TextStyle(color: AppColors.textTertiary))),
-        Text('${day.maxTemp.round()}°',
+            child: Text('–', style: TextStyle(color: AppColors.textTertiary)),
+          ),
+          Text(
+            '${day.maxTemp.round()}°',
             style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary)),
-        const SizedBox(width: 6),
-        const Icon(Icons.chevron_right_rounded,
-            size: 14, color: AppColors.textTertiary),
-      ]),
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 14,
+            color: AppColors.textTertiary,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1112,8 +1677,7 @@ class _HourlyView extends StatelessWidget {
           height: 40,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             itemCount: forecast.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (ctx, i) {
@@ -1123,7 +1687,9 @@ class _HourlyView extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 4),
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppColors.primary
@@ -1149,8 +1715,10 @@ class _HourlyView extends StatelessWidget {
         if (selectedDay.hourly.isEmpty)
           const Expanded(
             child: Center(
-              child: Text('Saatlik veri yok',
-                  style: TextStyle(color: AppColors.textTertiary)),
+              child: Text(
+                'Saatlik veri yok',
+                style: TextStyle(color: AppColors.textTertiary),
+              ),
             ),
           )
         else
@@ -1176,38 +1744,58 @@ class _HourlyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(children: [
-        SizedBox(
-          width: 44,
-          child: Text(hourly.timeLabel,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 44,
+            child: Text(
+              hourly.timeLabel,
               style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary)),
-        ),
-        Text(hourly.emoji, style: const TextStyle(fontSize: 22)),
-        const Spacer(),
-        if (hourly.chanceOfRain > 0) ...[
-          const Icon(Icons.water_drop_rounded,
-              size: 12, color: AppColors.info),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          Text(hourly.emoji, style: const TextStyle(fontSize: 22)),
+          const Spacer(),
+          if (hourly.chanceOfRain > 0) ...[
+            const Icon(
+              Icons.water_drop_rounded,
+              size: 12,
+              color: AppColors.info,
+            ),
+            const SizedBox(width: 2),
+            Text(
+              '${hourly.chanceOfRain.round()}%',
+              style: const TextStyle(fontSize: 12, color: AppColors.info),
+            ),
+            const SizedBox(width: 8),
+          ],
+          const Icon(
+            Icons.air_rounded,
+            size: 12,
+            color: AppColors.textTertiary,
+          ),
           const SizedBox(width: 2),
-          Text('${hourly.chanceOfRain.round()}%',
-              style: const TextStyle(fontSize: 12, color: AppColors.info)),
-          const SizedBox(width: 8),
+          Text(
+            '${hourly.windSpeedKmph.round()} km/s',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '${hourly.temp.round()}°',
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
         ],
-        const Icon(Icons.air_rounded,
-            size: 12, color: AppColors.textTertiary),
-        const SizedBox(width: 2),
-        Text('${hourly.windSpeedKmph.round()} km/s',
-            style: const TextStyle(
-                fontSize: 12, color: AppColors.textSecondary)),
-        const SizedBox(width: 12),
-        Text('${hourly.temp.round()}°',
-            style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary)),
-      ]),
+      ),
     );
   }
 }
@@ -1264,8 +1852,9 @@ class _CitySearchSheetState extends State<_CitySearchSheet> {
         color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
         child: Column(
@@ -1277,14 +1866,16 @@ class _CitySearchSheetState extends State<_CitySearchSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2)),
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Konum',
-                style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const Text(
+              'Konum',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 14),
             TextField(
               controller: _ctrl,
@@ -1297,10 +1888,10 @@ class _CitySearchSheetState extends State<_CitySearchSheet> {
                     ? const Padding(
                         padding: EdgeInsets.all(12),
                         child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2)),
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
                       )
                     : null,
               ),
@@ -1317,22 +1908,27 @@ class _CitySearchSheetState extends State<_CitySearchSheet> {
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                      color: AppColors.textTertiary.withValues(alpha: 0.2)),
+                    color: AppColors.textTertiary.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _suggestions.length,
-                    separatorBuilder: (_, __) =>
-                        const Divider(height: 1),
+                    separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, i) {
                       final s = _suggestions[i];
                       return ListTile(
-                        leading: const Icon(Icons.place_rounded,
-                            size: 18, color: AppColors.primary),
-                        title: Text(s.displayName,
-                            style: const TextStyle(fontSize: 13)),
+                        leading: const Icon(
+                          Icons.place_rounded,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        title: Text(
+                          s.displayName,
+                          style: const TextStyle(fontSize: 13),
+                        ),
                         dense: true,
                         onTap: () => _select(s.name),
                       );
@@ -1342,40 +1938,42 @@ class _CitySearchSheetState extends State<_CitySearchSheet> {
               ),
             ],
             const SizedBox(height: 14),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(context);
-                    final error = await widget.ref
-                        .read(weatherProvider.notifier)
-                        .loadByGPS();
-                    if (error != null && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(error),
-                          backgroundColor: AppColors.warning,
-                          duration: const Duration(seconds: 4),
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.my_location_rounded, size: 16),
-                  label: const Text('Konumum'),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(context);
+                      final error = await widget.ref
+                          .read(weatherProvider.notifier)
+                          .loadByGPS();
+                      if (error != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(error),
+                            backgroundColor: AppColors.warning,
+                            duration: const Duration(seconds: 4),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.my_location_rounded, size: 16),
+                    label: const Text('Konumum'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (_ctrl.text.trim().isNotEmpty) {
-                      _select(_ctrl.text.trim());
-                    }
-                  },
-                  child: const Text('Tamam'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (_ctrl.text.trim().isNotEmpty) {
+                        _select(_ctrl.text.trim());
+                      }
+                    },
+                    child: const Text('Tamam'),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ],
         ),
       ),
@@ -1425,88 +2023,123 @@ class _ProfileMenuButton extends ConsumerWidget {
         final farmAsync = ref.read(activeFarmProvider);
         final farmName = farmAsync.value?.name ?? settings.farmName;
         return [
-        PopupMenuItem(
-          enabled: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                settings.ownerName.isNotEmpty
-                    ? settings.ownerName
-                    : 'Kullanıcı',
-                style: const TextStyle(
+          PopupMenuItem(
+            enabled: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  settings.ownerName.isNotEmpty
+                      ? settings.ownerName
+                      : 'Kullanıcı',
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary),
-              ),
-              Text(farmName,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  farmName,
                   style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary)),
-              const SizedBox(height: 4),
-              const Divider(height: 1),
-            ],
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Divider(height: 1),
+              ],
+            ),
           ),
-        ),
-        const PopupMenuItem(
-          value: 'profile',
-          child: Row(children: [
-            Icon(Icons.person_rounded, size: 18, color: AppColors.primary),
-            SizedBox(width: 10),
-            Text('Profilim'),
-          ]),
-        ),
-        const PopupMenuItem(
-          value: 'settings',
-          child: Row(children: [
-            Icon(Icons.settings_rounded,
-                size: 18, color: AppColors.textSecondary),
-            SizedBox(width: 10),
-            Text('Ayarlar'),
-          ]),
-        ),
-        const PopupMenuItem(
-          value: 'farmMembers',
-          child: Row(children: [
-            Icon(Icons.group_rounded, size: 18, color: AppColors.primary),
-            SizedBox(width: 10),
-            Text('Çiftlik Üyeleri'),
-          ]),
-        ),
-        const PopupMenuItem(
-          value: 'saleTransfers',
-          child: Row(children: [
-            Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.secondary),
-            SizedBox(width: 10),
-            Text('Transfer Talepleri'),
-          ]),
-        ),
-        const PopupMenuItem(
-          value: 'myListings',
-          child: Row(children: [
-            Icon(Icons.storefront_rounded, size: 18, color: AppColors.accent),
-            SizedBox(width: 10),
-            Text('İlanlarım'),
-          ]),
-        ),
-        if (isSuperAdmin)
           const PopupMenuItem(
-            value: 'superAdmin',
-            child: Row(children: [
-              Icon(Icons.admin_panel_settings_rounded, size: 18, color: AppColors.warning),
-              SizedBox(width: 10),
-              Text('Süper Admin'),
-            ]),
+            value: 'profile',
+            child: Row(
+              children: [
+                Icon(Icons.person_rounded, size: 18, color: AppColors.primary),
+                SizedBox(width: 10),
+                Text('Profilim'),
+              ],
+            ),
           ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(
-          value: 'logout',
-          child: Row(children: [
-            Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
-            SizedBox(width: 10),
-            Text('Çıkış Yap', style: TextStyle(color: AppColors.error)),
-          ]),
-        ),
-      ];},
+          const PopupMenuItem(
+            value: 'settings',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.settings_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                SizedBox(width: 10),
+                Text('Ayarlar'),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'farmMembers',
+            child: Row(
+              children: [
+                Icon(Icons.group_rounded, size: 18, color: AppColors.primary),
+                SizedBox(width: 10),
+                Text('Çiftlik Üyeleri'),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'saleTransfers',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.swap_horiz_rounded,
+                  size: 18,
+                  color: AppColors.secondary,
+                ),
+                SizedBox(width: 10),
+                Text('Transfer Talepleri'),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'myListings',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.storefront_rounded,
+                  size: 18,
+                  color: AppColors.accent,
+                ),
+                SizedBox(width: 10),
+                Text('İlanlarım'),
+              ],
+            ),
+          ),
+          if (isSuperAdmin)
+            const PopupMenuItem(
+              value: 'superAdmin',
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.admin_panel_settings_rounded,
+                    size: 18,
+                    color: AppColors.warning,
+                  ),
+                  SizedBox(width: 10),
+                  Text('Süper Admin'),
+                ],
+              ),
+            ),
+          const PopupMenuDivider(),
+          const PopupMenuItem(
+            value: 'logout',
+            child: Row(
+              children: [
+                Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
+                SizedBox(width: 10),
+                Text('Çıkış Yap', style: TextStyle(color: AppColors.error)),
+              ],
+            ),
+          ),
+        ];
+      },
       child: Container(
         width: 40,
         height: 40,
@@ -1514,8 +2147,11 @@ class _ProfileMenuButton extends ConsumerWidget {
           color: Colors.white.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: const Icon(Icons.account_circle_rounded,
-            color: Colors.white, size: 22),
+        child: const Icon(
+          Icons.account_circle_rounded,
+          color: Colors.white,
+          size: 22,
+        ),
       ),
     );
   }
@@ -1528,15 +2164,15 @@ class _ProfileMenuButton extends ConsumerWidget {
         content: const Text('Uygulamadan çıkmak istediğinize emin misiniz?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('İptal')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('İptal'),
+          ),
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(ctx);
               await ref.read(authRepositoryProvider).signOut();
             },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             child: const Text('Çıkış Yap'),
           ),
         ],
@@ -1551,11 +2187,12 @@ class _QuickAction extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback? onTap;
-  const _QuickAction(
-      {required this.icon,
-      required this.label,
-      required this.color,
-      this.onTap});
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1569,16 +2206,21 @@ class _QuickAction extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: color.withValues(alpha: 0.2)),
           ),
-          child: Column(children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 6),
-            Text(label,
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 24),
+              const SizedBox(height: 6),
+              Text(
+                label,
                 style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: color),
-                textAlign: TextAlign.center),
-          ]),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1591,46 +2233,61 @@ class _ModuleCard extends StatelessWidget {
   final String subtitle;
   final Color color;
   final VoidCallback? onTap;
-  const _ModuleCard(
-      {required this.icon,
-      required this.title,
-      required this.subtitle,
-      required this.color,
-      this.onTap});
+  const _ModuleCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(16),
-      child: Row(children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12)),
-          child: Icon(icon, color: color, size: 24),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(subtitle,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary)),
-              ]),
-        ),
-        const Icon(Icons.chevron_right_rounded,
-            color: AppColors.textTertiary, size: 20),
-      ]),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.textTertiary,
+            size: 20,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1665,18 +2322,26 @@ class _EditableWidget extends StatelessWidget {
             child: IgnorePointer(child: child),
           ),
           Positioned(
-            top: 6, right: 6,
+            top: 6,
+            right: 6,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 26, height: 26,
+              width: 26,
+              height: 26,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: visible ? AppColors.primary : Colors.grey.shade400,
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 4)],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 4,
+                  ),
+                ],
               ),
               child: Icon(
                 visible ? Icons.check_rounded : Icons.add_rounded,
-                color: Colors.white, size: 15,
+                color: Colors.white,
+                size: 15,
               ),
             ),
           ),
@@ -1727,23 +2392,35 @@ class _DashboardNotifCard extends StatelessWidget {
 
   Color get _color {
     switch (notification.type) {
-      case NotificationType.vaccination: return AppColors.warning;
-      case NotificationType.pregnancy: return AppColors.animalColor;
-      case NotificationType.maintenance: return AppColors.secondary;
-      case NotificationType.lowStock: return AppColors.error;
-      case NotificationType.insurance: return AppColors.info;
-      default: return AppColors.textSecondary;
+      case NotificationType.vaccination:
+        return AppColors.warning;
+      case NotificationType.pregnancy:
+        return AppColors.animalColor;
+      case NotificationType.maintenance:
+        return AppColors.secondary;
+      case NotificationType.lowStock:
+        return AppColors.error;
+      case NotificationType.insurance:
+        return AppColors.info;
+      default:
+        return AppColors.textSecondary;
     }
   }
 
   IconData get _icon {
     switch (notification.type) {
-      case NotificationType.vaccination: return Icons.vaccines_rounded;
-      case NotificationType.pregnancy: return Icons.child_care_rounded;
-      case NotificationType.maintenance: return Icons.build_rounded;
-      case NotificationType.lowStock: return Icons.inventory_2_rounded;
-      case NotificationType.insurance: return Icons.security_rounded;
-      default: return Icons.notifications_rounded;
+      case NotificationType.vaccination:
+        return Icons.vaccines_rounded;
+      case NotificationType.pregnancy:
+        return Icons.child_care_rounded;
+      case NotificationType.maintenance:
+        return Icons.build_rounded;
+      case NotificationType.lowStock:
+        return Icons.inventory_2_rounded;
+      case NotificationType.insurance:
+        return Icons.security_rounded;
+      default:
+        return Icons.notifications_rounded;
     }
   }
 
@@ -1758,13 +2435,23 @@ class _DashboardNotifCard extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _color.withOpacity(0.25)),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 4, offset: const Offset(0, 1))],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
         ),
         child: Row(
           children: [
             Container(
-              width: 36, height: 36,
-              decoration: BoxDecoration(color: _color.withOpacity(0.12), borderRadius: BorderRadius.circular(9)),
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: _color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(9),
+              ),
               child: Icon(_icon, color: _color, size: 18),
             ),
             const SizedBox(width: 10),
@@ -1772,19 +2459,44 @@ class _DashboardNotifCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(notification.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                  Text(notification.body, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(
+                    notification.title,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    notification.body,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-              decoration: BoxDecoration(color: _color.withOpacity(0.12), borderRadius: BorderRadius.circular(6)),
+              decoration: BoxDecoration(
+                color: _color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(6),
+              ),
               child: Text(
-                notification.priority == NotificationPriority.critical ? 'Kritik' :
-                notification.priority == NotificationPriority.high ? 'Yüksek' : 'Orta',
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: _color),
+                notification.priority == NotificationPriority.critical
+                    ? 'Kritik'
+                    : notification.priority == NotificationPriority.high
+                    ? 'Yüksek'
+                    : 'Orta',
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: _color,
+                ),
               ),
             ),
           ],

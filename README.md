@@ -157,6 +157,43 @@ flutter run
 | `notifications` | Bildirimler |
 | `timeline_events` | Zaman tüneli |
 
+## ⛽ Yakıt Fiyatları ve Konum
+
+Kullanıcı kayıt olurken **il ve ilçesini** seçiyor; bilgi hem cihazda
+(SharedPreferences) hem profilde (`userProfiles/{uid}`) tutuluyor. Profil
+cihazlar arası tek doğru kaynak, cihazdaki kopya çevrimdışı çalışmak için.
+
+Motorin ve benzin fiyatı **kullanıcının iline göre kendiliğinden
+güncelleniyor**. Fiyatı uygulama çekmiyor: panel her gün Petrol Ofisi'nin
+açık fiyat sayfasından 81 ilin fiyatını alıp `yakitFiyatlari/guncel`
+belgesine yazıyor, uygulama panodan her açılışta oradan okuyor. Böylece
+81 il için günde tek istek yetiyor ve ayrıştırma mantığı tek yerde
+duruyor. Ayrıntısı [admin/README.md](admin/README.md) içinde.
+
+**İl anahtarı iki yerde üretiliyor ve aynı sonucu vermek zorunda:**
+`TurkeyLocations.provinceKey` (Dart) ve `ilAnahtari` (panel,
+`admin/src/lib/yakit.ts`). Eşleşmezse fiyat sessizce bulunamaz — bu yüzden
+`test/yakit_il_anahtari_test.dart` gerçek veriden alınmış bir fikstüre
+karşı 81 ilin tamamını kontrol ediyor. Birini değiştiren ötekini de
+değiştirmeli.
+
+Gelen fiyatlar Petrol Ofisi'nin **tavsiye fiyatı**; bayiler farklı
+satabiliyor. Bu yüzden:
+
+- Kullanıcı fiyatı elle değiştirirse otomatik güncelleme **kapanıyor** —
+  yoksa girdiği değer bir sonraki açılışta sessizce ezilirdi.
+- Ayarlardan açılıp kapatılabiliyor, "şimdi güncelle" ile elle de
+  çekilebiliyor.
+- Fiyat okunamazsa eldeki değer korunuyor, kullanıcıya hata
+  gösterilmiyor: yardımcı bir bilgi bu, uygulamanın çalışma şartı değil.
+
+İl bilgisi olmayan eski kullanıcılara panoda **bir kez** soruluyor
+(`IlSorma.gerekirseSor`). "Daha sonra" denirse bir daha sorulmuyor; ayar
+ekranından her zaman girilebiliyor.
+
+İlçe şimdilik yalnız bilgi olarak duruyor — Petrol Ofisi ilçe bazlı fiyat
+vermiyor, il bazlı veriyor.
+
 ## 👥 Roller
 
 | Rol | Yetki |
