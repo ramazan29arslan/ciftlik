@@ -166,14 +166,21 @@ yazıyor; 10 yıllık geçmiş Petrol Ofisi arşivinden geriye dönük dolduruld
 (benzin ve motorin tam, LPG 2023 Haziran'dan itibaren). Uygulamada iki
 yerde kullanılıyor:
 
-- **Ana sayfa başlığı** — dizel/benzin/LPG fiyatı ve bir önceki kayda göre
-  değişim (zam kırmızı, indirim yeşil).
+- **Ana sayfa başlığı** — dizel/benzin/LPG fiyatı ve bir önceki güne göre
+  değişim (zam kırmızı, indirim yeşil). Veri `yakitFiyatlari/guncel`
+  belgesinden geliyor: panel bir önceki günü de oraya yazıyor, yani
+  uygulamanın zaten okuduğu ~9 KB'lık belge yetiyor. Geçmiş serisinden
+  hesaplansaydı her açılışta ilin 10 yıllık kaydı (~260 KB) inecekti.
 - **Yakıt Fiyatları sayfası** (başlıktaki ⓘ düğmesi) — tarih seçip o günden
   bugüne değişimi lira ve yüzde olarak gösterir, altında günlük kayıtlar.
+  10 yıllık seriyi **yalnızca bu sayfa** okuyor ve ancak sayfa açıldığında:
+  `yakitGecmisiProvider`'ı başka hiçbir yer izlemiyor, dolayısıyla açılışta
+  inmiyor.
 
-Karşılaştırma "bir gün öncesi" değil "bir önceki kayıt" üzerinden yapılıyor:
-panel günde bir yazıyor ama bir gün atlanırsa (dağıtım, kaynak sayfası
-çöktü) önceki kayıtla karşılaştırmak hiç karşılaştırmamaktan doğru.
+Başlıktaki karşılaştırma gerçek takvim gününe bağlı: `guncel` belgesinde
+`gun` ve `oncekiGun` duruyor, devir takvim günü değişince yapılıyor. Cron
+aynı gün iki kez çalışırsa `oncekiGun` korunuyor — yoksa bugünün fiyatları
+"dün" yerine geçip farkı sıfırlardı.
 
 Seçilen günde kayıt yoksa en yakın **önceki** kayıt kullanılıyor ve bu
 kullanıcıya yazıyla söyleniyor — sessizce başka bir günün fiyatını

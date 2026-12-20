@@ -81,6 +81,51 @@ class YakitFiyatServisi {
     }
   }
 
+  /// Ana sayfa basligi icin: guncel fiyat ve bir onceki gune gore degisim.
+  ///
+  /// Gecmis belgesinden hesaplamiyoruz. Basligin tek ihtiyaci son iki gun;
+  /// ilin 10 yillik serisi ~260 KB ve her soguk acilista inerdi. Panel bir
+  /// onceki gunu de `guncel` belgesine yaziyor, yani bu okuma zaten
+  /// yapilan okuma — ek maliyet yok.
+  static Future<YakitGunlukOzet?> ozetIcin(String il) async {
+    if (il.trim().isEmpty) return null;
+    try {
+      final belge = await FirebaseFirestore.instance
+          .collection(_koleksiyon)
+          .doc(_belge)
+          .get();
+
+      final veri = belge.data();
+      if (veri == null) return null;
+
+      final anahtar = TurkeyLocations.provinceKey(il);
+      final bugun = _ilKaydi(veri['iller'], anahtar);
+      if (bugun == null) return null;
+
+      return YakitGunlukOzet(
+        gun: veri['gun'] as String?,
+        oncekiGun: veri['oncekiGun'] as String?,
+        bugun: bugun,
+        onceki: _ilKaydi(veri['oncekiIller'], anahtar),
+      );
+    } catch (e) {
+      debugPrint('Yakıt özeti okunamadı: $e');
+      return null;
+    }
+  }
+
+  /// `iller` / `oncekiIller` haritasindan bir ilin kaydi.
+  static Map<YakitTuru, double?>? _ilKaydi(dynamic harita, String anahtar) {
+    if (harita is! Map) return null;
+    final kayit = harita[anahtar];
+    if (kayit is! Map) return null;
+    return {
+      YakitTuru.motorin: _sayi(kayit['motorin']),
+      YakitTuru.benzin: _sayi(kayit['benzin']),
+      YakitTuru.lpg: _sayi(kayit['lpg']),
+    };
+  }
+
   /// Firestore sayilari int ya da double olarak dondurebiliyor; ikisini de
   /// kabul et, baska bir sey gelirse yok say.
   static double? _sayi(dynamic deger) {
@@ -219,4 +264,30 @@ class YakitGecmisServisi {
     }
     return bulunan;
   }
+}
+
+/// Guncel fiyat ve bir onceki gun — ana sayfa basligi icin.
+class YakitGunlukOzet {
+  /// Fiyatin ait oldugu gun (YYYY-MM-DD). Panel yazmadiysa null.
+  final String? gun;
+
+  /// Karsilastirilan onceki gun. Yoksa degisim de gosterilmiyor.
+  final String? oncekiGun;
+
+  final Map<YakitTuru, double?> bugun;
+  final Map<YakitTuru, double?>? onceki;
+
+  const YakitGunlukOzet({
+    required this.bugun,
+    this.onceki,
+    this.gun,
+    this.oncekiGun,
+  });
+
+  bool get bos => bugun.values.every((f) => f == null);
+
+  /// Bir yakit turunun bir onceki gune gore degisimi. Onceki gun yoksa
+  /// null — "%0" yazmak "veri yok" ile "fiyat ayni"yi karistirirdi.
+  YakitDegisim? degisim(YakitTuru t) =>
+      YakitDegisim.arasinda(onceki?[t], bugun[t]);
 }

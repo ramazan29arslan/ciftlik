@@ -158,6 +158,12 @@ Cron yalnızca Production dağıtımında çalışır; Preview dağıtımlarınd
 Ofisi'nin açık fiyat sayfasından 81 ilin benzin, motorin ve LPG fiyatını
 alıp `yakitFiyatlari/guncel` belgesine yazar. Uygulama oradan okur.
 
+`guncel` belgesi bir önceki günün fiyatlarını da taşıyor (`oncekiIller`,
+`oncekiGun`). Uygulamanın ana sayfası "düne göre yüzde kaç" için yalnızca
+bunu okuyor; geçmiş belgesinden hesaplasaydı ilin 10 yıllık serisini
+(~260 KB) her açılışta indirmesi gerekirdi. Gün değişmediyse eldeki önceki
+gün korunuyor: aynı gün ikinci çalıştırma farkı sıfırlardı.
+
 Aynı çalışma günün fiyatını geçmişe de ekler:
 `yakitFiyatlari/gecmis/iller/{IL}` → `{ gunler: { 'YYYY-MM-DD': {b,m,l} } }`.
 İl başına tek belge, gün başına değil — uygulamanın iki sorusu da tek il

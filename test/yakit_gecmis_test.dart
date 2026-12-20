@@ -81,6 +81,64 @@ void main() {
     });
   });
 
+  // Ana sayfa basligi bu sinifi kullaniyor: gecmis serisini degil,
+  // `guncel` belgesindeki son iki gunu okuyor.
+  group('YakitGunlukOzet', () {
+    const bugun = {
+      YakitTuru.motorin: 88.0,
+      YakitTuru.benzin: 77.0,
+      YakitTuru.lpg: 46.5,
+    };
+
+    test('onceki gun varsa degisim hesaplar', () {
+      const ozet = YakitGunlukOzet(
+        bugun: bugun,
+        onceki: {
+          YakitTuru.motorin: 80.0,
+          YakitTuru.benzin: 77.0,
+          YakitTuru.lpg: 50.0,
+        },
+      );
+      expect(ozet.degisim(YakitTuru.motorin)!.yuzde, closeTo(10, 0.001));
+      expect(ozet.degisim(YakitTuru.benzin)!.degismedi, isTrue);
+      expect(ozet.degisim(YakitTuru.lpg)!.artti, isFalse);
+    });
+
+    // Ilk gun ya da panel henuz onceki gunu yazmadiysa: %0 degil, hic.
+    test('onceki gun yoksa degisim null', () {
+      const ozet = YakitGunlukOzet(bugun: bugun);
+      for (final t in YakitTuru.values) {
+        expect(ozet.degisim(t), isNull, reason: t.name);
+      }
+    });
+
+    test('onceki gunde o yakit yoksa o turde degisim null', () {
+      const ozet = YakitGunlukOzet(
+        bugun: bugun,
+        onceki: {
+          YakitTuru.motorin: 80.0,
+          YakitTuru.benzin: null,
+          YakitTuru.lpg: null,
+        },
+      );
+      expect(ozet.degisim(YakitTuru.motorin), isNotNull);
+      expect(ozet.degisim(YakitTuru.benzin), isNull);
+      expect(ozet.degisim(YakitTuru.lpg), isNull);
+    });
+
+    test('hicbir fiyat yoksa bos', () {
+      const bos = YakitGunlukOzet(
+        bugun: {
+          YakitTuru.motorin: null,
+          YakitTuru.benzin: null,
+          YakitTuru.lpg: null,
+        },
+      );
+      expect(bos.bos, isTrue);
+      expect(const YakitGunlukOzet(bugun: bugun).bos, isFalse);
+    });
+  });
+
   group('YakitTuru adlari', () {
     test('kisa ad basliga sigacak kadar kisa', () {
       for (final t in YakitTuru.values) {

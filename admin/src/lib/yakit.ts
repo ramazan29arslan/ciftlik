@@ -194,20 +194,64 @@ export async function yakitFiyatlariniGuncelle(): Promise<YakitSonucu> {
     };
   }
 
-  await adminDb
-    .collection(BELGE_YOLU.koleksiyon)
-    .doc(BELGE_YOLU.belge)
-    .set({
-      iller,
-      ilSayisi,
-      kaynak: KAYNAK_ADI,
-      kaynakUrl: KAYNAK_URL,
-      guncellendi: FieldValue.serverTimestamp(),
-    });
+  const gun = bugununTarihi();
+  const belge = adminDb.collection(BELGE_YOLU.koleksiyon).doc(BELGE_YOLU.belge);
 
-  const gun = await gecmiseYaz(iller);
+  // Bir onceki gunun fiyatlari da ayni belgeye yaziliyor.
+  //
+  // Ana sayfadaki "dune gore yuzde kac" icin uygulamanin tek ihtiyaci bu.
+  // Gecmis belgesinden hesaplasaydi ilin 10 yillik serisini (~260 KB) her
+  // acilista indirmesi gerekirdi; buradan geliyor ve zaten okudugu belge
+  // oldugu icin ek okuma yok.
+  const oncekiVeri = await onceyiHazirla(belge, gun, iller);
+
+  await belge.set({
+    iller,
+    ilSayisi,
+    gun,
+    ...oncekiVeri,
+    kaynak: KAYNAK_ADI,
+    kaynakUrl: KAYNAK_URL,
+    guncellendi: FieldValue.serverTimestamp(),
+  });
+
+  await gecmiseYaz(iller, gun);
 
   return { ilSayisi, yazildi: true, gun };
+}
+
+/**
+ * Belgeye yazilacak "onceki gun" alanlari.
+ *
+ * Gun degismediyse eldeki onceki gun korunuyor: cron ayni gun ikinci kez
+ * calisirsa bugunun fiyatlari "dun" yerine gecip farki sifirlardi.
+ */
+async function onceyiHazirla(
+  belge: FirebaseFirestore.DocumentReference,
+  gun: string,
+  iller: Record<string, IlFiyati>,
+): Promise<{ oncekiIller?: Record<string, IlFiyati>; oncekiGun?: string }> {
+  const mevcut = (await belge.get()).data();
+  if (!mevcut) return {};
+
+  const oncekiGun = mevcut.gun as string | undefined;
+
+  // Ilk yazim: belgede henuz gun yok, karsilastirilacak bir sey de yok.
+  if (!oncekiGun) return {};
+
+  if (oncekiGun === gun) {
+    return {
+      oncekiIller: mevcut.oncekiIller as Record<string, IlFiyati> | undefined,
+      oncekiGun: mevcut.oncekiGun as string | undefined,
+    };
+  }
+
+  // Gun degisti: dunku "bugun" artik "dun".
+  void iller;
+  return {
+    oncekiIller: mevcut.iller as Record<string, IlFiyati>,
+    oncekiGun,
+  };
 }
 
 /**
@@ -217,8 +261,10 @@ export async function yakitFiyatlariniGuncelle(): Promise<YakitSonucu> {
  * Gecmis yazimi basarisiz olursa guncel fiyat yine de yazilmis oluyor:
  * uygulamanin bugunku isi gecmise bagli degil.
  */
-async function gecmiseYaz(iller: Record<string, IlFiyati>): Promise<string> {
-  const gun = bugununTarihi();
+async function gecmiseYaz(
+  iller: Record<string, IlFiyati>,
+  gun: string,
+): Promise<string> {
   const kok = adminDb
     .collection(GECMIS_YOLU.koleksiyon)
     .doc(GECMIS_YOLU.belge)

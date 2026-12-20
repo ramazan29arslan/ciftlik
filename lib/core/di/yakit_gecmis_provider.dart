@@ -3,10 +3,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/yakit_fiyat_servisi.dart';
 import 'settings_provider.dart';
 
-/// Kullanicinin ilindeki gunluk yakit fiyati gecmisi.
+/// Ana sayfa basligindaki yakit ozeti: guncel fiyat ve dune gore degisim.
 ///
-/// Hem baslitaki ozet hem de gecmis sayfasi bunu kullaniyor: ikisi de ayni
-/// ilin ayni belgesini istiyor, Riverpod tek okumayi paylastiriyor.
+/// `yakitFiyatlari/guncel` belgesinden geliyor — panel bir onceki gunu de
+/// oraya yaziyor. Belge ~9 KB ve uygulamanin zaten okudugu belge.
+///
+/// Gecmis serisinden hesaplanmiyor: ilin 10 yillik kaydi ~260 KB ve her
+/// acilista inmesi gerekirdi. Basligin tek ihtiyaci son iki gun.
+final yakitOzetiProvider = FutureProvider<YakitGunlukOzet?>((ref) async {
+  final il = ref.watch(settingsProvider.select((a) => a.il));
+  if (il.trim().isEmpty) return null;
+  return YakitFiyatServisi.ozetIcin(il);
+});
+
+/// Kullanicinin ilindeki gunluk yakit fiyati gecmisi — 10 yila kadar.
+///
+/// **Yalnizca Yakit Fiyatlari sayfasi kullaniyor.** FutureProvider tembel:
+/// ilk izlenene kadar calismiyor, dolayisiyla bu ~260 KB uygulama
+/// acilisinda degil, kullanici sayfayi actiginda iniyor. Basliga baglamak
+/// her acilisi bu indirmeye bagimli hale getirirdi.
 ///
 /// Il secili degilse bos liste donuyor; cagiran taraf "veri yok" ile
 /// "il yok" arasinda ayrim yapmak zorunda kalmasin diye hata atmiyor.
@@ -14,54 +29,4 @@ final yakitGecmisiProvider = FutureProvider<List<GunlukYakit>>((ref) async {
   final il = ref.watch(settingsProvider.select((a) => a.il));
   if (il.trim().isEmpty) return const [];
   return YakitGecmisServisi.ilIcin(il);
-});
-
-/// Baslikta gosterilen ozet: her yakit turu icin son fiyat ve bir onceki
-/// kayda gore degisim.
-class YakitOzeti {
-  /// Kaydin ait oldugu gun. Baslikta gosterilmiyor ama bayatligi
-  /// anlamak icin gerekiyor.
-  final DateTime? gun;
-
-  /// Karsilastirmanin dayandigi onceki kayit gunu. Tek gunluk kayit
-  /// varken null — o zaman degisim de gosterilmiyor.
-  final DateTime? oncekiGun;
-
-  final Map<YakitTuru, double?> fiyat;
-  final Map<YakitTuru, YakitDegisim?> degisim;
-
-  const YakitOzeti({
-    this.gun,
-    this.oncekiGun,
-    this.fiyat = const {},
-    this.degisim = const {},
-  });
-
-  bool get bos => fiyat.values.every((f) => f == null);
-}
-
-/// Gecmisin son iki kaydindan ozet uretir.
-///
-/// "Bir gun oncesi" yerine "bir onceki kayit": panel gunde bir yaziyor ama
-/// bir gun atlanirsa (dagitim, kaynak sayfasi coktu) onceki kayitla
-/// karsilastirmak, hic karsilastirmamaktan dogru.
-final yakitOzetiProvider = Provider<AsyncValue<YakitOzeti>>((ref) {
-  return ref.watch(yakitGecmisiProvider).whenData((liste) {
-    if (liste.isEmpty) return const YakitOzeti();
-
-    final son = liste.last;
-    final onceki = liste.length >= 2 ? liste[liste.length - 2] : null;
-
-    return YakitOzeti(
-      gun: son.gun,
-      oncekiGun: onceki?.gun,
-      fiyat: {for (final t in YakitTuru.values) t: son.tur(t)},
-      degisim: {
-        for (final t in YakitTuru.values)
-          t: onceki == null
-              ? null
-              : YakitDegisim.arasinda(onceki.tur(t), son.tur(t)),
-      },
-    );
-  });
 });

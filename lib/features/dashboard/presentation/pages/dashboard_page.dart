@@ -2581,8 +2581,9 @@ class _YakitOzetiSeridi extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ozet = ref.watch(yakitOzetiProvider);
 
-    // Il secilmemisse ya da kayit yoksa yer kaplamiyor: bos sutunlar
-    // basliga bos bir tablo iskeletinden baska bir sey katmaz.
+    // Il secilmemisse, kayit yoksa ya da henuz yukleniyorsa yer kaplamiyor.
+    // Bos sutunlar basliga bos bir tablo iskeletinden baska bir sey katmaz,
+    // yukleniyor gostergesi de basligi titretirdi.
     final veri = ozet.asData?.value;
     if (veri == null || veri.bos) return const SizedBox.shrink();
 
@@ -2591,13 +2592,13 @@ class _YakitOzetiSeridi extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final tur in YakitTuru.values)
-          if (veri.fiyat[tur] != null)
+          if (veri.bugun[tur] != null)
             Padding(
               padding: const EdgeInsets.only(left: 10),
               child: _YakitSutunu(
                 tur: tur,
-                fiyat: veri.fiyat[tur]!,
-                degisim: veri.degisim[tur],
+                fiyat: veri.bugun[tur]!,
+                degisim: veri.degisim(tur),
               ),
             ),
       ],
