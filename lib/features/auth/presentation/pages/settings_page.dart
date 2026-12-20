@@ -141,9 +141,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             .read(settingsProvider.notifier)
             .konumuAyarla(il: il, ilce: _ilce);
         if (ref.read(settingsProvider).yakitOtomatik) {
+          // zorla: il degisti, eldeki fiyat eski ile ait. 12 saatlik
+          // tazelik korumasi burada yanlis karar verirdi.
           final oldu = await ref
               .read(settingsProvider.notifier)
-              .yakitiIldenGuncelle();
+              .yakitiIldenGuncelle(zorla: true);
           if (oldu && mounted) _fiyatAlanlariniTazele();
         }
       } catch (e) {
@@ -328,9 +330,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           .read(settingsProvider.notifier)
                           .update(yakitOtomatik: acik);
                       if (acik) {
+                        // zorla: kullanici anahtari acarak fiyati acikca
+                        // istedi; elle girdigi deger yerine guncel fiyat
+                        // gelmeli.
                         final oldu = await ref
                             .read(settingsProvider.notifier)
-                            .yakitiIldenGuncelle();
+                            .yakitiIldenGuncelle(zorla: true);
                         if (oldu && mounted) _fiyatAlanlariniTazele();
                       }
                     },

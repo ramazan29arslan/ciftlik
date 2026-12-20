@@ -327,8 +327,13 @@ class _LoginPageState extends ConsumerState<LoginPage>
               ],
 
               // ── Tab içerikleri ───────────────────────────────────────
+              //
+              // Yukseklik sekmeye gore: kayit formunda il ve ilce secimi de
+              // var, giris formunun yuksekligine sigmiyor. Tek sabit deger
+              // kullanilsaydi ya kayit formu tasardi ya da giris formunun
+              // altinda bos alan kalirdi.
               SizedBox(
-                height: 480,
+                height: isLoginTab ? 480 : 620,
                 child: TabBarView(
                   controller: _tabController,
                   children: [_buildLoginForm(), _buildRegisterForm()],
@@ -459,7 +464,10 @@ class _LoginPageState extends ConsumerState<LoginPage>
     return Form(
       key: _registerFormKey,
       child: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
+        // Kaydirma acik: dogrulama hatalari belirince alanlar uzuyor,
+        // kucuk ekranda ya da buyuk yazi tipi ayarinda sabit yukseklik
+        // yetmeyebiliyor. Normalde kaydirmaya gerek kalmiyor.
+        physics: const ClampingScrollPhysics(),
         child: Column(
           children: [
             TextFormField(

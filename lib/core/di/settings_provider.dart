@@ -179,6 +179,16 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     if (!state.ilBiliniyor) return false;
     if (!state.yakitOtomatik && !zorla) return false;
 
+    // Panel gunde bir guncelliyor; her acilista yeniden cekmenin anlami
+    // yok. Kullanicinin mobil verisini ve pilini bosa harcamasin.
+    // "Simdi guncelle" bunu atliyor (zorla).
+    final son = state.yakitGuncellendi;
+    if (!zorla &&
+        son != null &&
+        DateTime.now().difference(son) < const Duration(hours: 12)) {
+      return false;
+    }
+
     final fiyat = await YakitFiyatServisi.ilIcin(state.il);
     if (fiyat == null || fiyat.bos) return false;
 
