@@ -66,3 +66,43 @@ GOOGLE_APPLICATION_CREDENTIALS=../serviceAccount.json
 
 Servis hesabı anahtarı tüm veritabanına tam yetkilidir; yalnızca Vercel
 ortam değişkenlerinde durur, depoya asla girmez.
+
+## Vercel'e çıkmak
+
+Panel sunucu tarafında Firebase Admin SDK kullanıyor; bu yüzden Node
+çalışma zamanı gerekiyor (Edge'de çalışmaz) ve servis hesabı anahtarı
+yalnız ortam değişkeni olarak durmalı, asla depoda değil.
+
+1. **Depoyu GitHub'a gönderin** (henüz gönderilmediyse).
+2. Vercel'de **New Project** → depoyu seçin.
+3. **Root Directory**'yi `admin` yapın. Bu adım atlanırsa Vercel kök
+   dizindeki Flutter projesini derlemeye çalışır ve başarısız olur.
+4. Ortam değişkenlerini hazırlayın:
+
+   ```
+   node scripts/vercel-degiskenleri.mjs https://panel-adresiniz.vercel.app
+   ```
+
+   Çıktıyı Settings → Environment Variables'a girin. `FIREBASE_PRIVATE_KEY`
+   tek satır, `\n` kaçışlarıyla ve tırnaksız olmalı.
+5. Deploy. İlk açılışta `/giris` gelir.
+
+### Gece temizliği
+
+`vercel.json` her gece 03:00'te `/api/temizlik` adresini çağırır: saklama
+süresi dolmuş hesap ve çiftlikleri kalıcı olarak siler. Uç nokta
+`CRON_SECRET` ister; değişken tanımlı değilse temizlik hiç çalışmaz —
+korumasız bir silme ucu, açık bir silme düğmesidir.
+
+Cron yalnızca Production dağıtımında çalışır; Preview dağıtımlarında
+çalışmaz, dolayısıyla deneme ortamı canlı veriyi silmez.
+
+### Yetkilendirme nerede?
+
+Firestore kuralları yöneticiye hiçbir ayrıcalık tanımıyor — kurallar
+açısından yönetici hesabı sıradan bir kullanıcı. Panel verinin tamamını
+Admin SDK ile okuyor ve Admin SDK kuralları tümüyle atlıyor.
+
+Bunun anlamı: **yetki denetiminin tamamı panel kodunda.** `requireSession`
+ve `requireSuper` atlanırsa veritabanında onu durduracak ikinci bir
+savunma yok. Yeni sayfa eklerken ilk satır bu çağrılardan biri olmalı.
