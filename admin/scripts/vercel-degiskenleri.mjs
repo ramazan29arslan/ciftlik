@@ -8,8 +8,19 @@
  *   node scripts/vercel-degiskenleri.mjs [panel-adresi]
  */
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+/** .env.local'deki bir degeri oku. Yoksa null. */
+function yereldenOku(ad) {
+  const yol = resolve('.env.local');
+  if (!existsSync(yol)) return null;
+  for (const satir of readFileSync(yol, 'utf8').split('\n')) {
+    const [anahtar, ...kalan] = satir.split('=');
+    if (anahtar?.trim() === ad) return kalan.join('=').trim() || null;
+  }
+  return null;
+}
 
 const anahtarYolu = resolve(process.argv[3] ?? '../serviceAccount.json');
 const panelAdresi = process.argv[2] ?? 'https://PANEL-ADRESINIZ.vercel.app';
@@ -28,13 +39,18 @@ const satirlar = [
   ['FIREBASE_PROJECT_ID', sa.project_id],
   ['FIREBASE_CLIENT_EMAIL', sa.client_email],
   ['FIREBASE_PRIVATE_KEY', sa.private_key.replace(/\n/g, '\\n')],
-  ['NEXT_PUBLIC_FIREBASE_API_KEY', process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? '(Firebase konsolu > Web uygulaması)'],
+  [
+    'NEXT_PUBLIC_FIREBASE_API_KEY',
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY ??
+      yereldenOku('NEXT_PUBLIC_FIREBASE_API_KEY') ??
+      '(Firebase konsolu > Proje ayarları > Web uygulaması)',
+  ],
   ['NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', `${sa.project_id}.firebaseapp.com`],
   ['NEXT_PUBLIC_FIREBASE_PROJECT_ID', sa.project_id],
   ['NEXT_PUBLIC_PANEL_URL', panelAdresi],
   ['MAIL_FROM_NAME', 'Çiftlik Yönetim'],
   ['MAIL_FROM_EMAIL', 'yonetimciftlik@gmail.com'],
-  ['BREVO_API_KEY', '(Brevo > SMTP & API > API Keys)'],
+  ['BREVO_API_KEY', yereldenOku('BREVO_API_KEY') ?? '(Brevo > SMTP & API > API Keys)'],
   ['MAIL_OPTOUT_SECRET', sir()],
   ['CRON_SECRET', sir()],
 ];
