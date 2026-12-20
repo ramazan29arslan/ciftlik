@@ -152,6 +152,30 @@ korumasız bir silme ucu, açık bir silme düğmesidir.
 Cron yalnızca Production dağıtımında çalışır; Preview dağıtımlarında
 çalışmaz, dolayısıyla deneme ortamı canlı veriyi silmez.
 
+### Yakıt fiyatları
+
+`vercel.json` her gün 05:00 UTC'de `/api/yakit` adresini çağırır: Petrol
+Ofisi'nin açık fiyat sayfasından 81 ilin benzin, motorin ve LPG fiyatını
+alıp `yakitFiyatlari/guncel` belgesine yazar. Uygulama oradan okur.
+
+Neden API değil de sayfa: Türkiye için il bazlı fiyat veren belgelenmiş
+servislerin (CollectAPI vb.) kalıcı ücretsiz katmanı yok. PO'nun
+sayfasında 81 ilin tamamı tek tabloda ve sunucuda üretiliyor, yani günde
+tek istekle hepsi alınıyor.
+
+Bunun bedeli kırılganlık. PO işaretlemeyi değiştirirse ayrıştırma çöker.
+O yüzden yazma koşullu: 70'ten az il ayrıştırılırsa **yazmaz**, eldeki
+veriyi korur ve sebebi yanıtta döndürür. Fiyatlar bayatlar ama yanlış
+olmaz. Uç 200 döner — ayrıştırma bozulması beklenen bir durum, çökme
+değil; cron'u kırmızıya boyamasın diye.
+
+Tek belge kullanılıyor (82 il ≈ 4 KB): uygulama tek okumayla hepsini
+alıyor. İstanbul kaynakta Avrupa/Anadolu diye ikiye ayrılıyor, sade
+`ISTANBUL` anahtarına Avrupa yazılıyor — kullanıcı yaka seçmiyor.
+
+Fiyatlar PO'nun **tavsiye fiyatı**; bayiler farklı satabiliyor. Uygulama
+bunu kullanıcıya değiştirilebilir bir başlangıç değeri olarak sunmalı.
+
 ### Yetkilendirme nerede?
 
 Firestore kuralları yöneticiye hiçbir ayrıcalık tanımıyor — kurallar

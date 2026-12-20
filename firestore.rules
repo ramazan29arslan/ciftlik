@@ -165,6 +165,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Yakit fiyatlari ──────────────────────────
+    // Panel her gun Petrol Ofisi'nin acik fiyat sayfasindan guncelliyor.
+    // Herkese acik bir veri, giris yapan okuyabilir; yazma yalniz
+    // sunucuda (Admin SDK kurallari atliyor). Istemciye yazma acilirsa
+    // bir kullanici butun kullanicilarin gordugu fiyati degistirebilir.
+    match /yakitFiyatlari/{belge} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // ── Kayit dogrulama kodlari ──────────────────
     // Kod ozetleri ve hiz sayaclari. Yalniz sunucu (Admin SDK) yazar ve
     // okur. Istemciye acilirsa kayit dogrulamasi tumuyle anlamsizlasir:
