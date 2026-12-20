@@ -87,9 +87,15 @@ service cloud.firestore {
         && (farmId == request.auth.uid
             || exists(/databases/$(database)/documents/farms/$(farmId)/members/$(request.auth.uid)));
 
-      // Silme: sadece sahip
-      allow delete: if request.auth != null
-        && resource.data.ownerId == request.auth.uid;
+      // Kalici silme istemciye kapali.
+      //
+      // Ciftligin alt koleksiyonlari (animals, vehicles, stockItems ...)
+      // istemciden guvenle silinemez: yarida kalan bir silme, belgesi
+      // olmayan ama verisi duran bir ciftlik birakir — nitekim eski
+      // surumde tam bu oluyordu. Istemci yalnizca `deletedAt` yazarak
+      // silme kuyruguna koyar; kalici silme, alt koleksiyonlar dahil,
+      // sunucudaki temizlik gorevine ait (Admin SDK kurallari atlar).
+      allow delete: if false;
 
       // Alt koleksiyonlar (animals, vehicles, buildings, stock, documents, members ...)
       match /{subcollection}/{docId} {

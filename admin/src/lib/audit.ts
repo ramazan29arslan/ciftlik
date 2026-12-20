@@ -30,12 +30,13 @@ export type AuditAction =
   | 'mail.send'
   | 'announcement.publish'
   | 'feedback.reply'
-  | 'report.resolve';
+  | 'report.resolve'
+  | 'system.purge';
 
 export interface AuditEntry {
   action: AuditAction;
   /** Islemin hedefi: kullanici uid'i, ilan id'si, ciftlik id'si... */
-  targetType: 'user' | 'farm' | 'listing' | 'feedback' | 'report' | 'broadcast';
+  targetType: 'user' | 'farm' | 'listing' | 'feedback' | 'report' | 'broadcast' | 'system';
   targetId: string;
   /** Yonetici bunu neden yapti — yaptirimlarda zorunlu tutuluyor. */
   reason?: string;

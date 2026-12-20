@@ -4,6 +4,7 @@ import { adminAuth, adminDb } from './firebase-admin';
 import {
   DELETED_COLLECTION,
   SANCTIONS_COLLECTION,
+  SILME_BEKLEME_GUNU,
   type Sanction,
   type SanctionStatus,
   type SilmeKaydi,
@@ -711,4 +712,77 @@ export async function sikayetleriGetir(): Promise<SikayetGrubu[]> {
     }))
     // Once bekleyeni cok olanlar: tekrar eden sikayet oncelikli.
     .sort((a, b) => b.bekleyen - a.bekleyen || b.sikayetler.length - a.sikayetler.length);
+}
+
+
+// ── Silme kuyrugu: kullanicinin kendi baslattiklari ──────────
+
+export interface BekleyenSilme {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  deletedAt: string | null;
+  /** Bu tarihten sonra kalici silinir. */
+  purgeAfter: string | null;
+  kalanGun: number;
+}
+
+export interface BekleyenCiftlikSilme {
+  id: string;
+  name: string;
+  deletedBy: string | null;
+  /** 'owner' = ciftlik dogrudan silindi, 'ownerAccount' = sahibi hesabini sildi. */
+  deleteReason: string | null;
+  deletedAt: string | null;
+  purgeAfter: string | null;
+  kalanGun: number;
+}
+
+function kalan(deletedAt: Date | null): { purgeAfter: string | null; kalanGun: number } {
+  if (!deletedAt) return { purgeAfter: null, kalanGun: 0 };
+  const bitis = new Date(deletedAt.getTime() + SILME_BEKLEME_GUNU * 864e5);
+  const gun = Math.ceil((bitis.getTime() - Date.now()) / 864e5);
+  return { purgeAfter: bitis.toISOString(), kalanGun: gun < 0 ? 0 : gun };
+}
+
+/** Kullanicinin uygulamadan kendi baslattigi hesap silmeleri. */
+export async function kendiSilmeTalepleri(): Promise<BekleyenSilme[]> {
+  const snap = await adminDb
+    .collection('userProfiles')
+    .where('accountStatus', '==', 'pendingDelete')
+    .get();
+
+  return snap.docs
+    .map((d) => {
+      const v = d.data();
+      const t = v.deletedAt?.toDate?.() ?? null;
+      return {
+        uid: d.id,
+        email: (v.email as string | undefined) ?? null,
+        displayName: (v.displayName as string | undefined) ?? null,
+        deletedAt: t ? t.toISOString() : null,
+        ...kalan(t),
+      };
+    })
+    .sort((a, b) => a.kalanGun - b.kalanGun);
+}
+
+/** Silme kuyrugundaki ciftlikler. */
+export async function silinecekCiftlikler(): Promise<BekleyenCiftlikSilme[]> {
+  const snap = await adminDb.collection('farms').where('deletedAt', '!=', null).get();
+
+  return snap.docs
+    .map((d) => {
+      const v = d.data();
+      const t = v.deletedAt?.toDate?.() ?? null;
+      return {
+        id: d.id,
+        name: (v.name as string | undefined) ?? '(isimsiz)',
+        deletedBy: (v.deletedBy as string | undefined) ?? null,
+        deleteReason: (v.deleteReason as string | undefined) ?? null,
+        deletedAt: t ? t.toISOString() : null,
+        ...kalan(t),
+      };
+    })
+    .sort((a, b) => a.kalanGun - b.kalanGun);
 }

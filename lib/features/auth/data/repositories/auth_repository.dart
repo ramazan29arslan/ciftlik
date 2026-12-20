@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import '../../../../core/services/hesap_yasam_dongusu.dart';
 import '../../domain/entities/app_user.dart';
 
 class AuthRepository {
@@ -61,42 +62,45 @@ class AuthRepository {
     await _auth.sendPasswordResetEmail(email: email.trim());
   }
 
-  /// Kullanıcının hesap durumunu Firestore'dan kontrol et
+  /// Kullanıcının hesap durumu: active / frozen / pendingDelete.
+  ///
+  /// Eskiden `users` koleksiyonundan okunuyordu; orada hiç belge yoktu ve
+  /// yönetim paneli de orayı görmüyordu. Tek kaynak artık `userProfiles`.
   Future<String?> getUserAccountStatus(String uid) async {
     try {
-      final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      final doc =
+          await FirebaseFirestore.instance.collection('userProfiles').doc(uid).get();
       return doc.data()?['accountStatus'] as String?;
     } catch (_) {
       return null;
     }
   }
 
-  /// Kullanıcı hesabını dondur — Firestore'a yaz ve çıkış yap
+  /// Hesabı dondur ve çıkış yap. Veri silinmez.
   Future<void> freezeAccount(String uid) async {
-    await FirebaseFirestore.instance.collection('users').doc(uid).set({
-      'accountStatus': 'frozen',
-      'frozenAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    await HesapYasamDongusu().hesapDondur(uid);
     await signOut();
   }
 
-  /// Donmuş hesabı aktif et (login sırasında çağrılır)
-  Future<void> reactivateAccount(String uid) async {
-    await FirebaseFirestore.instance.collection('users').doc(uid).set({
-      'accountStatus': 'active',
-      'frozenAt': null,
-      'reactivatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+  /// Hesabı silinmek üzere işaretle ve çıkış yap.
+  ///
+  /// Veriler [HesapYasamDongusu.saklamaGunu] gün saklanır; bu süre içinde
+  /// tekrar giriş yapılırsa hesap ve hesapla birlikte kapanan çiftlikler
+  /// geri gelir.
+  Future<void> requestAccountDeletion(String uid) async {
+    await HesapYasamDongusu().hesapSilmeyiBaslat(uid);
+    await signOut();
   }
 
-  /// Login sırasında dondurulmuş hesap kontrolü
+  /// Donmuş ya da silinmek üzere işaretlenmiş hesabı geri aç.
+  Future<void> reactivateAccount(String uid) async {
+    await HesapYasamDongusu().giristeGeriAl(uid);
+  }
+
+  /// Login sırasında bekleyen dondurma/silme isteğini geri alır.
   Future<AppUser> signInWithEmailChecked(String email, String password) async {
     final user = await signInWithEmail(email, password);
-    final status = await getUserAccountStatus(user.uid);
-    if (status == 'frozen') {
-      // Donmuş hesap → otomatik aktifleştir (kullanıcı tekrar giriş yaptı)
-      await reactivateAccount(user.uid);
-    }
+    await HesapYasamDongusu().giristeGeriAl(user.uid);
     return user;
   }
 

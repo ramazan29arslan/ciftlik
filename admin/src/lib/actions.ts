@@ -13,6 +13,7 @@ import {
   girisiKapali,
   type SanctionStatus,
 } from './sanctions';
+import { kullaniciyiTemizle } from './temizlik';
 
 export interface Sonuc {
   tamam: boolean;
@@ -279,53 +280,9 @@ export async function kullaniciyiKaliciSil(uid: string, gerekce: string): Promis
     return hata('Önce hesabı silinmek üzere işaretleyin; kalıcı silme o kuyruktan yapılır.');
   }
 
-  const silinenCiftlikler: string[] = [];
-  const sahipsizKalanlar: string[] = [];
-
-  // 1) Sahibi oldugu ciftlikler
-  const ciftlikler = await adminDb.collection('farms').where('ownerId', '==', uid).get();
-  for (const c of ciftlikler.docs) {
-    const uyeler = await c.ref.collection('members').count().get();
-    if (uyeler.data().count > 1) {
-      // Baskalari da var: ciftligi silmek onlarin verisini de silerdi.
-      sahipsizKalanlar.push(c.id);
-      await c.ref.collection('members').doc(uid).delete().catch(() => {});
-      continue;
-    }
-    await adminDb.recursiveDelete(c.ref);
-    await kova()
-      .deleteFiles({ prefix: `farms/${c.id}/` })
-      .catch(() => {});
-    silinenCiftlikler.push(c.id);
-  }
-
-  // 2) Uye oldugu ama sahibi olmadigi ciftliklerden cikar
-  const profil = (await adminDb.collection('userProfiles').doc(uid).get()).data() ?? {};
-  for (const farmId of (profil.farmIds as string[] | undefined) ?? []) {
-    if (silinenCiftlikler.includes(farmId)) continue;
-    await adminDb
-      .collection('farms')
-      .doc(farmId)
-      .collection('members')
-      .doc(uid)
-      .delete()
-      .catch(() => {});
-  }
-
-  // 3) Ilanlar ve fotograflari
-  const ilanlar = await adminDb.collection('listings').where('sellerUserId', '==', uid).get();
-  const toplu = adminDb.batch();
-  ilanlar.docs.forEach((d) => toplu.delete(d.ref));
-  await toplu.commit();
-  await kova()
-    .deleteFiles({ prefix: `listings/${uid}/` })
-    .catch(() => {});
-
-  // 4) Profil, yaptirim kaydi ve Auth hesabi
-  await adminDb.collection('userProfiles').doc(uid).delete().catch(() => {});
-  await adminDb.collection(SANCTIONS_COLLECTION).doc(uid).delete().catch(() => {});
-  await adminAuth.deleteUser(uid).catch(() => {});
-  await adminDb.collection(DELETED_COLLECTION).doc(uid).delete();
+  // Sahibi oldugu ciftlikler, baska uyeleri olsa bile silinir: sahip
+  // ciftligi devretmeden hesabini kapatiyorsa ciftlik de kapanir.
+  const { silinenCiftlikler, silinenIlan } = await kullaniciyiTemizle(uid);
 
   // Gunluk kaydi kaliyor: kimin ne zaman neden sildigi silinmemeli.
   await recordAudit(oturum, {
@@ -333,12 +290,7 @@ export async function kullaniciyiKaliciSil(uid: string, gerekce: string): Promis
     targetType: 'user',
     targetId: uid,
     reason: gerekce.trim(),
-    details: {
-      kalici: true,
-      silinenCiftlikler,
-      sahipsizKalanCiftlikler: sahipsizKalanlar,
-      silinenIlan: ilanlar.size,
-    },
+    details: { kalici: true, silinenCiftlikler, silinenIlan },
   });
 
   revalidatePath('/kullanicilar');
@@ -347,8 +299,8 @@ export async function kullaniciyiKaliciSil(uid: string, gerekce: string): Promis
   return {
     tamam: true,
     mesaj:
-      sahipsizKalanlar.length > 0
-        ? `Hesap kalıcı olarak silindi. ${sahipsizKalanlar.length} çiftlik sahipsiz kaldı, devredilmesi gerekiyor.`
+      silinenCiftlikler.length > 0
+        ? `Hesap kalıcı olarak silindi. ${silinenCiftlikler.length} çiftlik de verisiyle birlikte silindi.`
         : 'Hesap ve tüm verisi kalıcı olarak silindi.',
   };
 }

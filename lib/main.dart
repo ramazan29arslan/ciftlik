@@ -9,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
+import 'core/services/hesap_yasam_dongusu.dart';
 import 'core/services/platform_kaydi.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
@@ -35,7 +36,10 @@ void main() async {
   // Giriste ve oturum geri yuklendiginde platformu kaydet; yonetim paneli
   // kullanicinin hangi isletim sisteminden geldigini buradan okuyor.
   FirebaseAuth.instance.authStateChanges().listen((kullanici) {
-    if (kullanici != null) PlatformKaydi.yaz();
+    if (kullanici == null) return;
+    PlatformKaydi.yaz();
+    // Bekleyen silme/dondurma isteği varsa giriş onu geri alır.
+    HesapYasamDongusu().giristeGeriAl(kullanici.uid);
   });
   await initializeDateFormatting('tr_TR', null);
   await Hive.initFlutter();

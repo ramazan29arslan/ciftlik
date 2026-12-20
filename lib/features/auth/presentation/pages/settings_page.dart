@@ -11,6 +11,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../providers/auth_provider.dart';
 import 'farm_activity_log_page.dart';
 import 'feedback_page.dart';
+import '../../../../core/services/hesap_yasam_dongusu.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -295,6 +296,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     leading: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: AppColors.errorLight, borderRadius: BorderRadius.circular(8)),
+                      child: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 18),
+                    ),
+                    title: const Text('Hesabı Sil', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                    subtitle: Text(
+                      'Verileriniz ${HesapYasamDongusu.saklamaGunu} gün saklanır',
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+                    onTap: () => _showDeleteAccountDialog(context),
+                  ),
+                  const Divider(height: 1, indent: 52),
+                  ListTile(
+                    leading: Container(
+                      width: 36, height: 36,
+                      decoration: BoxDecoration(color: AppColors.errorLight, borderRadius: BorderRadius.circular(8)),
                       child: const Icon(Icons.logout_rounded, color: AppColors.error, size: 18),
                     ),
                     title: const Text('Çıkış Yap', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.error)),
@@ -311,6 +327,41 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             const SizedBox(height: 32),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hesabı Sil'),
+        content: Text(
+          'Hesabınız ve sahibi olduğunuz çiftlikler kapatılacak.\n\n'
+          'Verileriniz ${HesapYasamDongusu.saklamaGunu} gün saklanır. Bu süre içinde '
+          'tekrar giriş yaparsanız her şey geri gelir. Giriş yapmazsanız '
+          'süre sonunda kalıcı olarak silinir.\n\n'
+          'Çiftliğinizi başka birine devretmek istiyorsanız silmeden önce '
+          'devredin — aksi hâlde çiftlik de kapanır.',
+          style: const TextStyle(fontSize: 14, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Vazgeç'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final uid = ref.read(currentUserIdProvider);
+              if (uid == null) return;
+              await ref.read(authRepositoryProvider).requestAccountDeletion(uid);
+              if (context.mounted) context.go(AppRoutes.login);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Hesabı Sil', style: TextStyle(color: Colors.white)),
+          ),
+        ],
       ),
     );
   }

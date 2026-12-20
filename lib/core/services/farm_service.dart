@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/farm_models.dart';
+import 'hesap_yasam_dongusu.dart';
 
 class FarmService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -240,15 +241,38 @@ class FarmService {
     await _db.collection('userProfiles').doc(userId).update({'activeFarmId': farmId});
   }
 
-  // ── Çiftliği tamamen sil (sadece sahip) ───────────────
+  // ── Çiftliği sil (sadece sahip) ───────────────────────
+  /// Çiftliği silinmek üzere işaretler.
+  ///
+  /// Belge hemen silinmiyor; [HesapYasamDongusu.saklamaGunu] gün silme
+  /// kuyruğunda bekliyor ve geri alınabiliyor. Süre dolunca sunucudaki
+  /// temizlik görevi çiftliği alt koleksiyonlarıyla birlikte siliyor.
+  ///
+  /// Eski sürüm çiftlik belgesini doğrudan siliyordu ama hayvan, araç,
+  /// stok gibi alt koleksiyonlara dokunmuyordu: o kayıtlar erişilemez
+  /// biçimde veritabanında kalıyordu. Alt koleksiyonlar istemciden
+  /// güvenle silinemez (yarıda kalırsa yine artık veri olur), bu yüzden
+  /// kalıcı silme sunucuya ait.
   Future<void> deleteFarm(String farmId, String ownerId) async {
-    // 1. Tüm üyeleri getir ve profillerini güncelle
     final membersSnap = await _members(farmId).get();
-    final memberIds = membersSnap.docs.map((d) => d.id).toList();
 
-    // Her üyenin profilinden bu çiftliği kaldır
-    for (final memberId in memberIds) {
-      await _db.collection('userProfiles').doc(memberId).set(
+    final toplu = _db.batch();
+
+    toplu.set(
+      _farmDoc(farmId),
+      {
+        'deletedAt': FieldValue.serverTimestamp(),
+        'deletedBy': ownerId,
+        'deleteReason': HesapYasamDongusu.nedenCiftlik,
+      },
+      SetOptions(merge: true),
+    );
+
+    // Üyelerin listesinden hemen düşsün: silinmiş çiftlik kimsenin
+    // ekranında durmamalı. Geri alınırsa üyelikler zaten duruyor.
+    for (final uye in membersSnap.docs) {
+      toplu.set(
+        _db.collection('userProfiles').doc(uye.id),
         {
           'farmIds': FieldValue.arrayRemove([farmId]),
           'activeFarmId': FieldValue.delete(),
@@ -257,14 +281,9 @@ class FarmService {
       );
     }
 
-    // 2. Tüm üye dökümanlarını sil
-    final memberBatch = _db.batch();
-    for (final doc in membersSnap.docs) {
-      memberBatch.delete(doc.reference);
-    }
-    await memberBatch.commit();
+    await toplu.commit();
 
-    // 3. Bu çiftliğe ait davet kodlarını iptal et
+    // Davet kodları hemen kapansın; silinmiş çiftliğe katılım olmamalı.
     final invitesSnap = await _db
         .collection('farmInvites')
         .where('farmId', isEqualTo: farmId)
@@ -272,13 +291,58 @@ class FarmService {
     if (invitesSnap.docs.isNotEmpty) {
       final inviteBatch = _db.batch();
       for (final doc in invitesSnap.docs) {
-        inviteBatch.delete(doc.reference);
+        inviteBatch.update(doc.reference, {'status': 'expired'});
       }
       await inviteBatch.commit();
     }
+  }
 
-    // 4. Çiftlik dökümanını sil
-    await _farmDoc(farmId).delete();
+  /// Silme kuyruğundaki çiftliği geri al. Süre dolmuşsa reddeder.
+  Future<void> restoreFarm(String farmId) async {
+    final snap = await _farmDoc(farmId).get();
+    final veri = snap.data() as Map<String, dynamic>?;
+    if (veri == null || veri['deletedAt'] == null) return;
+    if (HesapYasamDongusu.suresiDoldu(veri['deletedAt'])) {
+      throw Exception('Bu çiftliğin saklama süresi doldu, geri alınamaz.');
+    }
+
+    final membersSnap = await _members(farmId).get();
+    final toplu = _db.batch();
+
+    toplu.set(
+      _farmDoc(farmId),
+      {
+        'deletedAt': FieldValue.delete(),
+        'deletedBy': FieldValue.delete(),
+        'deleteReason': FieldValue.delete(),
+      },
+      SetOptions(merge: true),
+    );
+
+    for (final uye in membersSnap.docs) {
+      toplu.set(
+        _db.collection('userProfiles').doc(uye.id),
+        {
+          'farmIds': FieldValue.arrayUnion([farmId]),
+        },
+        SetOptions(merge: true),
+      );
+    }
+
+    await toplu.commit();
+  }
+
+  /// Kullanıcının silme kuyruğundaki çiftlikleri.
+  Future<List<FarmInfo>> silinmeyiBekleyenler(String userId) async {
+    final snap = await _db
+        .collection('farms')
+        .where('deletedBy', isEqualTo: userId)
+        .get();
+    return snap.docs
+        .where((d) => d.data()['deletedAt'] != null)
+        .where((d) => !HesapYasamDongusu.suresiDoldu(d.data()['deletedAt']))
+        .map((d) => FarmInfo.fromFirestore(d.data(), d.id))
+        .toList();
   }
 
   // ── Davet kodunu iptal et ──────────────────────────────
@@ -315,8 +379,10 @@ class FarmService {
   Stream<FarmInfo?> farmStream(String farmId) async* {
     try {
       await for (final snap in _farmDoc(farmId).snapshots()) {
-        yield snap.exists
-            ? FarmInfo.fromFirestore(snap.data()! as Map<String, dynamic>, snap.id)
+        final veri = snap.data() as Map<String, dynamic>?;
+        // Silme kuyruğundaki çiftlik yokmuş gibi davranır.
+        yield snap.exists && veri != null && veri['deletedAt'] == null
+            ? FarmInfo.fromFirestore(veri, snap.id)
             : null;
       }
     } catch (_) {
@@ -366,10 +432,14 @@ class FarmService {
     final docs = await Future.wait(
       farmIds.map((id) => _farmDoc(id).get()),
     );
-    return docs
-        .where((d) => d.exists)
-        .map((d) => FarmInfo.fromFirestore(d.data()! as Map<String, dynamic>, d.id))
-        .toList();
+    final sonuc = <FarmInfo>[];
+    for (final d in docs) {
+      final veri = d.data() as Map<String, dynamic>?;
+      if (!d.exists || veri == null) continue;
+      if (veri['deletedAt'] != null) continue; // silme kuyruğundakiler gelmesin
+      sonuc.add(FarmInfo.fromFirestore(veri, d.id));
+    }
+    return sonuc;
   }
 
   // ── Yardımcı ───────────────────────────────────────────

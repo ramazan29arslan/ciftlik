@@ -37,7 +37,13 @@ export const SANCTIONS_COLLECTION = 'userSanctions';
 export const DELETED_COLLECTION = 'deletedUsers';
 
 /** Silinen hesap bu kadar gun sonra gercekten yok edilir. */
-export const SILME_BEKLEME_GUNU = 30;
+/**
+ * Silme isaretinden kalici silmeye kadar gecen sure.
+ *
+ * Uygulamadaki HesapYasamDongusu.saklamaGunu ile ayni olmali:
+ * kullanici "15 gun" gorup panelde 30 gun beklemek tutarsiz olur.
+ */
+export const SILME_BEKLEME_GUNU = 15;
 
 export interface Sanction {
   status: SanctionStatus;
