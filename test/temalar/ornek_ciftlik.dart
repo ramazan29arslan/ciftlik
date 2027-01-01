@@ -354,6 +354,7 @@ GoRouter testYonlendirici(String ilk) {
         AppRoutes.market,
         AppRoutes.marketAdd,
         AppRoutes.login,
+        AppRoutes.farmMembers,
       ])
         duz(y),
       GoRoute(path: AppRoutes.tema, builder: (_, _) => const TemaSecimiPage()),
@@ -404,6 +405,7 @@ Future<ProviderContainer> temaylaAc(
   UygulamaTemasi? tema,
   String yol = AppRoutes.dashboard,
   OrnekCiftlik? ciftlik,
+  List<Override> ekUstler = const [],
   Size ekran = const Size(390, 844),
   EdgeInsets guvenli = const EdgeInsets.only(top: 47, bottom: 34),
 }) async {
@@ -423,7 +425,7 @@ Future<ProviderContainer> temaylaAc(
   final yonlendirici = testYonlendirici(yol);
   addTearDown(yonlendirici.dispose);
   final kap = ProviderContainer(
-    overrides: (ciftlik ?? OrnekCiftlik.dolu()).ustler(prefs),
+    overrides: [...(ciftlik ?? OrnekCiftlik.dolu()).ustler(prefs), ...ekUstler],
   );
   addTearDown(kap.dispose);
   await t.pumpWidget(

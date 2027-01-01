@@ -233,6 +233,13 @@ final digerBildirimlerProvider = Provider<List<AppNotification>>(
   ],
 );
 
+/// Haberin sayfasi: katilma isteginin sonucu uyelere, gerisi bildirimlere.
+void haberiAc(BuildContext context, AppNotification b) => context.push(
+  b.entityType == 'farmRequest'
+      ? AppRoutes.farmMembers
+      : AppRoutes.notifications,
+);
+
 /// "Bugün 2 iş var" / "Bugün iş yok".
 String islerBasligi(List<CiftlikIsi> isler) {
   final bugun = isler.where((i) => i.bugun).length;

@@ -215,7 +215,7 @@ class _AltListe extends ConsumerWidget {
             _Satir(
               ikon: Icons.notifications_rounded,
               yazi: b.title,
-              onTap: () => context.push(AppRoutes.notifications),
+              onTap: () => haberiAc(context, b),
             ),
           if (transferler > 0)
             _Satir(

@@ -73,7 +73,7 @@ class _KupeAnaSayfaState extends ConsumerState<KupeAnaSayfa>
                   _HaberSatiri(
                     ikon: Icons.notifications_rounded,
                     yazi: b.title,
-                    onTap: () => context.push(AppRoutes.notifications),
+                    onTap: () => haberiAc(context, b),
                   ),
                 if (transferler > 0)
                   _HaberSatiri(

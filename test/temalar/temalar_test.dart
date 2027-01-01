@@ -11,6 +11,8 @@ import 'package:ciftlik_yonetim/features/buildings/presentation/pages/buildings_
 import 'package:ciftlik_yonetim/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:ciftlik_yonetim/features/fields/presentation/pages/fields_list_page.dart';
 import 'package:ciftlik_yonetim/features/fields/presentation/providers/fields_provider.dart';
+import 'package:ciftlik_yonetim/features/notifications/domain/entities/app_notification.dart';
+import 'package:ciftlik_yonetim/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:ciftlik_yonetim/features/stock/presentation/pages/stock_list_page.dart';
 import 'package:ciftlik_yonetim/features/temalar/harita/harita_ana_sayfa.dart';
 import 'package:ciftlik_yonetim/features/temalar/harita/harita_iskelet.dart';
@@ -190,6 +192,34 @@ void main() {
       expect(isler.last.aciklama, '6 gün sonra çiçek aşısı yapılacak');
       expect(islerBasligi(isler), 'Bugün 4 iş var');
       expect(islerBasligi(const []), 'Bugün iş yok');
+    });
+
+    testWidgets('is olmayan bildirim ana sayfada ayri satirda', (t) async {
+      final haber = AppNotification(
+        id: 'join_1',
+        farmId: 'f',
+        title: 'Katılma isteğiniz onaylandı',
+        body: 'Komşu çiftliğine geçmek için dokunun',
+        type: NotificationType.general,
+        priority: NotificationPriority.high,
+        entityType: 'farmRequest',
+        scheduledAt: DateTime.now(),
+        createdAt: DateTime.now(),
+      );
+      for (final tema in [UygulamaTemasi.kupe, UygulamaTemasi.harita]) {
+        final kap = await temaylaAc(
+          t,
+          tema: tema,
+          ciftlik: OrnekCiftlik.bos,
+          ekUstler: [
+            notificationsProvider.overrideWith((ref) => [haber]),
+          ],
+        );
+        expect(kap.read(ciftlikIsleriProvider), isEmpty);
+        await t.tap(find.text('Katılma isteğiniz onaylandı'));
+        await _bekle(t);
+        expect(find.text('hedef:/farm-members'), findsOneWidget);
+      }
     });
   });
 
