@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/models/farm_models.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/utils/hata_mesaji.dart';
 import '../providers/farm_provider.dart';
 import '../widgets/ciftliklerim.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -577,8 +578,31 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
         ],
       ),
     );
-    if (confirm == true) {
+    if (confirm != true) return;
+
+    final ad = member.displayName.isNotEmpty
+        ? member.displayName
+        : member.email;
+    try {
       await ref.read(farmServiceProvider).removeMember(farmId, member.userId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$ad çiftlikten çıkarıldı'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Üye çıkarılamadı: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(hataMesaji('$ad çıkarılamadı.', e)),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 

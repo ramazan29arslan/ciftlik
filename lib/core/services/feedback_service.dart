@@ -2,6 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/feedback_model.dart';
 
 class FeedbackService {
+  /// Güvenlik kuralındaki üst sınırla aynı olmalı.
+  static const int enFazlaHarf = 5000;
+
   final _col = FirebaseFirestore.instance.collection('feedback');
 
   Future<void> sendFeedback({

@@ -18,7 +18,7 @@ final userProfileStreamProvider = StreamProvider<UserProfile?>((ref) {
 final activeFarmIdProvider = Provider<String?>((ref) {
   final profile = ref.watch(userProfileStreamProvider).value;
   final userId = ref.watch(currentUserIdProvider);
-  return profile?.activeFarmId ?? userId;
+  return profile?.gecerliCiftlikId ?? userId;
 });
 
 // ── Süper admin mi? ────────────────────────────────────
@@ -32,7 +32,7 @@ final isSuperAdminProvider = Provider<bool>((ref) {
 // Yoksa Stream.value(null) → no-farm view gösterilir, hata olmaz.
 final activeFarmProvider = StreamProvider<FarmInfo?>((ref) {
   final profile = ref.watch(userProfileStreamProvider).value;
-  final farmId = profile?.activeFarmId; // null → çiftlik yok
+  final farmId = profile?.gecerliCiftlikId; // null → çiftlik yok
   if (farmId == null) return Stream.value(null);
   return ref.watch(farmServiceProvider).farmStream(farmId);
 });

@@ -89,6 +89,16 @@ class UserProfile {
     this.isSuperAdmin = false,
   });
 
+  /// Etkin çiftlik, kullanıcı hâlâ üyesiyse; değilse null.
+  ///
+  /// Bir üyeyi çıkaran yönetici, o kişinin profilinden yalnızca
+  /// `farmIds` kaydını silebiliyor; hangi çiftliği açık tuttuğunu
+  /// göremediği için `activeFarmId` eski çiftliği göstermeye devam
+  /// ediyor. Olduğu gibi kullanılırsa çıkarılan kişinin her ekranı
+  /// artık okuyamadığı bir çiftliğe bakar ve boş kalır.
+  String? get gecerliCiftlikId =>
+      farmIds.contains(activeFarmId) ? activeFarmId : null;
+
   factory UserProfile.fromFirestore(Map<String, dynamic> data, String userId) {
     return UserProfile(
       userId: userId,
