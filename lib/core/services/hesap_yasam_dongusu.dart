@@ -41,10 +41,13 @@ class HesapYasamDongusu {
   ///
   /// Çağıran taraf bundan sonra çıkış yapmalı.
   Future<void> hesapSilmeyiBaslat(String uid) async {
+    // Sunucudan okunuyor: önbellekteki liste eksikse bir çiftlik açık
+    // kalır. Bağlantı yoksa da burada hemen hata alıyoruz; aksi hâlde
+    // yazma kuyrukta bekler ve kullanıcı hiçbir şey görmez.
     final sahipOlduklari = await _db
         .collection('farms')
         .where('ownerId', isEqualTo: uid)
-        .get();
+        .get(const GetOptions(source: Source.server));
 
     final toplu = _db.batch();
 

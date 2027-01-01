@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/farm_models.dart';
 import 'hesap_yasam_dongusu.dart';
 
@@ -229,13 +230,27 @@ class FarmService {
   }
 
   // ── Üyeyi çıkar ───────────────────────────────────────
+  /// Üyeliği siler ve çiftliği o kişinin listesinden düşürür.
+  ///
+  /// Güvenlik kuralı, başkasının profilinde yalnızca bu çiftliğin
+  /// `farmIds` kaydını silmeye izin veriyor; `activeFarmId`'yi
+  /// uygulama geçersiz sayıyor ([UserProfile.gecerliCiftlikId]).
   Future<void> removeMember(String farmId, String userId) async {
     final batch = _db.batch();
     batch.delete(_members(farmId).doc(userId));
     batch.set(_db.collection('userProfiles').doc(userId), {
       'farmIds': FieldValue.arrayRemove([farmId]),
     }, SetOptions(merge: true));
-    await batch.commit();
+    try {
+      await batch.commit();
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+      // Profil yazılamıyorsa üyelik yine de silinebilmeli: kişi kendi
+      // profilinden çiftliği silmiş ya da profili hiç kalmamış olabilir.
+      // Erişimi veren üyelik belgesi; kimse kendini çıkarılamaz
+      // yapamasın. Yetki gerçekten yoksa bu silme de reddedilir.
+      await _members(farmId).doc(userId).delete();
+    }
   }
 
   // ── Çiftlikten ayrıl (kendi isteğiyle) ────────────────
@@ -279,16 +294,32 @@ class FarmService {
       'deleteReason': HesapYasamDongusu.nedenCiftlik,
     }, SetOptions(merge: true));
 
-    // Üyelerin listesinden hemen düşsün: silinmiş çiftlik kimsenin
-    // ekranında durmamalı. Geri alınırsa üyelikler zaten duruyor.
-    for (final uye in membersSnap.docs) {
-      toplu.set(_db.collection('userProfiles').doc(uye.id), {
-        'farmIds': FieldValue.arrayRemove([farmId]),
-        'activeFarmId': FieldValue.delete(),
-      }, SetOptions(merge: true));
-    }
+    toplu.set(_db.collection('userProfiles').doc(ownerId), {
+      'farmIds': FieldValue.arrayRemove([farmId]),
+      'activeFarmId': FieldValue.delete(),
+    }, SetOptions(merge: true));
 
     await toplu.commit();
+
+    // Üyelerin listesinden hemen düşsün: silinmiş çiftlik kimsenin
+    // ekranında durmamalı. Geri alınırsa üyelikler zaten duruyor.
+    //
+    // Her profil ayrı yazılıyor: tek bir üyenin profili yazılamadı diye
+    // çiftliğin silinmesi geri dönmesin. Kalan kayıtları 15 gün sonra
+    // sunucudaki temizlik görevi siliyor.
+    await Future.wait([
+      for (final uye in membersSnap.docs)
+        if (uye.id != ownerId)
+          _db
+              .collection('userProfiles')
+              .doc(uye.id)
+              .set({
+                'farmIds': FieldValue.arrayRemove([farmId]),
+              }, SetOptions(merge: true))
+              .catchError(
+                (Object e) => debugPrint('Üye listesi güncellenemedi: $e'),
+              ),
+    ]);
 
     // Davet kodları hemen kapansın; silinmiş çiftliğe katılım olmamalı.
     final invitesSnap = await _db

@@ -4,10 +4,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/models/feedback_model.dart';
 import '../../../../core/services/feedback_service.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/utils/hata_mesaji.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_button.dart';
 
-final _feedbackServiceProvider = Provider<FeedbackService>(
+final feedbackServiceProvider = Provider<FeedbackService>(
   (_) => FeedbackService(),
 );
 
@@ -48,7 +49,7 @@ extension _FeedbackTypeX on FeedbackType {
 
 final _userFeedbackProvider =
     StreamProvider.family<List<FeedbackModel>, String>((ref, userId) {
-      return ref.read(_feedbackServiceProvider).userFeedbackStream(userId);
+      return ref.read(feedbackServiceProvider).userFeedbackStream(userId);
     });
 
 class FeedbackPage extends ConsumerStatefulWidget {
@@ -126,7 +127,7 @@ class _SendTabState extends ConsumerState<_SendTab> {
       final user = ref.read(currentUserProvider);
       if (user == null) return;
       await ref
-          .read(_feedbackServiceProvider)
+          .read(feedbackServiceProvider)
           .sendFeedback(
             userId: user.uid,
             userEmail: user.email ?? '',
@@ -145,9 +146,13 @@ class _SendTabState extends ConsumerState<_SendTab> {
         widget.onSent();
       }
     } catch (e) {
+      debugPrint('Geri bildirim gönderilemedi: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(hataMesaji('Mesajınız gönderilemedi.', e)),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     } finally {
@@ -236,6 +241,8 @@ class _SendTabState extends ConsumerState<_SendTab> {
           TextField(
             controller: _msgCtrl,
             maxLines: 6,
+            // Güvenlik kuralı da bu sınırı uyguluyor (firestore.rules).
+            maxLength: FeedbackService.enFazlaHarf,
             decoration: InputDecoration(
               labelText: 'Mesajınız',
               alignLabelWithHint: true,
@@ -273,7 +280,16 @@ class _HistoryTab extends ConsumerWidget {
 
     return feedbackAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Hata: $e')),
+      error: (e, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            hataMesaji('Mesajlarınız açılamadı.', e),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
+      ),
       data: (list) {
         if (list.isEmpty) {
           return const Center(
