@@ -105,3 +105,25 @@ export const FARM_COLLECTION_LABEL: Record<FarmCollection, string> = {
   maintenanceRecords: 'Bakım',
   stockMovements: 'Stok hareketi',
 };
+
+/*
+ * Bu iki etiket tablosu actions.ts'te duramaz: 'use server' dosyasi yalnizca
+ * async fonksiyon disa aktarabilir. Nesne disa aktarinca Next o dosyadaki
+ * butun islemleri calisma aninda 500 ile dusuruyor; derleme ve tip kontrolu
+ * bunu yakalamiyor.
+ */
+export type MailHedefi = 'hepsi' | 'ciftlikSahipleri' | 'ilanVerenler';
+
+export const MAIL_HEDEF_ADI: Record<MailHedefi, string> = {
+  hepsi: 'Tüm kullanıcılar',
+  ciftlikSahipleri: 'Çiftlik sahipleri',
+  ilanVerenler: 'İlan vermiş olanlar',
+};
+
+export type DuyuruTipi = 'announcement' | 'update' | 'fix';
+
+export const DUYURU_TIPI_ADI: Record<DuyuruTipi, string> = {
+  announcement: 'Duyuru',
+  update: 'Yenilik',
+  fix: 'Düzeltme',
+};

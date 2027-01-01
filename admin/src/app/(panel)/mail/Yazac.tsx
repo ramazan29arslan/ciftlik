@@ -1,13 +1,8 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import {
-  MAIL_HEDEF_ADI,
-  aliciSayisi,
-  topluMailAt,
-  type MailHedefi,
-  type Sonuc,
-} from '@/lib/actions';
+import { aliciSayisi, topluMailAt, type Sonuc } from '@/lib/actions';
+import { MAIL_HEDEF_ADI, type MailHedefi } from '@/lib/types';
 
 const HEDEFLER: MailHedefi[] = ['hepsi', 'ciftlikSahipleri', 'ilanVerenler'];
 
