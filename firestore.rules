@@ -70,22 +70,120 @@ service cloud.firestore {
             || resource.data.userId == request.auth.uid);
     }
 
+    // ── Ciftlik yetkileri ──────────────────────────────────
+    // Yetkinin tek kaynagi farms/{farmId}/members/{uid} belgesi. Profildeki
+    // farmIds/activeFarmId kullanilmiyor: onu kullanici kendisi yazabiliyor.
+    //
+    // farmId == uid, ciftligi olmayan kullanicinin kisisel alani.
+    function uyeYolu(farmId) {
+      return /databases/$(database)/documents/farms/$(farmId)/members/$(request.auth.uid);
+    }
+
+    // Uygulama rolu olmayan eski uyeligi 'member' sayiyor
+    // (FarmMember.fromFirestore), burada da oyle. Uye degilse hata verir,
+    // yani kural reddeder.
+    function rol(farmId) {
+      return get(uyeYolu(farmId)).data.get('role', 'member');
+    }
+
+    function uyeMi(farmId) {
+      return request.auth != null
+        && (farmId == request.auth.uid || exists(uyeYolu(farmId)));
+    }
+
+    // FarmRole.canWrite ile ayni: goruntuleyici disindaki her uye.
+    function yazabilir(farmId) {
+      return request.auth != null
+        && (farmId == request.auth.uid || rol(farmId) != 'viewer');
+    }
+
+    // FarmRole.canManageMembers ile ayni.
+    function yonetebilir(farmId) {
+      return request.auth != null && rol(farmId) in ['owner', 'admin'];
+    }
+
     // ── Davet kodları ──────────────────────────────────────
-    match /farmInvites/{code} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
+    match /farmInvites/{kod} {
+      // Kodu bilen tek belgeyi okuyabilir; katilma ekrani buna dayaniyor.
+      // Listeleme yalnizca o ciftligin yoneticilerine acik, yoksa herkes
+      // butun ciftliklerin kodlarini toplayabilir.
+      allow get: if request.auth != null;
+      allow list: if yonetebilir(resource.data.farmId);
+
+      // Sahiplik davetle verilemez.
+      allow create: if yonetebilir(request.resource.data.farmId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.role in ['admin', 'member', 'viewer']
+        && request.resource.data.usedCount == 0;
+
+      allow update: if (yonetebilir(resource.data.farmId)
+            && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly(['status', 'farmName']))
+        || davetiKullaniyor(kod);
+
+      // Uygulama kodu silmiyor, status'u 'expired' yapiyor.
+      allow delete: if false;
+    }
+
+    // Sayac yalnizca ayni toplu yazimda uyelik acilirken bir artabilir.
+    function davetiKullaniyor(kod) {
+      return request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedCount'])
+        && request.resource.data.usedCount == resource.data.usedCount + 1
+        && !exists(uyeYolu(resource.data.farmId))
+        && existsAfter(uyeYolu(resource.data.farmId))
+        && getAfter(/databases/$(database)/documents/userProfiles/$(request.auth.uid))
+             .data.lastInviteCode == kod;
+    }
+
+    // Katilan kisi kullandigi kodu ayni toplu yazimda kendi profiline
+    // (lastInviteCode) yaziyor. Uyelik belgesine yazilmiyor cunku onu butun
+    // uyeler okuyor: goruntuleyici, yoneticinin katildigi kodu gorup
+    // ayrilarak o kodla yonetici olarak geri girebilirdi.
+    function davetleKatiliyor(farmId) {
+      let kod = getAfter(/databases/$(database)/documents/userProfiles/$(request.auth.uid))
+                  .data.lastInviteCode;
+      let yol = /databases/$(database)/documents/farmInvites/$(kod);
+      let davet = get(yol).data;
+      return kod.matches('^[A-Z0-9]+$')
+        && davet.farmId == farmId
+        && davet.status == 'active'
+        && davet.role in ['admin', 'member', 'viewer']
+        && request.resource.data.role == davet.role
+        && (davet.get('expiresAt', null) == null || request.time < davet.expiresAt)
+        && (davet.get('maxUses', null) == null || davet.usedCount < davet.maxUses)
+        && getAfter(yol).data.usedCount == davet.usedCount + 1;
+    }
+
+    // Ciftlik belgesi ve kurucunun uyeligi ayni toplu yazimda olusuyor.
+    function ciftligiKuruyor(farmId) {
+      let yol = /databases/$(database)/documents/farms/$(farmId);
+      return !exists(yol)
+        && getAfter(yol).data.ownerId == request.auth.uid
+        && request.resource.data.role == 'owner';
     }
 
     // ── Çiftlik verileri ───────────────────────────────────
     match /farms/{farmId} {
 
-      // Herhangi bir giriş yapmış kullanıcı çiftlik oluşturabilir
-      allow create: if request.auth != null;
+      // Giris yapan herkes ciftlik kurabilir ama yalnizca kendi adina.
+      //
+      // Kimlik sarti: kisisel alanlar farms/{uid} altinda ve ust belgeleri
+      // yok. Sart olmasa baskasinin uid'siyle ciftlik kuran kisi, onun
+      // kisisel verisinin sahibi olurdu. Uygulama Firestore'un 20
+      // karakterlik kimligini kullaniyor, uid'ler 28 karakter.
+      allow create: if request.auth != null
+        && farmId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.ownerId == request.auth.uid
+        && getAfter(uyeYolu(farmId)).data.role == 'owner';
 
-      // Okuma/güncelleme: kişisel alan veya üye
-      allow read, update: if request.auth != null
-        && (farmId == request.auth.uid
-            || exists(/databases/$(database)/documents/farms/$(farmId)/members/$(request.auth.uid)));
+      allow read: if uyeMi(farmId);
+
+      // Ad degistirme, silme kuyruguna koyma ve geri alma sahibin isi.
+      // Sahipligi istemci devredemez.
+      allow update: if request.auth != null
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
 
       // Kalici silme istemciye kapali.
       //
@@ -97,19 +195,37 @@ service cloud.firestore {
       // sunucudaki temizlik gorevine ait (Admin SDK kurallari atlar).
       allow delete: if false;
 
-      // Alt koleksiyonlar (animals, vehicles, buildings, stock, documents, members ...)
-      match /{subcollection}/{docId} {
-        allow read, write: if request.auth != null
-          && (farmId == request.auth.uid
-              || exists(/databases/$(database)/documents/farms/$(farmId)/members/$(request.auth.uid))
-              || (subcollection == 'members' && docId == request.auth.uid));
+      // Uyelik belgesi yetkinin kendisi, bu yuzden diger alt
+      // koleksiyonlardan ayri.
+      match /members/{uyeId} {
+        // Kisi kendi uyeligini, uye olmasa da sorabilir: katilma ekrani
+        // "zaten uyesiniz" demek icin once buna bakiyor.
+        allow get: if uyeMi(farmId)
+          || (request.auth != null && uyeId == request.auth.uid);
+        allow list: if uyeMi(farmId);
+
+        allow create: if request.auth != null
+          && uyeId == request.auth.uid
+          && (ciftligiKuruyor(farmId) || davetleKatiliyor(farmId));
+
+        // Rol degistirme. Sahibin rolune dokunulamaz, kimse sahip yapilamaz.
+        allow update: if yonetebilir(farmId)
+          && resource.data.get('role', 'member') != 'owner'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['admin', 'member', 'viewer'];
+
+        // Ayrilma ya da cikarma. Sahip ayrilamaz ve cikarilamaz.
+        allow delete: if request.auth != null
+          && resource.data.get('role', 'member') != 'owner'
+          && (uyeId == request.auth.uid || yonetebilir(farmId));
       }
 
-      // Aktivite log kayıtları
-      match /activityLogs/{logId} {
-        allow read, write: if request.auth != null
-          && (farmId == request.auth.uid
-              || exists(/databases/$(database)/documents/farms/$(farmId)/members/$(request.auth.uid)));
+      // Diger alt koleksiyonlar (animals, vehicles, buildings, stockItems,
+      // documents, activityLogs ...). Uyelik yazimi yukaridaki blokta;
+      // buradan da acilirsa oradaki sartlarin anlami kalmaz.
+      match /{subcollection}/{docId} {
+        allow read: if uyeMi(farmId);
+        allow write: if subcollection != 'members' && yazabilir(farmId);
       }
     }
 
