@@ -97,7 +97,23 @@ class FarmService {
     final farmIds = List<String>.from(profileDoc.data()?['farmIds'] ?? []);
 
     if (farmIds.isNotEmpty) {
-      // Birden fazla çiftlik → süper admin onayı gerekli
+      // Birden fazla çiftlik → yönetim panelinden onay gerekli
+      final onceki = await _db
+          .collection('multiFarmRequests')
+          .where('userId', isEqualTo: userId)
+          .get();
+      final bekleyenVar = onceki.docs.any(
+        (d) =>
+            d.data()['farmId'] == invite.farmId &&
+            d.data()['status'] == 'pending',
+      );
+      if (bekleyenVar) {
+        throw MultiFarmRequestedException(
+          '"${invite.farmName}" için isteğiniz zaten onay bekliyor. '
+          'Sonucu bildirimlerde ve Çiftlik Üyeleri sayfasında göreceksiniz.',
+        );
+      }
+
       await _db.collection('multiFarmRequests').add({
         'userId': userId,
         'userEmail': userEmail,
@@ -110,8 +126,9 @@ class FarmService {
         'requestedAt': FieldValue.serverTimestamp(),
       });
       throw MultiFarmRequestedException(
-        'Birden fazla çiftliğe katılmak için admin onayı bekleniyor. '
-        'Onaylandığında bildirim alacaksınız.',
+        'Birden fazla çiftliğe katılmak için yönetici onayı gerekiyor. '
+        'İsteğiniz iletildi; sonucu bildirimlerde ve Çiftlik Üyeleri '
+        'sayfasında göreceksiniz.',
       );
     }
 
@@ -442,11 +459,40 @@ class FarmService {
         );
   }
 
+  /// Kullanıcının kendi çok-çiftlik istekleri, en yenisi başta.
+  ///
+  /// Sıralama istemcide: sunucuda yapılsaydı bu sorgu için ayrıca bir
+  /// bileşik dizin yayınlamak gerekirdi, kişi başına istek ise birkaç tane.
+  Stream<List<MultiFarmRequest>> myRequestsStream(String userId) {
+    return _db
+        .collection('multiFarmRequests')
+        .where('userId', isEqualTo: userId)
+        .snapshots()
+        .map(
+          (snap) =>
+              snap.docs
+                  .map((d) => MultiFarmRequest.fromFirestore(d.data(), d.id))
+                  .toList()
+                ..sort((a, b) => b.requestedAt.compareTo(a.requestedAt)),
+        );
+  }
+
   Future<List<FarmInfo>> getUserFarms(List<String> farmIds) async {
     if (farmIds.isEmpty) return [];
-    final docs = await Future.wait(farmIds.map((id) => _farmDoc(id).get()));
+    // Üyelikten çıkarılmış bir çiftlik listede kalmış olabilir; okunamayan
+    // tek çiftlik yüzünden öbürleri de kaybolmasın.
+    final docs = await Future.wait(
+      farmIds.map<Future<DocumentSnapshot?>>((id) async {
+        try {
+          return await _farmDoc(id).get();
+        } on FirebaseException {
+          return null;
+        }
+      }),
+    );
     final sonuc = <FarmInfo>[];
     for (final d in docs) {
+      if (d == null) continue;
       final veri = d.data() as Map<String, dynamic>?;
       if (!d.exists || veri == null) continue;
       if (veri['deletedAt'] != null) continue; // silme kuyruğundakiler gelmesin

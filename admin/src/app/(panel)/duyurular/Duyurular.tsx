@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import IslemDugmesi from '@/components/Islem';
 import { Bos, Rozet, tarih } from '@/components/ui';
-import { DUYURU_TIPI_ADI, duyuruSil, duyuruYayinla, type DuyuruTipi } from '@/lib/actions';
+import { duyuruSil, duyuruYayinla } from '@/lib/actions';
 import type { DuyuruKaydi } from '@/lib/data';
+import { DUYURU_TIPI_ADI, type DuyuruTipi } from '@/lib/types';
 
 const TIPLER: DuyuruTipi[] = ['announcement', 'update', 'fix'];
 

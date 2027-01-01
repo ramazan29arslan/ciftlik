@@ -9,6 +9,7 @@ const BOLUMLER: { yol: string; ad: string; ikon: React.ReactNode }[] = [
   { yol: '/', ad: 'Panel', ikon: <Kutu /> },
   { yol: '/kullanicilar', ad: 'Kullanıcılar', ikon: <Kisi /> },
   { yol: '/ciftlikler', ad: 'Çiftlikler', ikon: <Ev /> },
+  { yol: '/istekler', ad: 'Katılma istekleri', ikon: <KisiEkle /> },
   { yol: '/ilanlar', ad: 'İlanlar', ikon: <Etiket /> },
   { yol: '/sikayetler', ad: 'Şikayetler', ikon: <Bayrak /> },
   { yol: '/destek', ad: 'Destek', ikon: <Balon /> },
@@ -162,6 +163,15 @@ function Ev() {
       <path d="M3 10.5 12 4l9 6.5" />
       <path d="M5.5 9.5V20h13V9.5" />
       <path d="M10 20v-5h4v5" />
+    </svg>
+  );
+}
+function KisiEkle() {
+  return (
+    <svg className={ic} viewBox="0 0 24 24" {...ortak}>
+      <circle cx="10" cy="8" r="3.5" />
+      <path d="M3 20a7 7 0 0 1 14 0" />
+      <path d="M19 8v6M16 11h6" />
     </svg>
   );
 }

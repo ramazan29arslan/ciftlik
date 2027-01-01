@@ -9,9 +9,11 @@ import {
   type SanctionStatus,
   type SilmeKaydi,
 } from './sanctions';
+import { istekDenetle, istekDurumu, kimlik, metin, type IstekDurumu } from './katilma';
 import { suresiDoldu } from './temizlik';
 import {
   FARM_COLLECTIONS,
+  FARM_ROLE_LABEL,
   type AdminRole,
   type FarmCollection,
   type FarmRole,
@@ -722,6 +724,112 @@ export async function sikayetleriGetir(): Promise<SikayetGrubu[]> {
     }))
     // Once bekleyeni cok olanlar: tekrar eden sikayet oncelikli.
     .sort((a, b) => b.bekleyen - a.bekleyen || b.sikayetler.length - a.sikayetler.length);
+}
+
+export interface KatilmaIstegi {
+  id: string;
+  userId: string;
+  userName: string | null;
+  userEmail: string | null;
+  farmId: string;
+  farmName: string;
+  /** Davet kodundaki rol; kod bulunamadiysa null. */
+  rol: FarmRole | null;
+  inviteCode: string | null;
+  durum: IstekDurumu;
+  requestedAt: string | null;
+  reviewedAt: string | null;
+  redNedeni: string | null;
+  /** Doluysa onaylanamaz; nedeni yoneticiye gosteriliyor. */
+  engel: string | null;
+  /** Kullanicinin bugun uye oldugu ciftlikler. */
+  mevcutCiftlikler: { id: string; name: string }[];
+}
+
+/** Ikinci (ve sonraki) ciftlige katilma istekleri. */
+export async function katilmaIstekleriniGetir(): Promise<KatilmaIstegi[]> {
+  const snap = await adminDb.collection('multiFarmRequests').get();
+  if (snap.empty) return [];
+
+  const [authKullanicilar, uyelikler, ciftlikSnap] = await Promise.all([
+    tumAuthKullanicilari(),
+    uyeliklerHaritasi(),
+    adminDb.collection('farms').get(),
+  ]);
+  const hesaplar = new Map(authKullanicilar.map((u) => [u.uid, u]));
+  const ciftlikler = new Map(ciftlikSnap.docs.map((d) => [d.id, d.data()]));
+
+  const istekler = await Promise.all(
+    snap.docs.map(async (d): Promise<KatilmaIstegi> => {
+      const i = d.data();
+      const userId = kimlik(i.userId) ?? '';
+      const farmId = kimlik(i.farmId) ?? '';
+      const kod = kimlik(i.inviteCode);
+      const durum = istekDurumu(i.status);
+      const hesap = hesaplar.get(userId);
+      const ciftlik = ciftlikler.get(farmId);
+
+      // Davet yalnizca karar verilecek isteklerde okunuyor.
+      let rol = typeof i.role === 'string' && i.role in FARM_ROLE_LABEL ? (i.role as FarmRole) : null;
+      let engel: string | null = null;
+      if (durum === 'pending') {
+        const davet = kod
+          ? (await adminDb.collection('farmInvites').doc(kod).get()).data()
+          : undefined;
+        const davetEdenUid = kimlik(davet?.createdBy);
+        const davetEden =
+          ciftlik && davetEdenUid
+            ? (
+                await adminDb
+                  .collection('farms')
+                  .doc(farmId)
+                  .collection('members')
+                  .doc(davetEdenUid)
+                  .get()
+              ).data()
+            : undefined;
+        ({ rol, engel } = istekDenetle({
+          istek: i,
+          davet,
+          ciftlik,
+          davetEden,
+          hesapAcik: hesap !== undefined && !hesap.disabled,
+        }));
+      }
+
+      return {
+        id: d.id,
+        userId,
+        // Ad ve e-posta once Auth'tan: istekteki degerleri istemci yaziyor.
+        userName: hesap?.displayName ?? metin(i.userName),
+        userEmail: hesap?.email ?? metin(i.userEmail),
+        farmId,
+        farmName: metin(ciftlik?.name) ?? metin(i.farmName) ?? '(silinmiş çiftlik)',
+        rol,
+        inviteCode: kod,
+        durum,
+        requestedAt: iso(i.requestedAt),
+        reviewedAt: iso(i.reviewedAt),
+        redNedeni: metin(i.rejectReason),
+        engel,
+        mevcutCiftlikler: (uyelikler.get(userId) ?? [])
+          .filter((id) => ciftlikler.has(id) && !ciftlikler.get(id)?.deletedAt)
+          .map((id) => ({
+            id,
+            name: (ciftlikler.get(id)?.name as string | undefined) ?? '(isimsiz)',
+          })),
+      };
+    }),
+  );
+
+  // Bekleyenler once ve en eskisi basta; sonuclananlar yeniden eskiye.
+  return istekler.sort((a, b) => {
+    const ab = a.durum === 'pending';
+    if (ab !== (b.durum === 'pending')) return ab ? -1 : 1;
+    return ab
+      ? (a.requestedAt ?? '').localeCompare(b.requestedAt ?? '')
+      : (b.reviewedAt ?? '').localeCompare(a.reviewedAt ?? '');
+  });
 }
 
 
