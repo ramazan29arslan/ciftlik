@@ -21,6 +21,7 @@ import '../../../stock/presentation/providers/stock_provider.dart';
 import '../../../notifications/domain/entities/app_notification.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
 import '../../../notifications/presentation/providers/app_announcements_provider.dart';
+import '../../../notifications/presentation/widgets/bildirim_izni_dialog.dart';
 import '../../../transfers/presentation/providers/sale_transfer_provider.dart';
 import '../../../vehicles/presentation/pages/vehicle_detail_page.dart'
     show showMaintenanceCompleteSheet;
@@ -93,7 +94,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 
   /// Konumu profille esitler, ile gore yakit fiyatini tazeler, il hic
-  /// yoksa bir kez sorar.
+  /// yoksa bir kez sorar. Ardindan gerekiyorsa bildirim iznini soruyor;
+  /// iki pencere ust uste binmesin diye sirayla.
   ///
   /// Her acilista calisiyor: fiyat her gun degisiyor ve kullanici baska
   /// bir cihazdan girmis olabilir. Fiyat cekilemezse eldeki deger
@@ -103,6 +105,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     await ayarlar.konumuEslestir();
     await ayarlar.yakitiIldenGuncelle();
     if (mounted) await IlSorma.gerekirseSor(context, ref);
+    if (mounted) await BildirimIzniSorma.gerekirseSor(context, ref);
   }
 
   void _toggleEditMode() {

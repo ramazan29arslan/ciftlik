@@ -4,11 +4,12 @@ import 'package:uuid/uuid.dart';
 import '../../data/models/stock_model.dart';
 import '../../domain/entities/stock_item.dart';
 import '../../../../core/services/firestore_service.dart';
+import '../../../../core/utils/ilk_veri.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 
 const _uuid = Uuid();
 
-class StockNotifier extends StateNotifier<List<StockItemModel>> {
+class StockNotifier extends StateNotifier<List<StockItemModel>> with IlkVeri {
   final FirestoreService _firestore;
   final String _farmId;
   StreamSubscription<List<StockItemModel>>? _sub;
@@ -21,7 +22,10 @@ class StockNotifier extends StateNotifier<List<StockItemModel>> {
           collection: 'stockItems',
           fromFirestore: StockItemModel.fromFirestore,
         )
-        .listen((list) => state = list);
+        .listen((list) {
+          state = list;
+          ilkVeriGeldi();
+        }, onError: veriOkunamadi);
   }
 
   @override

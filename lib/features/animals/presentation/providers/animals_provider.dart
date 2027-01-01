@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/models/animal_model.dart';
 import '../../domain/entities/animal.dart';
 import '../../../../core/services/firestore_service.dart';
+import '../../../../core/utils/ilk_veri.dart';
 import '../../../../core/services/activity_log_service.dart';
 import '../../../../core/models/activity_log_model.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
@@ -12,7 +13,7 @@ const _uuid = Uuid();
 
 // ── Firestore-backed Notifiers ─────────────────────────────
 
-class AnimalsNotifier extends StateNotifier<List<AnimalModel>> {
+class AnimalsNotifier extends StateNotifier<List<AnimalModel>> with IlkVeri {
   final FirestoreService _firestore;
   final String _farmId;
   final ActivityLogService _log;
@@ -26,7 +27,10 @@ class AnimalsNotifier extends StateNotifier<List<AnimalModel>> {
           collection: 'animals',
           fromFirestore: AnimalModel.fromFirestore,
         )
-        .listen((list) => state = list);
+        .listen((list) {
+          state = list;
+          ilkVeriGeldi();
+        }, onError: veriOkunamadi);
   }
 
   @override
@@ -102,7 +106,8 @@ class AnimalsNotifier extends StateNotifier<List<AnimalModel>> {
   }
 }
 
-class VaccinationsNotifier extends StateNotifier<List<AnimalVaccinationModel>> {
+class VaccinationsNotifier extends StateNotifier<List<AnimalVaccinationModel>>
+    with IlkVeri {
   final FirestoreService _firestore;
   final String _farmId;
   final ActivityLogService _log;
@@ -117,7 +122,10 @@ class VaccinationsNotifier extends StateNotifier<List<AnimalVaccinationModel>> {
           fromFirestore: (data, id) =>
               AnimalVaccinationModel.fromJson({...data, 'id': id}),
         )
-        .listen((list) => state = list);
+        .listen((list) {
+          state = list;
+          ilkVeriGeldi();
+        }, onError: veriOkunamadi);
   }
 
   @override

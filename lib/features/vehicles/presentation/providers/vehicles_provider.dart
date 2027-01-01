@@ -4,13 +4,14 @@ import 'package:uuid/uuid.dart';
 import '../../data/models/vehicle_model.dart';
 import '../../domain/entities/vehicle.dart';
 import '../../../../core/services/firestore_service.dart';
+import '../../../../core/utils/ilk_veri.dart';
 import '../../../../core/services/activity_log_service.dart';
 import '../../../../core/models/activity_log_model.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 
 const _uuid = Uuid();
 
-class VehiclesNotifier extends StateNotifier<List<VehicleModel>> {
+class VehiclesNotifier extends StateNotifier<List<VehicleModel>> with IlkVeri {
   final FirestoreService _firestore;
   final String _farmId;
   final ActivityLogService _log;
@@ -24,7 +25,10 @@ class VehiclesNotifier extends StateNotifier<List<VehicleModel>> {
           collection: 'vehicles',
           fromFirestore: VehicleModel.fromFirestore,
         )
-        .listen((list) => state = list);
+        .listen((list) {
+          state = list;
+          ilkVeriGeldi();
+        }, onError: veriOkunamadi);
   }
 
   @override
@@ -171,7 +175,8 @@ class FuelNotifier extends StateNotifier<List<FuelRecordModel>> {
   }
 }
 
-class MaintenanceNotifier extends StateNotifier<List<MaintenanceRecordModel>> {
+class MaintenanceNotifier extends StateNotifier<List<MaintenanceRecordModel>>
+    with IlkVeri {
   final FirestoreService _firestore;
   final String _farmId;
   final ActivityLogService _log;
@@ -186,7 +191,10 @@ class MaintenanceNotifier extends StateNotifier<List<MaintenanceRecordModel>> {
           fromFirestore: MaintenanceRecordModel.fromFirestore,
           orderBy: 'maintenanceDate',
         )
-        .listen((list) => state = list);
+        .listen((list) {
+          state = list;
+          ilkVeriGeldi();
+        }, onError: veriOkunamadi);
   }
 
   @override

@@ -29,6 +29,11 @@ class AppSettings {
   /// Yakit fiyatinin uygulamaya en son ne zaman cekildigi.
   final DateTime? yakitGuncellendi;
 
+  /// Hatirlatmalar telefon bildirimi olarak da gelsin mi.
+  ///
+  /// Varsayilan acik; telefonun kendi izni yine gerekiyor.
+  final bool telefonBildirimleri;
+
   const AppSettings({
     this.dieselPricePerLiter = 42.5,
     this.benzinPricePerLiter = 45.0,
@@ -40,6 +45,7 @@ class AppSettings {
     this.ilce = '',
     this.yakitOtomatik = true,
     this.yakitGuncellendi,
+    this.telefonBildirimleri = true,
   });
 
   bool get ilBiliniyor => il.trim().isNotEmpty;
@@ -55,6 +61,7 @@ class AppSettings {
     String? ilce,
     bool? yakitOtomatik,
     DateTime? yakitGuncellendi,
+    bool? telefonBildirimleri,
   }) => AppSettings(
     dieselPricePerLiter: dieselPricePerLiter ?? this.dieselPricePerLiter,
     benzinPricePerLiter: benzinPricePerLiter ?? this.benzinPricePerLiter,
@@ -66,6 +73,7 @@ class AppSettings {
     ilce: ilce ?? this.ilce,
     yakitOtomatik: yakitOtomatik ?? this.yakitOtomatik,
     yakitGuncellendi: yakitGuncellendi ?? this.yakitGuncellendi,
+    telefonBildirimleri: telefonBildirimleri ?? this.telefonBildirimleri,
   );
 }
 
@@ -94,6 +102,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   static const _ilceKey = 'kullanici_ilce';
   static const _yakitOtomatikKey = 'yakit_otomatik';
   static const _yakitGuncellendiKey = 'yakit_guncellendi';
+  static const _telefonBildirimleriKey = 'telefon_bildirimleri';
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -113,6 +122,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       yakitGuncellendi: damga == null
           ? null
           : DateTime.fromMillisecondsSinceEpoch(damga),
+      telefonBildirimleri: prefs.getBool(_telefonBildirimleriKey) ?? true,
     );
   }
 
@@ -126,6 +136,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     String? il,
     String? ilce,
     bool? yakitOtomatik,
+    bool? telefonBildirimleri,
   }) async {
     state = state.copyWith(
       dieselPricePerLiter: dieselPricePerLiter,
@@ -137,6 +148,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       il: il,
       ilce: ilce,
       yakitOtomatik: yakitOtomatik,
+      telefonBildirimleri: telefonBildirimleri,
     );
     await _yaz();
   }
@@ -152,6 +164,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     await prefs.setString(_ilKey, state.il);
     await prefs.setString(_ilceKey, state.ilce);
     await prefs.setBool(_yakitOtomatikKey, state.yakitOtomatik);
+    await prefs.setBool(_telefonBildirimleriKey, state.telefonBildirimleri);
     final damga = state.yakitGuncellendi;
     if (damga != null) {
       await prefs.setInt(_yakitGuncellendiKey, damga.millisecondsSinceEpoch);

@@ -11,12 +11,15 @@ import 'package:ciftlik_yonetim/features/auth/presentation/pages/feedback_page.d
 import 'package:ciftlik_yonetim/features/auth/presentation/pages/settings_page.dart';
 import 'package:ciftlik_yonetim/features/farms/presentation/pages/farm_members_page.dart';
 import 'package:ciftlik_yonetim/features/farms/presentation/providers/farm_provider.dart';
+import 'package:ciftlik_yonetim/features/notifications/presentation/providers/hatirlatma_provider.dart';
 import 'package:ciftlik_yonetim/shared/widgets/app_button.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'bildirim/sahte_kanal.dart';
 
 /// Hesap silme, üye çıkarma ve geri bildirim sunucuda reddedilince
 /// kullanıcı ekranda Türkçe bir açıklama görmeli.
@@ -168,9 +171,12 @@ void main() {
   group('Hesap silme', () {
     testWidgets('reddedilince Türkçe hata görünür', (tester) async {
       final auth = _SahteAuth(_yetkiYok);
+      // Sayfadaki bildirim kartı açılırken telefonun iznine bakıyor.
+      final kanal = SahteKanal.kur(TargetPlatform.android);
       await _ac(tester, const SettingsPage(), [
         authRepositoryProvider.overrideWithValue(auth),
         updateServiceProvider.overrideWithValue(_SahteGuncelleme()),
+        telefonBildirimleriProvider.overrideWithValue(kanal.servis()),
       ]);
 
       await tester.tap(find.text('Hesabı Sil'));
@@ -184,6 +190,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(SettingsPage), findsOneWidget);
+      kanal.kaldir();
     });
   });
 
