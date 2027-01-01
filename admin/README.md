@@ -37,6 +37,15 @@ node scripts/yetki-ver.mjs ornek@eposta.com super
 
 Almak için rol yerine `yok` yazın. Betik açık oturumları da düşürür.
 
+## Üyelik denetimi
+
+Eski güvenlik kuralları döneminden kalmış sahte sahipleri ve şüpheli davet
+kodlarını listeler. Yalnızca okur, hiçbir şeyi değiştirmez.
+
+```bash
+node scripts/uyelik-denetimi.mjs
+```
+
 ## İşlem günlüğü
 
 Panelden yapılan her değişiklik `adminAuditLogs` koleksiyonuna yazılır:
@@ -141,6 +150,25 @@ biri aktif kodları okuyup başkasının kaydını tamamlayabilirdi.
 (`signUpWithEmail`). Yani değiştirilmiş bir istemci doğrulamayı tümden
 atlayıp doğrudan kayıt olabilir. Bunu kapatmak için hesap oluşturmanın
 da panele taşınması gerekir — ayrı bir iş.
+
+### Çiftliğe katılma istekleri
+
+İlk çiftliğine davet koduyla katılan kullanıcı doğrudan giriyor; ikinci
+bir çiftlik için uygulama `multiFarmRequests` altına istek açıyor ve karar
+`/istekler` sayfasında veriliyor. Yalnızca `super` onaylar ya da reddeder.
+
+İsteği kullanıcının telefonu yazdığı için içindeki çiftlik ve role
+güvenilmiyor: `src/lib/katilma.ts` rolü davet kodundan okuyor ve kodu
+çiftliğin gerçekten bir yöneticisinin oluşturduğuna bakıyor. Uymayan
+istekte "Onayla" çıkmıyor, nedeni kartta yazıyor.
+
+Onay üyeliği yazıyor ama kullanıcının açık çiftliğini değiştirmiyor; geçişi
+uygulamadaki Çiftlik Üyeleri sayfasından kendisi yapıyor. Ret gerekçesi
+aynı sayfada ve bildirimlerde kullanıcıya gösteriliyor.
+
+```
+npm run katilma:kontrol                    # onay denetiminin kontrolleri
+```
 
 ### Gece temizliği
 

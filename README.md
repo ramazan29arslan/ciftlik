@@ -263,6 +263,30 @@ Köşeler `mapPoints` alanında `[{lat, lng}, ...]` olarak duruyor.
 | `worker` | Kayıt ekleme/görüntüleme |
 | `vet` | Sağlık kayıtları |
 
+Yukarıdaki tablo Supabase şemasına ait. Uygulamanın Firestore'da
+kullandığı roller ve `firestore.rules` ile `storage.rules`'un uyguladığı
+yetkiler:
+
+| Rol | Kayıtları okur | Kayıt yazar | Davet ve üye yönetir | Çiftliği adlandırır, siler |
+|-----|:-:|:-:|:-:|:-:|
+| `owner` (Sahip) | ✓ | ✓ | ✓ | ✓ |
+| `admin` (Yönetici) | ✓ | ✓ | ✓ | |
+| `member` (Üye) | ✓ | ✓ | | |
+| `viewer` (Görüntüleyici) | ✓ | | | |
+
+Yetki yalnızca `farms/{farmId}/members/{uid}` belgesinden okunuyor.
+
+### Güvenlik kurallarını test etme
+
+Testler yerel emülatörde koşuyor, canlı projeye bağlanmıyor. Node ve
+JDK 21 ya da üstü gerekiyor.
+
+```bash
+cd rules-tests
+npm install
+npm test
+```
+
 ## 📊 Enerji Hesaplama
 
 ```

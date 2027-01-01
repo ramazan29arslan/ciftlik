@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/farm_models.dart';
 import 'hesap_yasam_dongusu.dart';
 
@@ -97,7 +98,23 @@ class FarmService {
     final farmIds = List<String>.from(profileDoc.data()?['farmIds'] ?? []);
 
     if (farmIds.isNotEmpty) {
-      // Birden fazla çiftlik → süper admin onayı gerekli
+      // Birden fazla çiftlik → yönetim panelinden onay gerekli
+      final onceki = await _db
+          .collection('multiFarmRequests')
+          .where('userId', isEqualTo: userId)
+          .get();
+      final bekleyenVar = onceki.docs.any(
+        (d) =>
+            d.data()['farmId'] == invite.farmId &&
+            d.data()['status'] == 'pending',
+      );
+      if (bekleyenVar) {
+        throw MultiFarmRequestedException(
+          '"${invite.farmName}" için isteğiniz zaten onay bekliyor. '
+          'Sonucu bildirimlerde ve Çiftlik Üyeleri sayfasında göreceksiniz.',
+        );
+      }
+
       await _db.collection('multiFarmRequests').add({
         'userId': userId,
         'userEmail': userEmail,
@@ -110,8 +127,9 @@ class FarmService {
         'requestedAt': FieldValue.serverTimestamp(),
       });
       throw MultiFarmRequestedException(
-        'Birden fazla çiftliğe katılmak için admin onayı bekleniyor. '
-        'Onaylandığında bildirim alacaksınız.',
+        'Birden fazla çiftliğe katılmak için yönetici onayı gerekiyor. '
+        'İsteğiniz iletildi; sonucu bildirimlerde ve Çiftlik Üyeleri '
+        'sayfasında göreceksiniz.',
       );
     }
 
@@ -123,12 +141,18 @@ class FarmService {
       role: invite.role,
       addedBy: invite.createdBy,
       makeActive: true,
+      inviteCode: invite.code,
     );
-
-    await inviteDoc.reference.update({'usedCount': FieldValue.increment(1)});
   }
 
   // ── Üye ekle (doğrudan — onay sonrası kullanılır) ──────
+  /// [inviteCode] verilirse kullanılan kod profile yazılır ve davetin
+  /// sayacı artırılır. Üçü aynı toplu yazımda olmak zorunda: güvenlik
+  /// kuralları üyeliği ancak kodu profilde görüp sayacın arttığını
+  /// doğrulayınca kabul ediyor (firestore.rules, `davetleKatiliyor`).
+  ///
+  /// Kod üyelik belgesine yazılmıyor, çünkü onu çiftliğin bütün üyeleri
+  /// okuyabiliyor.
   Future<void> _addUserToFarm({
     required String farmId,
     required String userId,
@@ -137,6 +161,7 @@ class FarmService {
     required FarmRole role,
     required String addedBy,
     bool makeActive = false,
+    String? inviteCode,
   }) async {
     final batch = _db.batch();
 
@@ -154,12 +179,19 @@ class FarmService {
       'email': userEmail,
     };
     if (makeActive) profileUpdate['activeFarmId'] = farmId;
+    if (inviteCode != null) profileUpdate['lastInviteCode'] = inviteCode;
 
     batch.set(
       _db.collection('userProfiles').doc(userId),
       profileUpdate,
       SetOptions(merge: true),
     );
+
+    if (inviteCode != null) {
+      batch.update(_db.collection('farmInvites').doc(inviteCode), {
+        'usedCount': FieldValue.increment(1),
+      });
+    }
 
     await batch.commit();
   }
@@ -215,13 +247,27 @@ class FarmService {
   }
 
   // ── Üyeyi çıkar ───────────────────────────────────────
+  /// Üyeliği siler ve çiftliği o kişinin listesinden düşürür.
+  ///
+  /// Güvenlik kuralı, başkasının profilinde yalnızca bu çiftliğin
+  /// `farmIds` kaydını silmeye izin veriyor; `activeFarmId`'yi
+  /// uygulama geçersiz sayıyor ([UserProfile.gecerliCiftlikId]).
   Future<void> removeMember(String farmId, String userId) async {
     final batch = _db.batch();
     batch.delete(_members(farmId).doc(userId));
     batch.set(_db.collection('userProfiles').doc(userId), {
       'farmIds': FieldValue.arrayRemove([farmId]),
     }, SetOptions(merge: true));
-    await batch.commit();
+    try {
+      await batch.commit();
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+      // Profil yazılamıyorsa üyelik yine de silinebilmeli: kişi kendi
+      // profilinden çiftliği silmiş ya da profili hiç kalmamış olabilir.
+      // Erişimi veren üyelik belgesi; kimse kendini çıkarılamaz
+      // yapamasın. Yetki gerçekten yoksa bu silme de reddedilir.
+      await _members(farmId).doc(userId).delete();
+    }
   }
 
   // ── Çiftlikten ayrıl (kendi isteğiyle) ────────────────
@@ -265,16 +311,32 @@ class FarmService {
       'deleteReason': HesapYasamDongusu.nedenCiftlik,
     }, SetOptions(merge: true));
 
-    // Üyelerin listesinden hemen düşsün: silinmiş çiftlik kimsenin
-    // ekranında durmamalı. Geri alınırsa üyelikler zaten duruyor.
-    for (final uye in membersSnap.docs) {
-      toplu.set(_db.collection('userProfiles').doc(uye.id), {
-        'farmIds': FieldValue.arrayRemove([farmId]),
-        'activeFarmId': FieldValue.delete(),
-      }, SetOptions(merge: true));
-    }
+    toplu.set(_db.collection('userProfiles').doc(ownerId), {
+      'farmIds': FieldValue.arrayRemove([farmId]),
+      'activeFarmId': FieldValue.delete(),
+    }, SetOptions(merge: true));
 
     await toplu.commit();
+
+    // Üyelerin listesinden hemen düşsün: silinmiş çiftlik kimsenin
+    // ekranında durmamalı. Geri alınırsa üyelikler zaten duruyor.
+    //
+    // Her profil ayrı yazılıyor: tek bir üyenin profili yazılamadı diye
+    // çiftliğin silinmesi geri dönmesin. Kalan kayıtları 15 gün sonra
+    // sunucudaki temizlik görevi siliyor.
+    await Future.wait([
+      for (final uye in membersSnap.docs)
+        if (uye.id != ownerId)
+          _db
+              .collection('userProfiles')
+              .doc(uye.id)
+              .set({
+                'farmIds': FieldValue.arrayRemove([farmId]),
+              }, SetOptions(merge: true))
+              .catchError(
+                (Object e) => debugPrint('Üye listesi güncellenemedi: $e'),
+              ),
+    ]);
 
     // Davet kodları hemen kapansın; silinmiş çiftliğe katılım olmamalı.
     final invitesSnap = await _db
@@ -428,11 +490,40 @@ class FarmService {
         );
   }
 
+  /// Kullanıcının kendi çok-çiftlik istekleri, en yenisi başta.
+  ///
+  /// Sıralama istemcide: sunucuda yapılsaydı bu sorgu için ayrıca bir
+  /// bileşik dizin yayınlamak gerekirdi, kişi başına istek ise birkaç tane.
+  Stream<List<MultiFarmRequest>> myRequestsStream(String userId) {
+    return _db
+        .collection('multiFarmRequests')
+        .where('userId', isEqualTo: userId)
+        .snapshots()
+        .map(
+          (snap) =>
+              snap.docs
+                  .map((d) => MultiFarmRequest.fromFirestore(d.data(), d.id))
+                  .toList()
+                ..sort((a, b) => b.requestedAt.compareTo(a.requestedAt)),
+        );
+  }
+
   Future<List<FarmInfo>> getUserFarms(List<String> farmIds) async {
     if (farmIds.isEmpty) return [];
-    final docs = await Future.wait(farmIds.map((id) => _farmDoc(id).get()));
+    // Üyelikten çıkarılmış bir çiftlik listede kalmış olabilir; okunamayan
+    // tek çiftlik yüzünden öbürleri de kaybolmasın.
+    final docs = await Future.wait(
+      farmIds.map<Future<DocumentSnapshot?>>((id) async {
+        try {
+          return await _farmDoc(id).get();
+        } on FirebaseException {
+          return null;
+        }
+      }),
+    );
     final sonuc = <FarmInfo>[];
     for (final d in docs) {
+      if (d == null) continue;
       final veri = d.data() as Map<String, dynamic>?;
       if (!d.exists || veri == null) continue;
       if (veri['deletedAt'] != null) continue; // silme kuyruğundakiler gelmesin

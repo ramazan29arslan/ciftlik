@@ -89,6 +89,16 @@ class UserProfile {
     this.isSuperAdmin = false,
   });
 
+  /// Etkin çiftlik, kullanıcı hâlâ üyesiyse; değilse null.
+  ///
+  /// Bir üyeyi çıkaran yönetici, o kişinin profilinden yalnızca
+  /// `farmIds` kaydını silebiliyor; hangi çiftliği açık tuttuğunu
+  /// göremediği için `activeFarmId` eski çiftliği göstermeye devam
+  /// ediyor. Olduğu gibi kullanılırsa çıkarılan kişinin her ekranı
+  /// artık okuyamadığı bir çiftliğe bakar ve boş kalır.
+  String? get gecerliCiftlikId =>
+      farmIds.contains(activeFarmId) ? activeFarmId : null;
+
   factory UserProfile.fromFirestore(Map<String, dynamic> data, String userId) {
     return UserProfile(
       userId: userId,
@@ -164,6 +174,12 @@ class MultiFarmRequest {
   final DateTime requestedAt;
   final String? inviteCode;
 
+  /// Yönetici karar verdiyse zamanı; bekleyen istekte null.
+  final DateTime? reviewedAt;
+
+  /// Reddedildiyse yöneticinin yazdığı gerekçe.
+  final String? rejectReason;
+
   const MultiFarmRequest({
     required this.id,
     required this.userId,
@@ -175,7 +191,12 @@ class MultiFarmRequest {
     required this.status,
     required this.requestedAt,
     this.inviteCode,
+    this.reviewedAt,
+    this.rejectReason,
   });
+
+  bool get isPending => status == 'pending';
+  bool get isApproved => status == 'approved';
 
   factory MultiFarmRequest.fromFirestore(Map<String, dynamic> data, String id) {
     return MultiFarmRequest(
@@ -193,6 +214,8 @@ class MultiFarmRequest {
       requestedAt:
           (data['requestedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       inviteCode: data['inviteCode'] as String?,
+      reviewedAt: (data['reviewedAt'] as Timestamp?)?.toDate(),
+      rejectReason: data['rejectReason'] as String?,
     );
   }
 }

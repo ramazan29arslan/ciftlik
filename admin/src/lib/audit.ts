@@ -28,6 +28,8 @@ export type AuditAction =
   | 'listing.delete'
   | 'farm.delete'
   | 'farm.restore'
+  | 'farm.join.approve'
+  | 'farm.join.reject'
   | 'mail.send'
   | 'announcement.publish'
   | 'feedback.reply'
