@@ -59,6 +59,32 @@ service cloud.firestore {
            == resource.data.get('isSuperAdmin', false);
 
       allow delete: if request.auth != null && request.auth.uid == userId;
+
+      // Uye cikarma ve ciftlik silme: yonetici, kisinin listesinden
+      // yalnizca o ciftligi dusurebilir.
+      allow update: if ciftlikListedenDusuyor(userId);
+    }
+
+    // Baskasinin profilinde izin verilen tek degisiklik: farmIds'ten tek bir
+    // ciftligin cikmasi. Uyelik ayni yazimda bitmis ya da ciftlik silme
+    // kuyruguna girmis olmali; yani bu izin, uyeligi duran birini
+    // ciftliginden habersiz koparmaya yetmiyor.
+    //
+    // activeFarmId ancak ayni ciftligi gosteriyorsa silinebilir. Uygulama
+    // artik ona dokunmuyor; 1.0.0+13 ve oncesi ciftlik silerken siliyor.
+    function ciftlikListedenDusuyor(userId) {
+      let once = resource.data;
+      let sonra = request.resource.data;
+      let farmId = once.farmIds.removeAll(sonra.farmIds)[0];
+      let ciftlik = getAfter(/databases/$(database)/documents/farms/$(farmId)).data;
+      return yonetebilir(farmId)
+        && sonra.farmIds == once.farmIds.removeAll([farmId])
+        && sonra.diff(once).affectedKeys().hasOnly(['farmIds', 'activeFarmId'])
+        && (sonra.get('activeFarmId', null) == once.get('activeFarmId', null)
+            || (once.activeFarmId == farmId && !('activeFarmId' in sonra)))
+        && userId != ciftlik.ownerId
+        && (ciftlik.get('deletedAt', null) != null
+            || !existsAfter(/databases/$(database)/documents/farms/$(farmId)/members/$(userId)));
     }
 
     // ── Çok-çiftlik istekleri ──────────────────────────────
@@ -204,11 +230,24 @@ service cloud.firestore {
 
       allow read: if uyeMi(farmId);
 
+      // Hesap silme, kisinin sahibi oldugu ciftlikleri; giriste geri alma
+      // ise hesapla birlikte kapattiklarini sorguluyor. uyeMi() sorguda
+      // kanitlanamadigi icin ikisi de reddediliyordu. Geri alma sorgusu
+      // reddedilirse 15 gun sonra temizlik gorevi, geri donmus kullanicinin
+      // ciftligini siler.
+      allow list: if request.auth != null
+        && (resource.data.ownerId == request.auth.uid
+            || resource.data.deletedBy == request.auth.uid);
+
       // Ad degistirme, silme kuyruguna koyma ve geri alma sahibin isi.
       // Sahipligi istemci devredemez.
       allow update: if request.auth != null
         && resource.data.ownerId == request.auth.uid
-        && request.resource.data.ownerId == resource.data.ownerId;
+        && request.resource.data.ownerId == resource.data.ownerId
+        // Baskasini "silen" diye yazan, o kisinin giriste geri alma
+        // sorgusuna kendi ciftligini sokup geri almayi bozabilirdi.
+        && request.resource.data.get('deletedBy', null)
+             in [null, request.auth.uid, resource.data.get('deletedBy', null)];
 
       // Kalici silme istemciye kapali.
       //
@@ -258,6 +297,36 @@ service cloud.firestore {
     match /app_announcements/{announcementId} {
       allow read: if request.auth != null;
       allow write: if false;
+    }
+
+    // ── Geri bildirim ────────────────────────────────────
+    // Kullanici mesaj gonderir, kendi gecmisini ve yaniti okur. Yanitlama
+    // panelde (Admin SDK); gonderilen mesaj istemciden degistirilemez.
+    match /feedback/{mesajId} {
+      allow create: if request.auth != null
+        && gecerliGeriBildirim(request.resource.data);
+      allow read: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Alanlar FeedbackModel.toJson ile ayni, mesaj siniri
+    // FeedbackService.enFazlaHarf ile.
+    //
+    // userEmail oturumdaki adres olmali: panel yaniti bu adrese mail atiyor,
+    // serbest birakilirsa baskasina bizim adimiza mail gonderilebilir.
+    function gecerliGeriBildirim(d) {
+      return d.keys().hasOnly(['userId', 'userEmail', 'userName', 'type', 'message',
+                               'status', 'adminReply', 'repliedAt', 'createdAt'])
+        && d.userId == request.auth.uid
+        && d.userEmail == request.auth.token.get('email', '')
+        && d.userName is string && d.userName.size() <= 300
+        && d.type in ['complaint', 'suggestion', 'question']
+        && d.message is string && d.message.size() > 0 && d.message.size() <= 5000
+        && d.status == 'pending'
+        && d.get('adminReply', null) == null
+        && d.get('repliedAt', null) == null
+        && d.createdAt is string && d.createdAt.size() <= 40;
     }
 
     // ── Satış Transfer Talepleri ─────────────────────────
