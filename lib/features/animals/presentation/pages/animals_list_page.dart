@@ -741,3 +741,24 @@ extension on AnimalStatus {
     }
   }
 }
+
+/// Hayvan süzgecini diğer temaların listesinden de açar.
+void hayvanSuzgeciniAc(BuildContext context, WidgetRef ref) {
+  final simdiki = ref.read(animalsFilterProvider);
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (ctx) => _AnimalFilterSheet(
+      initialFilter: simdiki,
+      onApply: (secilen) {
+        ref.read(animalsFilterProvider.notifier).state = secilen.copyWith(
+          searchQuery: simdiki.searchQuery,
+        );
+        Navigator.pop(ctx);
+      },
+    ),
+  );
+}

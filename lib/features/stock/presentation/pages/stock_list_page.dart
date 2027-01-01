@@ -556,3 +556,16 @@ class _StockCard extends StatelessWidget {
     );
   }
 }
+
+// Diğer temaların stok listesi aynı formları açıyor.
+
+void stokKalemiEkle(BuildContext context, WidgetRef ref) =>
+    const StockListPage()._showAddStockSheet(context, ref);
+
+void stokHareketiEkle(
+  BuildContext context,
+  WidgetRef ref, {
+  required String id,
+  required String ad,
+  required String birim,
+}) => const StockListPage()._showMovementSheet(context, ref, id, ad, birim);

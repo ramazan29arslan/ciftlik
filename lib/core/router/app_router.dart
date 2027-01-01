@@ -9,18 +9,13 @@ import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/auth/presentation/pages/email_otp_page.dart';
 import '../../features/auth/presentation/pages/settings_page.dart';
 import '../../features/auth/presentation/pages/profile_page.dart';
-import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/dashboard/presentation/pages/yakit_fiyatlari_page.dart';
-import '../../features/animals/presentation/pages/animals_list_page.dart';
 import '../../features/animals/presentation/pages/animal_detail_page.dart';
 import '../../features/animals/presentation/pages/animal_form_page.dart';
-import '../../features/vehicles/presentation/pages/vehicles_list_page.dart';
 import '../../features/vehicles/presentation/pages/vehicle_detail_page.dart';
 import '../../features/vehicles/presentation/pages/vehicle_form_page.dart';
-import '../../features/buildings/presentation/pages/buildings_list_page.dart';
 import '../../features/buildings/presentation/pages/building_detail_page.dart';
 import '../../features/buildings/presentation/pages/building_form_page.dart';
-import '../../features/stock/presentation/pages/stock_list_page.dart';
 import '../../features/stock/presentation/pages/stock_detail_page.dart';
 import '../../features/reports/presentation/pages/reports_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
@@ -34,10 +29,11 @@ import '../../features/market/presentation/pages/market_list_page.dart';
 import '../../features/market/presentation/pages/market_detail_page.dart';
 import '../../features/market/presentation/pages/market_form_page.dart';
 import '../../features/market/presentation/pages/my_listings_page.dart';
-import '../../features/fields/presentation/pages/fields_list_page.dart';
 import '../../features/fields/presentation/pages/field_detail_page.dart';
 import '../../features/fields/presentation/pages/field_form_page.dart';
-import '../../shared/widgets/main_scaffold.dart';
+import '../../features/temalar/ortak/bolumler.dart';
+import '../../features/temalar/tema_secimi_page.dart';
+import '../../features/temalar/temali_sayfalar.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -96,6 +92,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsPage(),
+        routes: [
+          GoRoute(
+            path: 'tema',
+            builder: (context, state) => const TemaSecimiPage(),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.profile,
@@ -153,15 +155,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       ShellRoute(
-        builder: (context, state, child) => MainScaffold(child: child),
+        builder: (context, state, child) => TemaliIskelet(child: child),
         routes: [
           GoRoute(
             path: AppRoutes.dashboard,
-            builder: (context, state) => const DashboardPage(),
+            builder: (context, state) => const TemaliAnaSayfa(),
           ),
           GoRoute(
             path: AppRoutes.animals,
-            builder: (context, state) => const AnimalsListPage(),
+            builder: (context, state) => const TemaliListe(Bolum.hayvan),
             routes: [
               GoRoute(
                 path: 'detail/:id',
@@ -188,7 +190,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.vehicles,
-            builder: (context, state) => const VehiclesListPage(),
+            builder: (context, state) => const TemaliListe(Bolum.arac),
             routes: [
               GoRoute(
                 path: 'detail/:id',
@@ -211,7 +213,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.buildings,
-            builder: (context, state) => const BuildingsListPage(),
+            builder: (context, state) => const TemaliListe(Bolum.yapi),
             routes: [
               GoRoute(
                 path: 'detail/:id',
@@ -234,7 +236,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.stock,
-            builder: (context, state) => const StockListPage(),
+            builder: (context, state) => const TemaliListe(Bolum.stok),
             routes: [
               GoRoute(
                 path: 'detail/:id',
@@ -246,7 +248,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.fields,
-            builder: (context, state) => const FieldsListPage(),
+            builder: (context, state) => const TemaliListe(Bolum.tarla),
             routes: [
               GoRoute(
                 path: 'detail/:id',
@@ -297,6 +299,7 @@ class AppRoutes {
   static const String verifyEmail = '/verify-email';
   static const String registerOtp = '/register-otp';
   static const String settings = '/settings';
+  static const String tema = '/settings/tema';
   static const String profile = '/profile';
   static const String dashboard = '/dashboard';
   static const String animals = '/animals';

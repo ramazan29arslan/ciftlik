@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/uygulama_temasi.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/di/settings_provider.dart';
 import '../../../../core/di/providers.dart';
@@ -441,6 +442,45 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ? AppColors.success
                       : AppColors.primary,
                 ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Görünüm
+            _SectionTitle('Görünüm'),
+            const SizedBox(height: 10),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                leading: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySurface,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.palette_rounded,
+                    color: AppColors.primary,
+                    size: 18,
+                  ),
+                ),
+                title: const Text(
+                  'Tema',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                ),
+                subtitle: Text(
+                  ref.watch(uygulamaTemasiProvider).ad,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                trailing: const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textTertiary,
+                ),
+                onTap: () => context.push(AppRoutes.tema),
               ),
             ),
             const SizedBox(height: 24),

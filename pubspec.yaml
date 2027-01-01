@@ -94,3 +94,24 @@ flutter:
     - assets/icons/
     - assets/animations/
     - shorebird.yaml
+  # Kupe ve harita temalarinin yazi tipleri (OFL, lisanslar ayni klasorde).
+  # Klasik tema bunlari kullanmiyor.
+  fonts:
+    - family: SofiaSans
+      fonts:
+        - asset: assets/fonts/SofiaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/SofiaSans-700.ttf
+          weight: 700
+    - family: SofiaSansCondensed
+      fonts:
+        - asset: assets/fonts/SofiaSansCondensed-800.ttf
+          weight: 800
+    - family: Gabarito
+      fonts:
+        - asset: assets/fonts/Gabarito-400.ttf
+          weight: 400
+        - asset: assets/fonts/Gabarito-600.ttf
+          weight: 600
+        - asset: assets/fonts/Gabarito-700.ttf
+          weight: 700
