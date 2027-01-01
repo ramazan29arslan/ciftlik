@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { recordAudit, type AuditAction } from './audit';
 import { requireSession, requireSuper } from './auth';
 import { adminAuth, adminDb, kova } from './firebase-admin';
+import { istekDenetle, istekDurumu, kimlik, metin } from './katilma';
 import { mailSablonu, metinHtml, topluMailGonder, type Alici } from './mail';
 import {
   DELETED_COLLECTION,
@@ -19,6 +20,7 @@ import {
   kullaniciyiTemizle,
   suresiDoldu,
 } from './temizlik';
+import { MAIL_HEDEF_ADI, type DuyuruTipi, type MailHedefi } from './types';
 
 export interface Sonuc {
   tamam: boolean;
@@ -478,6 +480,148 @@ export async function ciftlikKaliciSil(farmId: string, gerekce: string): Promise
   return { tamam: true, mesaj: 'Çiftlik ve tüm verisi kalıcı olarak silindi.' };
 }
 
+/* ── Ciftlige katilma istekleri ─────────────────────────── */
+
+/**
+ * Istegi onaylar ve kullaniciyi ciftlige uye yapar.
+ *
+ * Hepsi tek islemde (transaction): uyelik yazilip istek "bekliyor" kalirsa
+ * ikinci onay davet kodunun hakkini bosa harcar; tersi olursa kullanici
+ * "onaylandi" gorup ciftlige giremez.
+ *
+ * activeFarmId bilerek degismiyor: kullanici o an oteki ciftliginde
+ * calisiyor olabilir, gecisi uygulamadan kendisi yapiyor.
+ */
+export async function katilmaIstegiOnayla(istekId: string, gerekce: string): Promise<Sonuc> {
+  const oturum = await requireSuper();
+  const g = gerekceKontrol(gerekce);
+  if (g) return hata(g);
+
+  const ref = adminDb.collection('multiFarmRequests').doc(istekId);
+  const uid = kimlik((await ref.get()).data()?.userId);
+  if (!uid) return hata('İstek bulunamadı.');
+
+  const hesap = await adminAuth.getUser(uid).catch(() => null);
+
+  const sonuc = await adminDb.runTransaction(async (t) => {
+    const istek = (await t.get(ref)).data();
+    if (!istek) return { hata: 'İstek bulunamadı.' };
+    if (istekDurumu(istek.status) !== 'pending') return { hata: 'Bu istek zaten sonuçlanmış.' };
+
+    const farmId = kimlik(istek.farmId);
+    const kod = kimlik(istek.inviteCode);
+    if (!farmId || !kod) return { hata: 'İstek eksik ya da bozuk; yalnızca reddedilebilir.' };
+
+    const ciftlikRef = adminDb.collection('farms').doc(farmId);
+    const uyeRef = ciftlikRef.collection('members').doc(uid);
+    const davetRef = adminDb.collection('farmInvites').doc(kod);
+
+    const [ciftlik, uye, davet] = await Promise.all([
+      t.get(ciftlikRef),
+      t.get(uyeRef),
+      t.get(davetRef),
+    ]);
+    const davetEdenUid = kimlik(davet.data()?.createdBy);
+    const davetEden = davetEdenUid
+      ? (await t.get(ciftlikRef.collection('members').doc(davetEdenUid))).data()
+      : undefined;
+
+    const { rol, engel } = istekDenetle({
+      istek,
+      davet: davet.data(),
+      ciftlik: ciftlik.data(),
+      davetEden,
+      hesapAcik: hesap !== null && !hesap.disabled,
+    });
+    if (engel !== null) return { hata: engel };
+
+    // Bu arada baska yoldan uye olduysa rolune dokunma, kodu da harcama.
+    if (!uye.exists) {
+      t.set(uyeRef, {
+        role: rol,
+        displayName: hesap?.displayName ?? metin(istek.userName) ?? '',
+        email: hesap?.email ?? '',
+        joinedAt: FieldValue.serverTimestamp(),
+        addedBy: davetEdenUid,
+      });
+      t.update(davetRef, { usedCount: FieldValue.increment(1) });
+    }
+    t.set(
+      adminDb.collection('userProfiles').doc(uid),
+      { farmIds: FieldValue.arrayUnion(farmId) },
+      { merge: true },
+    );
+    t.update(ref, { status: 'approved', role: rol, reviewedAt: FieldValue.serverTimestamp() });
+
+    return {
+      farmId,
+      ad: metin(ciftlik.data()?.name),
+      rol,
+      zatenUye: uye.exists,
+    };
+  });
+  if (sonuc.hata !== undefined) return hata(sonuc.hata);
+
+  await recordAudit(oturum, {
+    action: 'farm.join.approve',
+    targetType: 'farm',
+    targetId: sonuc.farmId,
+    reason: gerekce.trim(),
+    details: {
+      istekId,
+      ciftlik: sonuc.ad,
+      uid,
+      email: hesap?.email ?? null,
+      rol: sonuc.rol,
+      zatenUye: sonuc.zatenUye,
+    },
+  });
+
+  revalidatePath('/istekler');
+  revalidatePath(`/ciftlikler/${sonuc.farmId}`);
+  revalidatePath(`/kullanicilar/${uid}`);
+  return { tamam: true, mesaj: 'Onaylandı. Kullanıcı çiftliğe eklendi.' };
+}
+
+/** Istegi reddeder. Gerekce kullaniciya uygulamada gosteriliyor. */
+export async function katilmaIstegiReddet(istekId: string, gerekce: string): Promise<Sonuc> {
+  const oturum = await requireSuper();
+  const g = gerekceKontrol(gerekce);
+  if (g) return hata(g);
+
+  const ref = adminDb.collection('multiFarmRequests').doc(istekId);
+  const sonuc = await adminDb.runTransaction(async (t) => {
+    const istek = (await t.get(ref)).data();
+    if (!istek) return { hata: 'İstek bulunamadı.' };
+    if (istekDurumu(istek.status) !== 'pending') return { hata: 'Bu istek zaten sonuçlanmış.' };
+
+    t.update(ref, {
+      status: 'rejected',
+      rejectReason: gerekce.trim(),
+      reviewedAt: FieldValue.serverTimestamp(),
+    });
+    return { istek };
+  });
+  if (sonuc.hata !== undefined) return hata(sonuc.hata);
+
+  const { istek } = sonuc;
+  await recordAudit(oturum, {
+    action: 'farm.join.reject',
+    targetType: 'farm',
+    targetId: kimlik(istek.farmId) ?? '',
+    reason: gerekce.trim(),
+    details: {
+      istekId,
+      ciftlik: istek.farmName ?? null,
+      uid: istek.userId ?? null,
+      email: istek.userEmail ?? null,
+    },
+  });
+
+  revalidatePath('/istekler');
+  return { tamam: true, mesaj: 'İstek reddedildi. Kullanıcı gerekçeyi uygulamada görecek.' };
+}
+
 /* ── Ilan denetimi ──────────────────────────────────────── */
 
 /**
@@ -588,14 +732,6 @@ export async function ilanSil(ilanId: string, gerekce: string): Promise<Sonuc> {
 }
 
 /* ── Toplu mail ─────────────────────────────────────────── */
-
-export type MailHedefi = 'hepsi' | 'ciftlikSahipleri' | 'ilanVerenler';
-
-export const MAIL_HEDEF_ADI: Record<MailHedefi, string> = {
-  hepsi: 'Tüm kullanıcılar',
-  ciftlikSahipleri: 'Çiftlik sahipleri',
-  ilanVerenler: 'İlan vermiş olanlar',
-};
 
 /**
  * Hedefe gore alici listesi.
@@ -708,14 +844,6 @@ export async function topluMailAt(
 }
 
 /* ── Duyurular ──────────────────────────────────────────── */
-
-export type DuyuruTipi = 'announcement' | 'update' | 'fix';
-
-export const DUYURU_TIPI_ADI: Record<DuyuruTipi, string> = {
-  announcement: 'Duyuru',
-  update: 'Yenilik',
-  fix: 'Düzeltme',
-};
 
 /**
  * Uygulama ici duyuru. app_announcements koleksiyonu kurallarda

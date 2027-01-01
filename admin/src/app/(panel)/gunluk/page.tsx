@@ -17,6 +17,8 @@ const ISLEM_ADI: Record<string, string> = {
   'listing.restore': 'İlan geri alındı',
   'listing.delete': 'İlan silindi',
   'farm.delete': 'Çiftlik silindi',
+  'farm.join.approve': 'Katılma isteği onaylandı',
+  'farm.join.reject': 'Katılma isteği reddedildi',
   'mail.send': 'Toplu mail gönderildi',
   'announcement.publish': 'Duyuru yayınlandı',
   'feedback.reply': 'Destek mesajı cevaplandı',

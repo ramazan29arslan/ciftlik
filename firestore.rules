@@ -88,12 +88,37 @@ service cloud.firestore {
     }
 
     // ── Çok-çiftlik istekleri ──────────────────────────────
+    // Ikinci bir ciftlige katilmak yonetici onayi istiyor. Karar yonetim
+    // panelinde veriliyor (Admin SDK kurallari atlar).
+    //
+    // Kullanici istegini acar, okur ve silebilir ama degistiremez: eskiden
+    // kendi istegini "approved" yapabiliyordu.
     match /multiFarmRequests/{requestId} {
       allow create: if request.auth != null
-        && request.resource.data.userId == request.auth.uid;
-      allow read, update, delete: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestedAt == request.time
+        && request.resource.data.keys().hasOnly(['userId', 'userEmail',
+             'userName', 'farmId', 'farmName', 'inviteCode', 'role',
+             'status', 'requestedAt'])
+        && istekDaveteUyuyor();
+      allow read, delete: if request.auth != null
         && (request.auth.token.isSuperAdmin == true
             || resource.data.userId == request.auth.uid);
+      allow update: if request.auth != null
+        && request.auth.token.isSuperAdmin == true;
+    }
+
+    // Istekteki ciftlik ve rol gecerli bir davet koduyla ayni olmali; yoksa
+    // kodu olmayan biri, istedigi ciftlige "yonetici" olarak istek acabilir.
+    // Panel de onaylarken ayni kontrolu tekrar yapiyor.
+    function istekDaveteUyuyor() {
+      let istek = request.resource.data;
+      let davet = get(/databases/$(database)/documents/farmInvites/$(istek.inviteCode)).data;
+      return istek.inviteCode.matches('^[A-Z0-9]+$')
+        && davet.status == 'active'
+        && davet.farmId == istek.farmId
+        && davet.role == istek.role;
     }
 
     // ── Ciftlik yetkileri ──────────────────────────────────

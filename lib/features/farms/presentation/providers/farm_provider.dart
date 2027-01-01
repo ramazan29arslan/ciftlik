@@ -65,6 +65,13 @@ final pendingRequestsProvider = StreamProvider<List<MultiFarmRequest>>((ref) {
   return ref.watch(farmServiceProvider).pendingRequestsStream();
 });
 
+// ── Kullanıcının kendi katılma istekleri ───────────────
+final myRequestsProvider = StreamProvider<List<MultiFarmRequest>>((ref) {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return const Stream.empty();
+  return ref.watch(farmServiceProvider).myRequestsStream(userId);
+});
+
 // ── Mevcut kullanıcının aktif çiftlikteki rolü ─────────
 final myFarmRoleProvider = Provider<FarmRole?>((ref) {
   final userId = ref.watch(currentUserIdProvider);

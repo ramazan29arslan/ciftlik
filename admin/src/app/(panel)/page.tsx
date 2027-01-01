@@ -139,7 +139,8 @@ export default async function Panel() {
               {o.cokCiftlikIstegi > 0 && (
                 <BekleyenSatir
                   sayiDeger={o.cokCiftlikIstegi}
-                  metin="bekleyen çok-çiftlik isteği"
+                  metin="onay bekleyen çiftliğe katılma isteği"
+                  href="/istekler"
                 />
               )}
             </div>

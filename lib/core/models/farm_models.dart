@@ -174,6 +174,12 @@ class MultiFarmRequest {
   final DateTime requestedAt;
   final String? inviteCode;
 
+  /// Yönetici karar verdiyse zamanı; bekleyen istekte null.
+  final DateTime? reviewedAt;
+
+  /// Reddedildiyse yöneticinin yazdığı gerekçe.
+  final String? rejectReason;
+
   const MultiFarmRequest({
     required this.id,
     required this.userId,
@@ -185,7 +191,12 @@ class MultiFarmRequest {
     required this.status,
     required this.requestedAt,
     this.inviteCode,
+    this.reviewedAt,
+    this.rejectReason,
   });
+
+  bool get isPending => status == 'pending';
+  bool get isApproved => status == 'approved';
 
   factory MultiFarmRequest.fromFirestore(Map<String, dynamic> data, String id) {
     return MultiFarmRequest(
@@ -203,6 +214,8 @@ class MultiFarmRequest {
       requestedAt:
           (data['requestedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       inviteCode: data['inviteCode'] as String?,
+      reviewedAt: (data['reviewedAt'] as Timestamp?)?.toDate(),
+      rejectReason: data['rejectReason'] as String?,
     );
   }
 }
