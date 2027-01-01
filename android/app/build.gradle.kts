@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,6 +7,19 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
 }
+
+// env.json'daki değerler (--dart-define-from-file) Gradle'a da geliyor:
+// virgülle ayrılmış, her biri base64 "AD=değer". Harita anahtarı böylece tek
+// yerde duruyor ve depoya girmiyor.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        .orEmpty()
+        .split(",")
+        .filter { it.isNotBlank() }
+        .associate {
+            val define = String(Base64.getDecoder().decode(it))
+            define.substringBefore("=") to define.substringAfter("=", "")
+        }
 
 android {
     namespace = "com.ciftlik.ciftlik_yonetim"
@@ -30,6 +45,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["googleMapsKey"] =
+            dartDefines["GOOGLE_MAPS_ANDROID_KEY"].orEmpty()
     }
 
     buildTypes {
