@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/services/firestore_service.dart';
 import '../../../../core/services/activity_log_service.dart';
 import '../../../../core/models/activity_log_model.dart';
+import '../../../../core/models/harita_alani.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 
 const _uuid = Uuid();
@@ -162,6 +163,9 @@ class FieldData {
   final String name;
   final String? location;
   final double? areaM2;
+
+  /// Haritada işaretlenen köşeler ya da tek konum noktası.
+  final HaritaAlani? mapArea;
   final String? tapuNo;
   final bool isPlanted;
   final String? currentCropName;
@@ -177,6 +181,7 @@ class FieldData {
     required this.name,
     this.location,
     this.areaM2,
+    this.mapArea,
     this.tapuNo,
     this.isPlanted = false,
     this.currentCropName,
@@ -219,6 +224,7 @@ class FieldData {
       name: (json['name'] as String?) ?? '',
       location: json['location'] as String?,
       areaM2: (json['areaM2'] as num?)?.toDouble(),
+      mapArea: HaritaAlani.fromJson(json['mapPoints']),
       tapuNo: json['tapuNo'] as String?,
       isPlanted: (json['isPlanted'] as bool?) ?? false,
       currentCropName: json['currentCropName'] as String?,
@@ -235,6 +241,7 @@ class FieldData {
     'name': name,
     'location': location,
     'areaM2': areaM2,
+    'mapPoints': mapArea?.toJson(),
     'tapuNo': tapuNo,
     'isPlanted': isPlanted,
     'currentCropName': currentCropName,
@@ -247,6 +254,7 @@ class FieldData {
     String? name,
     String? location,
     double? areaM2,
+    HaritaAlani? mapArea,
     String? tapuNo,
     bool? isPlanted,
     String? currentCropName,
@@ -255,6 +263,7 @@ class FieldData {
     String? notes,
     bool clearLocation = false,
     bool clearAreaM2 = false,
+    bool clearMapArea = false,
     bool clearTapuNo = false,
     bool clearCurrentCropName = false,
     bool clearCurrentPlantDate = false,
@@ -265,6 +274,7 @@ class FieldData {
     name: name ?? this.name,
     location: clearLocation ? null : (location ?? this.location),
     areaM2: clearAreaM2 ? null : (areaM2 ?? this.areaM2),
+    mapArea: clearMapArea ? null : (mapArea ?? this.mapArea),
     tapuNo: clearTapuNo ? null : (tapuNo ?? this.tapuNo),
     isPlanted: isPlanted ?? this.isPlanted,
     currentCropName: clearCurrentCropName
@@ -371,6 +381,7 @@ FieldData createField({
   required String name,
   String? location,
   double? areaM2,
+  HaritaAlani? mapArea,
   String? tapuNo,
   String? notes,
 }) => FieldData(
@@ -379,6 +390,7 @@ FieldData createField({
   name: name,
   location: location,
   areaM2: areaM2,
+  mapArea: mapArea,
   tapuNo: tapuNo,
   notes: notes,
   createdAt: DateTime.now(),

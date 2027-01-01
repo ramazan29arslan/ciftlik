@@ -221,6 +221,39 @@ ekranından her zaman girilebiliyor.
 İlçe şimdilik yalnız bilgi olarak duruyor — Petrol Ofisi ilçe bazlı fiyat
 vermiyor, il bazlı veriyor.
 
+## 🗺️ Haritadan Alan Seçme ve Konum Paylaşma
+
+Tarla ve yapı formlarında köşeler haritada işaretleniyor, alan
+kendiliğinden hesaplanıyor. Tek dokunuş yalnızca konum kaydediyor. İşaretli
+kayıtların ayrıntı sayfasında **Paylaş** ve **Haritada aç** düğmeleri var.
+
+- **iPhone:** Apple Haritalar. Anahtar gerekmiyor.
+- **Android:** Google Haritalar. Uygulama içi harita için API anahtarı
+  şart; anahtar yoksa "Haritadan seç" düğmesi görünmüyor.
+- **Paylaşma ve haritada açma** düz bağlantı kullanıyor, iki platformda da
+  anahtarsız çalışıyor. Alıcının telefonu bilinmediği için metne hem Google
+  hem Apple bağlantısı yazılıyor.
+
+### Android anahtarı
+
+1. [Google Cloud Console](https://console.cloud.google.com/)'da proje açıp
+   faturalandırmayı etkinleştirin. Map ID kullanılmadığı sürece Android
+   haritası [ücretsiz ve sınırsız](https://developers.google.com/maps/billing-and-pricing/overview),
+   ama Google faturalandırma hesabını yine de istiyor.
+2. **Maps SDK for Android**'i etkinleştirip bir API anahtarı oluşturun.
+3. Anahtarı kısıtlayın: uygulama kısıtlaması olarak paket adı
+   `com.ciftlik.ciftlik_yonetim` ve imza sertifikasının SHA-1'i, API
+   kısıtlaması olarak yalnızca Maps SDK for Android. Anahtar APK içinden
+   okunabildiği için asıl koruma bu.
+4. `env.json` içine `GOOGLE_MAPS_ANDROID_KEY` olarak yazın ve her zamanki
+   gibi `--dart-define-from-file=env.json` ile derleyin. `env.json` depoya
+   girmiyor.
+
+Harita eklentileri yerel kod içerdiği için bu özellik Shorebird yamasıyla
+gönderilemez, yeni bir mağaza sürümü gerekir.
+
+Köşeler `mapPoints` alanında `[{lat, lng}, ...]` olarak duruyor.
+
 ## 👥 Roller
 
 | Rol | Yetki |
