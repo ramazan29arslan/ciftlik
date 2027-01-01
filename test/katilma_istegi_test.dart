@@ -7,6 +7,7 @@ import 'package:ciftlik_yonetim/features/notifications/presentation/providers/no
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 /// Firebase'e dokunmadan sayfanin cagirdigi metotlari kaydeder.
 class _SahteServis implements FarmService {
@@ -71,6 +72,8 @@ Future<_SahteServis> _ac(
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('tr_TR'));
+
   final birinci = _ciftlik('birinciCiftlik', 'Demir Besi');
   final ikinci = _ciftlik('ikinciCiftlik', 'Yılmaz Çiftliği');
 

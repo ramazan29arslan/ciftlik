@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "katilma:kontrol": "npx --yes tsx scripts/katilma-kontrol.mts",
     "yakit:kontrol": "NODE_OPTIONS=--conditions=react-server npx --yes tsx scripts/yakit-arsiv-kontrol.mts",
     "yakit:doldur": "NODE_OPTIONS=--conditions=react-server npx --yes tsx scripts/yakit-gecmis-doldur.mts"
   },
