@@ -7,6 +7,7 @@ import '../../../../core/utils/currency_utils.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/harita/konum_kartlari.dart';
 import '../../../../shared/widgets/activity_log_widget.dart';
 import '../providers/buildings_provider.dart';
 import '../../../../core/models/document_model.dart';
@@ -721,6 +722,14 @@ class _InfoTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          if (building.mapArea != null) ...[
+            KonumKarti(
+              ad: building.name,
+              yer: building.mapArea,
+              alanM2: building.area,
+            ),
+            const SizedBox(height: 12),
+          ],
           AppCard(
             child: EntityDocumentsSection(
               entityId: buildingId,

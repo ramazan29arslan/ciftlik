@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { createPortal } from 'react-dom';
 import type { Sonuc } from '@/lib/actions';
 
 type Cesit = 'birincil' | 'ikincil' | 'tehlike';
@@ -73,7 +74,10 @@ export default function IslemDugmesi({
         {etiket}
       </button>
 
-      {acik && (
+      {/* body'ye tasiniyor: .kart'taki backdrop-filter, icindeki "fixed"
+          ogeyi ekrana degil karta gore konumlandiriyor. Pencere kartin
+          icinde aciliyor, onay dugmesi alttaki kartin altinda kaliyordu. */}
+      {acik && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
           role="dialog"
@@ -165,7 +169,8 @@ export default function IslemDugmesi({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

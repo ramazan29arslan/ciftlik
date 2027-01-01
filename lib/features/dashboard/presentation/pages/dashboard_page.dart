@@ -455,6 +455,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                                 context.push(
                                                   '${AppRoutes.stock}/detail/${n.entityId}',
                                                 );
+                                              } else if (n.entityType ==
+                                                  'farmRequest') {
+                                                context.push(
+                                                  AppRoutes.farmMembers,
+                                                );
                                               } else {
                                                 context.push(
                                                   AppRoutes.notifications,

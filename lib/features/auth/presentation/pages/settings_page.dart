@@ -7,6 +7,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/di/settings_provider.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/services/update_service.dart';
+import '../../../../core/utils/hata_mesaji.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/il_ilce_secici.dart';
 import '../../../notifications/presentation/widgets/bildirim_ayari_karti.dart';
@@ -674,9 +675,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               Navigator.pop(ctx);
               final uid = ref.read(currentUserIdProvider);
               if (uid == null) return;
-              await ref
-                  .read(authRepositoryProvider)
-                  .requestAccountDeletion(uid);
+              try {
+                await ref
+                    .read(authRepositoryProvider)
+                    .requestAccountDeletion(uid);
+              } catch (e) {
+                // Sessiz kalırsa kullanıcı hesabının silindiğini sanıyor.
+                debugPrint('Hesap silinemedi: $e');
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(hataMesaji('Hesabınız silinemedi.', e)),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                }
+                return;
+              }
               if (context.mounted) context.go(AppRoutes.login);
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),

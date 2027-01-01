@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/harita/konum_kartlari.dart';
 import '../../../../core/models/document_model.dart';
 import '../../../documents/presentation/widgets/entity_documents_section.dart';
 import '../../../stock/presentation/providers/stock_provider.dart';
@@ -1166,6 +1167,10 @@ class _GeneralTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
+          if (f.mapArea case final yer?) ...[
+            KonumKarti(ad: f.name, yer: yer, alanM2: f.areaM2),
+            const SizedBox(height: 12),
+          ],
           if (f.areaM2 != null) ...[
             AppCard(
               child: Column(

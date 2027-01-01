@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/models/farm_models.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/utils/hata_mesaji.dart';
 import '../providers/farm_provider.dart';
+import '../widgets/ciftliklerim.dart';
 import '../../../../shared/widgets/app_card.dart';
 
 class FarmMembersPage extends ConsumerStatefulWidget {
@@ -81,6 +83,61 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Zaten bir çiftliği olan kullanıcı için davet kodu girişi.
+  ///
+  /// Kod formu yalnızca çiftliği olmayanlara görünüyordu; ikinci bir
+  /// çiftliğe katılma isteği açmanın hiçbir yolu yoktu.
+  Future<void> _askJoinCode() async {
+    _joinCtrl.clear();
+    final onay = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Başka Çiftliğe Katıl'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Birden fazla çiftliğe katılmak yönetici onayı gerektirir.',
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _joinCtrl,
+              autofocus: true,
+              decoration: const InputDecoration(
+                labelText: 'Davet Kodu',
+                hintText: 'Örn: AB3X7KPQ',
+                prefixIcon: Icon(Icons.key_rounded),
+              ),
+              textCapitalization: TextCapitalization.characters,
+              onSubmitted: (_) => Navigator.pop(ctx, true),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('İstek Gönder'),
+          ),
+        ],
+      ),
+    );
+    if (onay != true) return;
+    await _joinFarm();
+    if (!mounted || _error == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_error!.replaceFirst('Exception: ', '')),
+        backgroundColor: AppColors.error,
+      ),
+    );
   }
 
   void _showPendingDialog(String message) {
@@ -521,8 +578,31 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
         ],
       ),
     );
-    if (confirm == true) {
+    if (confirm != true) return;
+
+    final ad = member.displayName.isNotEmpty
+        ? member.displayName
+        : member.email;
+    try {
       await ref.read(farmServiceProvider).removeMember(farmId, member.userId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$ad çiftlikten çıkarıldı'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Üye çıkarılamadı: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(hataMesaji('$ad çıkarılamadı.', e)),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 
@@ -694,6 +774,10 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
               ),
               const SizedBox(height: 20),
 
+              // ── Çiftliklerim ve katılma istekleri ──────
+              const KatilmaIsteklerim(),
+              Ciftliklerim(onKatil: _loading ? null : _askJoinCode),
+
               // ── Üyeler ────────────────────────────────
               Row(
                 children: [
@@ -839,6 +923,8 @@ class _FarmMembersPageState extends ConsumerState<FarmMembersPage> {
             ),
           ),
           const SizedBox(height: 28),
+          const KatilmaIsteklerim(),
+          const Ciftliklerim(),
           const Text(
             'Grup Çiftliği Oluştur',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
