@@ -12,6 +12,8 @@ import 'package:ciftlik_yonetim/features/dashboard/presentation/pages/dashboard_
 import 'package:ciftlik_yonetim/features/fields/presentation/pages/fields_list_page.dart';
 import 'package:ciftlik_yonetim/features/fields/presentation/providers/fields_provider.dart';
 import 'package:ciftlik_yonetim/features/notifications/domain/entities/app_notification.dart';
+import 'package:ciftlik_yonetim/features/notifications/domain/hatirlatma_plani.dart';
+import 'package:ciftlik_yonetim/features/notifications/presentation/providers/hatirlatma_provider.dart';
 import 'package:ciftlik_yonetim/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:ciftlik_yonetim/features/stock/presentation/pages/stock_list_page.dart';
 import 'package:ciftlik_yonetim/features/temalar/harita/harita_ana_sayfa.dart';
@@ -27,6 +29,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../bildirim/sahte_kanal.dart';
 import 'ornek_ciftlik.dart';
 
 /// Test yazi tipinin her harfi kare; tasma denetimi ancak gercek yazi
@@ -170,6 +173,41 @@ void main() {
       await _bekle(t);
       expect(t.takeException(), isNull);
       expect(find.text('Sarıkız'), findsOneWidget);
+    });
+  }
+
+  // Her tema ana sayfasini kendi ciziyor; biri sormayi unutursa o temayi
+  // secenin telefonuna hic hatirlatma gelmez.
+  for (final tema in [UygulamaTemasi.kupe, UygulamaTemasi.harita]) {
+    testWidgets('${tema.ad}: ana sayfa bildirim iznini soruyor', (t) async {
+      final kanal = SahteKanal.kur(TargetPlatform.iOS)..izin = false;
+      try {
+        await temaylaAc(
+          t,
+          tema: tema,
+          ekUstler: [
+            telefonBildirimleriProvider.overrideWith((ref) => kanal.servis()),
+            hatirlatmaPlaniProvider.overrideWithValue([
+              PlanliBildirim(
+                kimlik: 20990105,
+                zaman: DateTime(2099, 1, 5, 8),
+                baslik: 'Bugün aşı zamanı',
+                metin: 'Sarıkız',
+              ),
+            ]),
+          ],
+        );
+        await _bekle(t);
+        expect(
+          find.text('Hatırlatmalar telefonunuza gelsin mi?'),
+          findsOneWidget,
+        );
+        await t.tap(find.text('İzin ver'));
+        await _bekle(t);
+        expect(kanal.yontemler, contains('requestPermissions'));
+      } finally {
+        kanal.kaldir();
+      }
     });
   }
 

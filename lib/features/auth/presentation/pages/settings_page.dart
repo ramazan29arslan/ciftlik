@@ -11,6 +11,7 @@ import '../../../../core/services/update_service.dart';
 import '../../../../core/utils/hata_mesaji.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/il_ilce_secici.dart';
+import '../../../notifications/presentation/widgets/bildirim_ayari_karti.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../providers/auth_provider.dart';
 import 'farm_activity_log_page.dart';
@@ -482,6 +483,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onTap: () => context.push(AppRoutes.tema),
               ),
             ),
+            const SizedBox(height: 24),
+
+            // Bildirimler
+            _SectionTitle('Bildirimler'),
+            const SizedBox(height: 10),
+            const BildirimAyariKarti(),
             const SizedBox(height: 24),
 
             // Log Kayıtları

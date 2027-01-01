@@ -5,10 +5,11 @@ import '../../../core/di/settings_provider.dart';
 import '../../../core/utils/weather_service.dart';
 import '../../../shared/widgets/il_sor_dialog.dart';
 import '../../notifications/presentation/providers/app_announcements_provider.dart';
+import '../../notifications/presentation/widgets/bildirim_izni_dialog.dart';
 import '../../transfers/presentation/providers/sale_transfer_provider.dart';
 
 /// Ana sayfa acilinca yapilan isler: duyuru damgasi, konum ve yakit
-/// fiyati, hava. Klasik ana sayfanin initState'iyle ayni sira; hangi tema
+/// fiyati, hava, bildirim izni. Klasik ana sayfanin initState'iyle ayni sira; hangi tema
 /// secili olursa olsun uygulama ayni veriyi tazelemeli.
 mixin AnaSayfaHazirligi<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   @override
@@ -30,6 +31,7 @@ mixin AnaSayfaHazirligi<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     await ayarlar.konumuEslestir();
     await ayarlar.yakitiIldenGuncelle();
     if (mounted) await IlSorma.gerekirseSor(context, ref);
+    if (mounted) await BildirimIzniSorma.gerekirseSor(context, ref);
   }
 }
 

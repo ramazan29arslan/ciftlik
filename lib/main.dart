@@ -16,6 +16,7 @@ import 'core/theme/tema_verisi.dart';
 import 'core/theme/uygulama_temasi.dart';
 import 'core/router/app_router.dart';
 import 'core/di/providers.dart';
+import 'features/notifications/presentation/widgets/bildirim_kapisi.dart';
 import 'shared/widgets/update_gate.dart';
 
 void main() async {
@@ -90,7 +91,7 @@ class CiftlikApp extends ConsumerWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-            child: UpdateGate(child: child!),
+            child: BildirimKapisi(child: UpdateGate(child: child!)),
           ),
         );
       },
