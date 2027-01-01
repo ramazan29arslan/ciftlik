@@ -37,6 +37,15 @@ node scripts/yetki-ver.mjs ornek@eposta.com super
 
 Almak için rol yerine `yok` yazın. Betik açık oturumları da düşürür.
 
+## Üyelik denetimi
+
+Eski güvenlik kuralları döneminden kalmış sahte sahipleri ve şüpheli davet
+kodlarını listeler. Yalnızca okur, hiçbir şeyi değiştirmez.
+
+```bash
+node scripts/uyelik-denetimi.mjs
+```
+
 ## İşlem günlüğü
 
 Panelden yapılan her değişiklik `adminAuditLogs` koleksiyonuna yazılır:
