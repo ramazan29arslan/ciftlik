@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/services/firestore_service.dart';
 import '../../../../core/services/activity_log_service.dart';
 import '../../../../core/models/activity_log_model.dart';
+import '../../../../core/models/harita_alani.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 
 const _uuid = Uuid();
@@ -20,6 +21,9 @@ class BuildingData {
   final String name;
   final String type;
   final double? area;
+
+  /// Haritada işaretlenen köşeler ya da tek konum noktası.
+  final HaritaAlani? mapArea;
   final int? constructionYear;
   final String? notes;
   final String? photoUrl;
@@ -32,6 +36,7 @@ class BuildingData {
     required this.name,
     required this.type,
     this.area,
+    this.mapArea,
     this.constructionYear,
     this.notes,
     this.photoUrl,
@@ -46,6 +51,7 @@ class BuildingData {
       name: json['name'] as String,
       type: json['type'] as String,
       area: (json['area'] as num?)?.toDouble(),
+      mapArea: HaritaAlani.fromJson(json['mapPoints']),
       constructionYear: json['constructionYear'] as int?,
       notes: json['notes'] as String?,
       photoUrl: json['photoUrl'] as String?,
@@ -63,6 +69,7 @@ class BuildingData {
     'name': name,
     'type': type,
     'area': area,
+    'mapPoints': mapArea?.toJson(),
     'constructionYear': constructionYear,
     'notes': notes,
     'photoUrl': photoUrl,
@@ -73,6 +80,8 @@ class BuildingData {
     String? name,
     String? type,
     double? area,
+    HaritaAlani? mapArea,
+    bool clearMapArea = false,
     int? constructionYear,
     String? notes,
     String? photoUrl,
@@ -82,6 +91,7 @@ class BuildingData {
     name: name ?? this.name,
     type: type ?? this.type,
     area: area ?? this.area,
+    mapArea: clearMapArea ? null : (mapArea ?? this.mapArea),
     constructionYear: constructionYear ?? this.constructionYear,
     notes: notes ?? this.notes,
     photoUrl: photoUrl ?? this.photoUrl,
@@ -188,6 +198,7 @@ BuildingData createBuilding({
   required String name,
   required String type,
   double? area,
+  HaritaAlani? mapArea,
   int? constructionYear,
   String? notes,
   String? photoUrl,
@@ -196,6 +207,7 @@ BuildingData createBuilding({
   name: name,
   type: type,
   area: area,
+  mapArea: mapArea,
   constructionYear: constructionYear,
   notes: notes,
   photoUrl: photoUrl,

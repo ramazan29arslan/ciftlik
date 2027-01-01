@@ -35,7 +35,7 @@
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Hava durumu için konumunuz kullanılacak</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Hava durumu için konumunuz kullanılacak</string>
+	<string>Hava durumu ve tarla ya da yapı işaretlerken haritada bulunduğunuz yeri göstermek için konumunuz kullanılacak</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Çekilen fotoğrafları galeriye kaydetmek için izin gereklidir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

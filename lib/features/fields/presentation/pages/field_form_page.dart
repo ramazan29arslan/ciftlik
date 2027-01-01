@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/models/document_model.dart';
+import '../../../../core/models/harita_alani.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/harita/konum_kartlari.dart';
+import '../../../farms/presentation/providers/ciftlik_konumu_provider.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 import '../../../documents/presentation/widgets/entity_documents_section.dart';
 import '../providers/fields_provider.dart';
@@ -40,6 +43,11 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
   final _notesController = TextEditingController();
 
   _AreaUnit _selectedUnit = _AreaUnit.donum;
+  HaritaAlani? _mapArea;
+
+  /// Alan kutusuna haritadan yazılan son değer. Kutuda hâlâ bu duruyorsa
+  /// kullanıcı elle değiştirmemiş demektir, yeni ölçüm üstüne yazılabilir.
+  String? _measuredText;
   bool _isLoading = false;
 
   bool get _isEditing => widget.fieldId != null;
@@ -56,6 +64,7 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
         _locationController.text = f.location ?? '';
         _tapuController.text = f.tapuNo ?? '';
         _notesController.text = f.notes ?? '';
+        _mapArea = f.mapArea;
         if (f.areaM2 != null) {
           _selectedUnit = _AreaUnit.donum;
           final donum = f.areaM2! / 1000;
@@ -86,6 +95,41 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
       case _AreaUnit.hektar:
         return input * 10000;
     }
+  }
+
+  /// Haritada ölçülen alan, seçili birimde.
+  String? get _measuredArea {
+    final m2 = _mapArea?.metrekare;
+    if (m2 == null) return null;
+    return switch (_selectedUnit) {
+      _AreaUnit.m2 => m2.toStringAsFixed(0),
+      _AreaUnit.donum => (m2 / 1000).toStringAsFixed(3),
+      _AreaUnit.hektar => (m2 / 10000).toStringAsFixed(4),
+    };
+  }
+
+  bool get _areaDiffersFromMap =>
+      _measuredArea != null &&
+      double.tryParse(_areaController.text) != double.parse(_measuredArea!);
+
+  bool get _areaIsMeasured =>
+      _measuredText != null && _areaController.text.trim() == _measuredText;
+
+  void _useMeasuredArea() => setState(() {
+    _areaController.text = _measuredText = _measuredArea!;
+  });
+
+  void _onMapAreaChanged(HaritaAlani? area) {
+    final replace = _areaController.text.trim().isEmpty || _areaIsMeasured;
+    setState(() => _mapArea = area);
+    if (_measuredArea != null && replace) _useMeasuredArea();
+  }
+
+  void _selectUnit(_AreaUnit unit) {
+    final replace = _areaIsMeasured;
+    setState(() => _selectedUnit = unit);
+    // Ölçülen sayı yeni birime çevrilmezse 12 dönüm, 12 m² olarak kaydolur.
+    if (_measuredArea != null && replace) _useMeasuredArea();
   }
 
   Future<void> _save() async {
@@ -119,6 +163,8 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                   clearLocation: location == null,
                   areaM2: areaM2,
                   clearAreaM2: areaM2 == null,
+                  mapArea: _mapArea,
+                  clearMapArea: _mapArea == null,
                   tapuNo: tapuNo,
                   clearTapuNo: tapuNo == null,
                   notes: notes,
@@ -142,6 +188,7 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
           name: name,
           location: location,
           areaM2: areaM2,
+          mapArea: _mapArea,
           tapuNo: tapuNo,
           notes: notes,
         );
@@ -220,6 +267,12 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                 ),
               ),
               const SizedBox(height: 10),
+              KonumSecimKarti(
+                deger: _mapArea,
+                yakinNokta: ref.watch(ciftlikKonumuProvider),
+                onChanged: _onMapAreaChanged,
+                onAlaniKullan: _areaDiffersFromMap ? _useMeasuredArea : null,
+              ),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -244,7 +297,7 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: InkWell(
-                              onTap: () => setState(() => _selectedUnit = unit),
+                              onTap: () => _selectUnit(unit),
                               borderRadius: BorderRadius.circular(8),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
@@ -282,6 +335,7 @@ class _FieldFormPageState extends ConsumerState<FieldFormPage> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _areaController,
+                      onChanged: (_) => setState(() {}),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
