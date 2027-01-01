@@ -91,6 +91,8 @@ class NotificationsPage extends ConsumerWidget {
       context.push('${AppRoutes.vehicles}/detail/${n.entityId}');
     } else if (n.entityType == 'stock' && n.entityId != null) {
       context.push('${AppRoutes.stock}/detail/${n.entityId}');
+    } else if (n.entityType == 'farmRequest') {
+      context.push(AppRoutes.farmMembers);
     }
   }
 }
