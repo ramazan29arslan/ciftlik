@@ -12,7 +12,7 @@ Modern, mobil öncelikli çiftlik yönetim uygulaması. Flutter + Supabase ile g
 | ⚡ Enerji | Cihaz bazlı hesaplama, fatura tahmini |
 | 📦 Stok | Giriş/çıkış, düşük stok uyarısı |
 | 📄 Evraklar | PDF/fotoğraf yükleme, son kullanma takibi |
-| 🔔 Bildirimler | Push + uygulama içi bildirimler |
+| 🔔 Bildirimler | Uygulama içi + uygulama kapalıyken telefon bildirimi ([ayrıntı](docs/bildirimler.md)) |
 | 📊 Raporlar | Gider, enerji, hayvan, araç raporları |
 | 🕐 Zaman Tüneli | Her varlık için kronolojik geçmiş |
 
@@ -73,7 +73,7 @@ feature/
 - Flutter 3.x+
 - Dart 3.x+
 - Supabase hesabı
-- Firebase projesi (bildirimler için)
+- Firebase projesi
 
 ### 2. Supabase Kurulumu
 
@@ -90,7 +90,6 @@ feature/
 1. Firebase Console'da proje oluşturun
 2. Android ve iOS uygulamalarını ekleyin
 3. `google-services.json` ve `GoogleService-Info.plist` dosyalarını indirin
-4. FCM'i etkinleştirin
 
 ### 4. Konfigürasyon
 

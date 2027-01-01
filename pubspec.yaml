@@ -43,6 +43,7 @@ dependencies:
   firebase_storage: ^12.4.5
   firebase_messaging: ^15.2.5
   flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.0
   google_sign_in: ^6.2.2
 
   # File & Media

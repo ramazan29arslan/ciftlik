@@ -4,11 +4,13 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/models/document_model.dart';
 import '../../../../core/services/firestore_service.dart'
     show FirestoreService, firestoreServiceProvider;
+import '../../../../core/utils/ilk_veri.dart';
 import '../../../farms/presentation/providers/farm_provider.dart';
 
 const _uuid = Uuid();
 
-class DocumentsNotifier extends StateNotifier<List<EntityDocument>> {
+class DocumentsNotifier extends StateNotifier<List<EntityDocument>>
+    with IlkVeri {
   final FirestoreService _firestore;
   final String _farmId;
   StreamSubscription<List<EntityDocument>>? _sub;
@@ -23,7 +25,10 @@ class DocumentsNotifier extends StateNotifier<List<EntityDocument>> {
           orderBy: 'createdAt',
           descending: true,
         )
-        .listen((list) => state = list);
+        .listen((list) {
+          state = list;
+          ilkVeriGeldi();
+        }, onError: veriOkunamadi);
   }
 
   @override
