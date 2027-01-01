@@ -117,6 +117,7 @@ class HesapYasamDongusu {
           .get();
       final birlikteKapananlar = adaylar.docs.where(
         (d) =>
+            d.data()['ownerId'] == uid &&
             d.data()['deleteReason'] == nedenHesap &&
             d.data()['deletedAt'] != null,
       );
