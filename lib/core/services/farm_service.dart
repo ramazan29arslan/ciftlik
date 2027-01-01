@@ -123,12 +123,18 @@ class FarmService {
       role: invite.role,
       addedBy: invite.createdBy,
       makeActive: true,
+      inviteCode: invite.code,
     );
-
-    await inviteDoc.reference.update({'usedCount': FieldValue.increment(1)});
   }
 
   // ── Üye ekle (doğrudan — onay sonrası kullanılır) ──────
+  /// [inviteCode] verilirse kullanılan kod profile yazılır ve davetin
+  /// sayacı artırılır. Üçü aynı toplu yazımda olmak zorunda: güvenlik
+  /// kuralları üyeliği ancak kodu profilde görüp sayacın arttığını
+  /// doğrulayınca kabul ediyor (firestore.rules, `davetleKatiliyor`).
+  ///
+  /// Kod üyelik belgesine yazılmıyor, çünkü onu çiftliğin bütün üyeleri
+  /// okuyabiliyor.
   Future<void> _addUserToFarm({
     required String farmId,
     required String userId,
@@ -137,6 +143,7 @@ class FarmService {
     required FarmRole role,
     required String addedBy,
     bool makeActive = false,
+    String? inviteCode,
   }) async {
     final batch = _db.batch();
 
@@ -154,12 +161,19 @@ class FarmService {
       'email': userEmail,
     };
     if (makeActive) profileUpdate['activeFarmId'] = farmId;
+    if (inviteCode != null) profileUpdate['lastInviteCode'] = inviteCode;
 
     batch.set(
       _db.collection('userProfiles').doc(userId),
       profileUpdate,
       SetOptions(merge: true),
     );
+
+    if (inviteCode != null) {
+      batch.update(_db.collection('farmInvites').doc(inviteCode), {
+        'usedCount': FieldValue.increment(1),
+      });
+    }
 
     await batch.commit();
   }
