@@ -4,6 +4,45 @@ import '../../../stock/presentation/providers/stock_provider.dart';
 import '../../../vehicles/presentation/providers/vehicles_provider.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../../documents/presentation/providers/documents_provider.dart';
+import '../../../farms/presentation/providers/farm_provider.dart';
+import '../../../../core/models/farm_models.dart';
+
+/// Sonuçlanan katılma isteklerini bildirime çevirir.
+///
+/// Bekleyenler bildirim değil, Çiftlik Üyeleri sayfasında duruyor. Sonuç
+/// [gun] gün görünüyor: bildirimler okundu bilgisi tutmuyor, sınır olmasa
+/// eski bir ret listede sonsuza dek kalırdı.
+List<AppNotification> katilmaBildirimleri(
+  List<MultiFarmRequest> istekler,
+  DateTime simdi, {
+  int gun = 7,
+}) {
+  final bildirimler = <AppNotification>[];
+  for (final i in istekler) {
+    final karar = i.reviewedAt;
+    if (i.isPending || karar == null) continue;
+    if (simdi.difference(karar).inDays >= gun) continue;
+    bildirimler.add(
+      AppNotification(
+        id: 'join_${i.id}',
+        farmId: i.farmId,
+        title: i.isApproved
+            ? 'Katılma isteğiniz onaylandı'
+            : 'Katılma isteğiniz reddedildi',
+        body: i.isApproved
+            ? '${i.farmName} çiftliğine geçmek için dokunun'
+            : '${i.farmName}: ${i.rejectReason ?? 'Gerekçe belirtilmedi'}',
+        type: NotificationType.general,
+        priority: NotificationPriority.high,
+        entityId: i.id,
+        entityType: 'farmRequest',
+        scheduledAt: karar,
+        createdAt: karar,
+      ),
+    );
+  }
+  return bildirimler;
+}
 
 // Gerçek veriden türetilen bildirimler — hardcode yok
 final notificationsProvider = Provider<List<AppNotification>>((ref) {
@@ -198,6 +237,14 @@ final notificationsProvider = Provider<List<AppNotification>>((ref) {
   } catch (_) {
     /* belge verisi henüz yüklenmemişse atla */
   }
+
+  // ── Sonuçlanan çiftliğe katılma istekleri ────────────────
+  notifications.addAll(
+    katilmaBildirimleri(
+      ref.watch(myRequestsProvider).valueOrNull ?? const [],
+      now,
+    ),
+  );
 
   // En yeni önce sırala
   notifications.sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt));
