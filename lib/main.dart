@@ -12,6 +12,8 @@ import 'firebase_options.dart';
 import 'core/services/hesap_yasam_dongusu.dart';
 import 'core/services/platform_kaydi.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/tema_verisi.dart';
+import 'core/theme/uygulama_temasi.dart';
 import 'core/router/app_router.dart';
 import 'core/di/providers.dart';
 import 'shared/widgets/update_gate.dart';
@@ -68,7 +70,7 @@ class CiftlikApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Çiftlik Yönetim',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: temaVerisi(ref.watch(uygulamaTemasiProvider)),
       darkTheme: AppTheme.darkTheme,
       themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
       routerConfig: router,

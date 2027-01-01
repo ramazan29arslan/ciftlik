@@ -2737,3 +2737,31 @@ class _DegisimEtiketi extends StatelessWidget {
     );
   }
 }
+
+// ── Diğer temalarla paylaşılan parçalar ───────────────────
+// Yeni temaların ana sayfası da aynı profil menüsünü, hava detayını ve
+// şehir seçimini açıyor. Aşağıdakiler yukarıdaki özel widget'lara yalnız
+// kapı açıyor; bu sayfanın kendisi bunları kullanmıyor.
+
+Widget profilMenusuDugmesi(AppSettings settings) =>
+    _ProfileMenuButton(settings: settings);
+
+String havaAciklamasi(int kod) => _weatherTr(kod);
+
+void havaDetayiniAc(BuildContext context, WeatherData data) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _WeatherDetailSheet(data: data),
+  );
+}
+
+void havaSehriSec(BuildContext context, WidgetRef ref) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _CitySearchSheet(ref: ref),
+  );
+}
