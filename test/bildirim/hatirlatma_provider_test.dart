@@ -108,7 +108,9 @@ void main() {
   Future<void> girisYap({String? ciftlik = 'c1'}) async {
     oturum.add(const AppUser(uid: 'u1'));
     await bekle();
-    profil.add(UserProfile(userId: 'u1', activeFarmId: ciftlik));
+    profil.add(
+      UserProfile(userId: 'u1', activeFarmId: ciftlik, farmIds: [?ciftlik]),
+    );
     await bekle();
   }
 
@@ -214,7 +216,13 @@ void main() {
   test('çiftlik değişince yenisinin verisi gelene kadar bekler', () async {
     await girisYap();
     await veriGelsin('c1');
-    profil.add(const UserProfile(userId: 'u1', activeFarmId: 'c2'));
+    profil.add(
+      const UserProfile(
+        userId: 'u1',
+        activeFarmId: 'c2',
+        farmIds: ['c1', 'c2'],
+      ),
+    );
     await bekle();
     expect(kap.read(hatirlatmaPlaniProvider), isNull);
 
