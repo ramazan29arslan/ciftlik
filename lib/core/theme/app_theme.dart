@@ -205,7 +205,9 @@ class AppTheme {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         elevation: 4,
-        shape: CircleBorder(),
+        // Yazisiz dugmede daire, yazilida ("Hareket Ekle") uzun hap. Daire
+        // verilince yazi dugmenin disinda kaliyordu.
+        shape: StadiumBorder(),
       ),
 
       // Tab Bar
@@ -390,7 +392,7 @@ class AppTheme {
         backgroundColor: AppColors.primaryAccent,
         foregroundColor: AppColors.darkBackground,
         elevation: 4,
-        shape: CircleBorder(),
+        shape: StadiumBorder(),
       ),
     );
   }
